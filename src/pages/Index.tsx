@@ -1,7 +1,5 @@
 import { lazy, Suspense, useCallback, useState } from "react";
 import { LogShell } from "@/components/log/LogShell";
-import { PushpaEasterEgg } from "@/components/log/PushpaEasterEgg";
-import { usePushpaEasterEgg } from "@/hooks/usePushpaEasterEgg";
 
 const ContactModal = lazy(() => import("@/components/ContactModal"));
 const CommandPalette = lazy(() =>
@@ -12,7 +10,6 @@ const CommandPalette = lazy(() =>
 
 const Index = () => {
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
-  const { open: pushpaOpen, close: closePushpa } = usePushpaEasterEgg();
 
   const handleContactClick = useCallback(() => {
     setIsContactModalOpen(true);
@@ -33,7 +30,6 @@ const Index = () => {
 
       <LogShell onContactClick={handleContactClick} />
 
-      <PushpaEasterEgg open={pushpaOpen} onClose={closePushpa} />
 
       <Suspense fallback={null}>
         <CommandPalette onContactClick={handleContactClick} />
