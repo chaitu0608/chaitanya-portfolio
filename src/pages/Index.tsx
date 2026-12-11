@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useState } from "react";
 import { LogShell } from "@/components/log/LogShell";
+import { SwarmIntro } from "@/components/SwarmIntro";
 
 const ContactModal = lazy(() => import("@/components/ContactModal"));
 const CommandPalette = lazy(() =>
@@ -29,6 +30,7 @@ const Index = () => {
       </a>
 
       <LogShell onContactClick={handleContactClick} />
+      <SwarmIntro />
 
 
       <Suspense fallback={null}>

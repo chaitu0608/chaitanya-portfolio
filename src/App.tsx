@@ -4,7 +4,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { useLenisScroll } from "@/hooks/useLenisScroll";
-import { SwarmIntro } from "@/components/SwarmIntro";
 
 const Index = lazy(() => import("./pages/Index"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -14,7 +13,6 @@ const App = () => {
 
   return (
     <ErrorBoundary>
-      <SwarmIntro />
       <TooltipProvider>
         <ThemeSonner />
         <Suspense fallback={null}>

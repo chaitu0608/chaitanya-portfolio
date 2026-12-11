@@ -1,0 +1,1 @@
+Swarm Rebuild by Dhvanil Patel: https://github.com/DhvanilPatel/swarm-cursors. Animation engine credits Joel Califa’s Swarm: https://califa.github.io/swarm/. Source copied with the user’s stated authorization. The upstream repository currently states no license.
