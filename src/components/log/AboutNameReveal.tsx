@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { personalInfo } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
-import { useSwarmIntroSettled } from "@/components/SwarmIntro";
+import { useSwarmIntroStatus } from "@/components/SwarmIntro";
 
 const FULL_NAME = personalInfo.name;
 const CHAR_MS = 38;
@@ -15,7 +15,7 @@ interface AboutNameRevealProps {
 
 export function AboutNameReveal({ className, onComplete }: AboutNameRevealProps) {
   const reduced = useReducedMotion();
-  const swarmSettled = useSwarmIntroSettled();
+  const { preparing: swarmPreparing, settled: swarmSettled } = useSwarmIntroStatus();
   const [promptLen, setPromptLen] = useState(reduced ? PROMPT.length : 0);
   const [nameLen, setNameLen] = useState(reduced ? FULL_NAME.length : 0);
   const [phase, setPhase] = useState<"prompt" | "name" | "done">(
@@ -31,6 +31,12 @@ export function AboutNameReveal({ className, onComplete }: AboutNameRevealProps)
   }, [phase, onComplete]);
 
   useEffect(() => {
+    if (swarmPreparing) {
+      setPromptLen(PROMPT.length);
+      setNameLen(FULL_NAME.length);
+      setPhase("done");
+      return;
+    }
     if (reduced || !swarmSettled) return;
 
     if (phase === "prompt") {
@@ -50,7 +56,7 @@ export function AboutNameReveal({ className, onComplete }: AboutNameRevealProps)
       const id = window.setTimeout(() => setNameLen((n) => n + 1), CHAR_MS);
       return () => window.clearTimeout(id);
     }
-  }, [phase, promptLen, nameLen, reduced, swarmSettled]);
+  }, [phase, promptLen, nameLen, reduced, swarmPreparing, swarmSettled]);
 
   const showNameCursor = phase === "name" && nameLen < FULL_NAME.length;
   const showPromptCursor = phase === "prompt" && promptLen < PROMPT.length;
@@ -91,7 +97,7 @@ export function AboutNameReveal({ className, onComplete }: AboutNameRevealProps)
               className="about-name-scanline"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ duration: 0.55, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.12 }}
+              transition={{ duration: swarmPreparing ? 0 : 0.55, ease: [0.25, 0.46, 0.45, 0.94], delay: swarmPreparing ? 0 : 0.12 }}
               aria-hidden
             />
           )}
@@ -100,12 +106,12 @@ export function AboutNameReveal({ className, onComplete }: AboutNameRevealProps)
 
       <motion.p
         className="font-mono text-xs text-zinc-500"
-        initial={reduced ? false : { opacity: 0, y: 4 }}
+        initial={reduced || swarmPreparing ? false : { opacity: 0, y: 4 }}
         animate={{
           opacity: phase === "done" ? 1 : 0.35,
           y: phase === "done" ? 0 : 4,
         }}
-        transition={{ duration: 0.35 }}
+        transition={{ duration: swarmPreparing ? 0 : 0.35 }}
       >
         // aka {personalInfo.nickname}
       </motion.p>

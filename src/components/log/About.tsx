@@ -12,11 +12,11 @@ import { SectionHeader } from "./SectionHeader";
 import { LogDossierWindowChrome, LogPaneChrome } from "./LogDossier";
 import { useAboutSequence } from "@/hooks/useAboutSequence";
 import { cn } from "@/lib/utils";
-import { useSwarmIntroSettled } from "@/components/SwarmIntro";
+import { useSwarmIntroStatus } from "@/components/SwarmIntro";
 
 export function About() {
   const reduced = useReducedMotion();
-  const swarmSettled = useSwarmIntroSettled();
+  const { settled: swarmSettled } = useSwarmIntroStatus();
   const [typingDone, setTypingDone] = useState(false);
 
   const {

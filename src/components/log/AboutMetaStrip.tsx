@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { aboutMeta } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
+import { useSwarmIntroStatus } from "@/components/SwarmIntro";
 
 const META_LINES = [
   { key: "ROLE", value: aboutMeta.role.toLowerCase() },
@@ -16,13 +17,14 @@ interface AboutMetaStripProps {
 
 export function AboutMetaStrip({ visible = true, className }: AboutMetaStripProps) {
   const reduced = useReducedMotion();
+  const { preparing: swarmPreparing } = useSwarmIntroStatus();
 
   return (
     <motion.div
       className={cn("about-meta-strip space-y-1", className)}
-      initial={reduced ? false : { opacity: 0, y: 6 }}
+      initial={reduced || swarmPreparing ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : 6 }}
-      transition={{ duration: reduced ? 0.15 : 0.4 }}
+      transition={{ duration: swarmPreparing ? 0 : reduced ? 0.15 : 0.4 }}
       aria-hidden={!visible}
     >
       {META_LINES.map(({ key, value }) => (

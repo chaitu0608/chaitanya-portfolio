@@ -33,11 +33,11 @@
   const BLUE = "#0D99FF";
   const RED = "#F24822";
   const RULER = 20;
-  const MIN_AGENTS = 8;
-  const MAX_AGENTS = 48;
-  const FLOCK_AGENTS = 36;
-  const INTRO_AGENTS = 18;
-  const MAX_ITEMS = 4000;
+  const MIN_AGENTS = 5;
+  const MAX_AGENTS = 7;
+  const FLOCK_AGENTS = 7;
+  const INTRO_AGENTS = 6;
+  const MAX_ITEMS = 28;
   const MAX_WORLD_H = 40000;
   const SVGNS = "http://www.w3.org/2000/svg";
 
@@ -523,6 +523,9 @@
     let portKey = null;
     const html = document.documentElement;
     const body = document.body;
+    const primaryNav = document.querySelector("header.fixed nav");
+    const captureRoots = [...document.querySelectorAll("header.fixed nav, #about")];
+    const inCaptureScope = (el) => captureRoots.some((root) => root === el || root.contains(el) || el.contains(root));
 
     const conv = (r, layer) =>
       layer === "world"
@@ -1060,7 +1063,9 @@
         SKIP.has(tag) ||
         el === env.host ||
         el.hasAttribute("data-swarm-loader") ||
-        isDecorative(el)
+        isDecorative(el) ||
+        !inCaptureScope(el) ||
+        (tag === "nav" && el !== primaryNav)
       ) return;
       const cs = css(el);
       const disp = cs.display;
@@ -1139,7 +1144,11 @@
       };
       (parent ? parent.kids : roots).push(node);
 
-      if (tag === "button" && el.classList.contains("polaroid") && el.querySelector(".polaroid-window")) {
+      const isPhotoCard = tag === "button" && el.classList.contains("polaroid") && el.querySelector(".polaroid-window");
+      const isIntroBlock = (tag === "nav" && el === primaryNav) ||
+        el.classList.contains("about-dossier-identity") ||
+        el.classList.contains("about-terminal-body");
+      if (isPhotoCard || isIntroBlock) {
         if (emit) emitSnapshot(el, cs, r, { ...ctx, layer, clip, op }, keyFn());
         node.end = items.length;
         return;
@@ -1376,7 +1385,7 @@
       bands.get(k).push(it);
     }
     for (const [, list] of [...bands.entries()].sort((a, b) => a[0] - b[0])) {
-      if (guides.length >= 16) break;
+      if (guides.length >= 2) break;
       const byX = new Map();
       for (const it of list) {
         const x = Math.round(it.tb.x);
@@ -1587,8 +1596,8 @@
 .intro.gone{opacity:0;transform:translate(-50%,-50%) scale(.9)}
 .intro img{display:block;width:60px;height:60px;object-fit:contain;filter:grayscale(1);opacity:.42;border-radius:14px}
 .intro .mono{width:60px;height:60px;border-radius:16px;background:#D7DADE;color:#fff;font:700 30px/60px Inter,system-ui,sans-serif;text-align:center}
-.hud{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 48px);transform:translate(-50%,18px);opacity:0;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 10px;background:rgba(30,30,30,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.07);font:500 12px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:auto;transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1);white-space:nowrap;user-select:none;z-index:5}
-.hud.on{opacity:1;transform:translate(-50%,0)}
+.hud{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 48px);transform:translateY(18px);opacity:0;display:flex;align-items:center;gap:8px;padding:6px 8px;background:rgba(9,9,11,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;border:1px solid rgba(255,255,255,.1);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.34);font:500 12px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:auto;transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1);white-space:nowrap;user-select:none;z-index:5}
+.hud.on{opacity:1;transform:translateY(0)}
 .hud .dots{display:flex;padding-left:5px}
 .hud .dots i{display:block;width:18px;height:18px;margin-left:-5px;border-radius:50%;border:2px solid #1e1e1e;font:700 9px/14px Inter,system-ui,sans-serif;font-style:normal;text-align:center;color:#fff;transition:background .3s}
 .hud .txt,.hud .status{display:flex;align-items:center;gap:7px;color:#cfcfcf;font-variant-numeric:tabular-nums}
@@ -1607,12 +1616,13 @@
 .hud button.snd.off{color:#8a8a8a}
 .hud button.snd.tap{background:#0D99FF;animation:hudpulse 1.6s ease-in-out infinite}
 @keyframes hudpulse{50%{box-shadow:0 0 0 4px rgba(13,153,255,.28)}}
-.hud.hidden{opacity:0 !important;transform:translate(-50%,24px) !important;pointer-events:none !important}
-.hud-unhide{all:unset;position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 48px);transform:translate(-50%,14px);opacity:0;pointer-events:none;padding:6px 12px;background:rgba(30,30,30,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#cfcfcf;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.07);font:500 11px/1 Inter,system-ui,-apple-system,sans-serif;cursor:pointer;transition:opacity .3s ease,transform .3s ease,background .15s,color .15s;z-index:6;user-select:none;box-sizing:border-box}
-.hud-unhide:hover{background:#3a3a3a;color:#fff}
-.hud-unhide.visible{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-@media(max-width:1100px){.hud,.hud-unhide{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}.hud{max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center;white-space:normal}}
-@media(max-width:480px){.hud{gap:6px;padding:5px 5px 5px 8px;font-size:11px}.hud .dots,.hud .bar{display:none}.hud .txt{gap:4px}.hud button{padding:6px 7px;font-size:11px}.hud button.snd{padding:5px 6px}}
+.hud.hidden{opacity:1 !important;transform:translateY(0) !important;pointer-events:auto !important}
+.hud.hidden>:not(.hud-unhide){display:none !important}
+.hud-unhide{all:unset;display:none;position:static;margin-left:4px;padding:7px 12px;border-left:1px solid rgba(255,255,255,.14);color:#f4f4f5;border-radius:0 999px 999px 0;font:500 11px/1 Inter,system-ui,-apple-system,sans-serif;cursor:pointer;transition:color .15s,background .15s;user-select:none;box-sizing:border-box}
+.hud.hidden .hud-unhide{display:flex;align-items:center}
+.hud-unhide:hover{color:#fff;background:rgba(255,255,255,.06)}
+@media(max-width:1100px){.hud{left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);max-width:calc(100vw - 312px);flex-wrap:wrap;white-space:normal}}
+@media(max-width:480px){.hud{left:10px;max-width:calc(100vw - 104px);gap:5px;padding:5px 7px;font-size:11px}.hud .dots,.hud .bar{display:none}.hud .txt{gap:4px}.hud button{padding:6px 7px;font-size:11px}.hud button.snd{padding:5px 6px}.hud.hidden{max-width:calc(100vw - 104px)}}
 `;
 
   // -------------------------------------------------------------------- env
@@ -1724,8 +1734,9 @@
   <button data-a="live" class="pri" hidden title="Fade back to the real page">Go live</button>
   <button data-a="replay" hidden title="Wipe and rebuild again">Replay</button>
   <button data-a="close" class="x" title="Exit (Esc)">✕</button>
+  <button class="hud-unhide" title="Show controls (H)">Show controls (H)</button>
 </div>
-<button class="hud-unhide" title="Show controls (H)">Show controls</button>`;
+`;
       const $ = (s) => root.querySelector(s);
       this.bg = $(".bg");
       this.under = $(".under");
@@ -2370,7 +2381,8 @@
       for (const t of list) {
         const y = this.taskY(t);
         const u = y >= top && y <= bot ? 0 : y < top ? 1 : 2;
-        const s = u * 1e6 + (u === 1 ? top - y : y) * 0.6 + Math.abs(y - cy) * 0.4 - (t.spec.type === "guide" ? 5e5 : 0);
+        const verticalRank = u === 1 ? top - y : y - top;
+        const s = u * 1e6 + Math.max(0, verticalRank) * 100 + Math.abs(y - cy) * 0.01;
         if (s < bestS) {
           bestS = s;
           best = t;
@@ -3567,14 +3579,8 @@
 
     setHudHidden(hidden) {
       this.hudHidden = hidden;
-      // see pointermove: not armed if the pointer is already in the bottom strip (e.g. it just clicked Hide)
-      const m = this.engine && this.engine.mouse;
-      this.pillArmed = !(m && m.y >= window.innerHeight - 44);
       if (this.view) {
         this.view.hud.classList.toggle("hidden", hidden);
-        if (this.view.unhideBtn) {
-          this.view.unhideBtn.classList.remove("visible");
-        }
       }
     }
 
@@ -3605,7 +3611,7 @@
       this.view = new View(this.env);
       this.engine = new Engine(this.view);
       // Portfolio intro: keep the original choreography, but finish without a tour.
-      this.engine.speed = 2.25;
+      this.engine.speed = 1.8;
       this.sfx = new Sound();
       this.sfx.init();
       this.engine.sfx = this.sfx;
@@ -3629,7 +3635,7 @@
       close.title = "Skip intro (Esc)";
       close.setAttribute("aria-label", "Skip intro");
       const mark = (k) => (this.timing[k] = Math.round(performance.now() - this.t0));
-      await sleep(520);
+      await sleep(350);
       await unhidePage();
       mark("blank");
       if (this.dead) return;
@@ -3637,7 +3643,7 @@
       mark("scan");
       if (this.dead) return;
       try {
-        await Promise.race([document.fonts.ready, sleep(600)]);
+        await Promise.race([document.fonts.ready, sleep(300)]);
       } catch (_) {}
       mark("fonts");
       // The first visible Polaroid image is already loading behind the swarm.
@@ -3648,7 +3654,7 @@
         const visible = r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
         if (visible) {
           try {
-            await Promise.race([photo.decode(), sleep(900)]);
+            await Promise.race([photo.decode(), sleep(400)]);
           } catch (_) {}
         }
       }
@@ -3674,7 +3680,7 @@
       this.engine.portfolioFrontier = this.engine.viewBot;
       this.model = model;
       mark("mount");
-      const wait = 1500 - (performance.now() - this.t0);
+      const wait = 850 - (performance.now() - this.t0);
       if (wait > 0) await sleep(wait);
       if (this.dead) return;
       this.engine.start();
@@ -3715,17 +3721,9 @@
       }, { passive: true });
       on(window, "pointermove", (e) => {
         this.engine.mouse = { x: e.clientX, y: e.clientY };
-        if (this.hudHidden && this.view.unhideBtn) {
-          // The strip overlaps where the toolbar was, so wait until the pointer has left it once:
-          // otherwise clicking Hide puts "Show controls" right back under the cursor.
-          const nearBottom = e.clientY >= window.innerHeight - 44;
-          if (!nearBottom) this.pillArmed = true;
-          this.view.unhideBtn.classList.toggle("visible", nearBottom && this.pillArmed);
-        }
       }, { passive: true });
       on(document.documentElement, "pointerleave", () => {
         this.engine.mouse = null;
-        if (this.view.unhideBtn) this.view.unhideBtn.classList.remove("visible");
       });
       on(window, "keydown", (e) => {
         if (e.key === "Escape") {
@@ -3884,7 +3882,7 @@
       this.complete = true;
       this.tour = false;
       // Leave a moment to see the finished composition before revealing the site.
-      this.finishTimer = setTimeout(() => stop(true), 550);
+      this.finishTimer = setTimeout(() => stop(true), 450);
     }
 
     destroy(reveal) {
@@ -3919,8 +3917,8 @@
         this.view.hud.classList.remove("on");
         setTimeout(() => {
           this.view.host.style.setProperty("opacity", "0", "important");
-        }, 450);
-        setTimeout(finish, 1150);
+        }, 250);
+        setTimeout(finish, 650);
       } else {
         this.view.host.style.setProperty("transition", "opacity .25s ease", "important");
         this.view.host.style.setProperty("opacity", "0", "important");
