@@ -1,0 +1,14 @@
+.swarm-intro{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:#0a0a0a;color:#eceeeb;animation:swarm-exit .3s ease-in 1.6s both}
+.swarm-scene{position:relative;width:min(72vw,420px);height:140px;display:grid;place-items:center}
+.swarm-wordmark{font-family:ui-monospace,monospace;font-size:clamp(1.5rem,5vw,2.6rem);font-weight:700;letter-spacing:.22em;animation:swarm-reveal .55s steps(8,end) .35s both;overflow:hidden;white-space:nowrap}
+.swarm-wordmark span{color:#6ee7b7}
+.swarm-line{position:absolute;left:0;right:0;height:1px;background:#52675d;transform-origin:left;animation:swarm-draw .55s ease-out both}
+.swarm-line-top{top:23px;animation-delay:.12s}.swarm-line-bottom{bottom:23px;animation-delay:.38s}
+.swarm-cursor{position:absolute;width:20px;height:20px;color:#a7f3d0;animation:swarm-fly 1.3s cubic-bezier(.2,.7,.25,1) both;will-change:transform,opacity}
+.swarm-cursor-0{left:5%;top:12%;--x:-80px;--y:-50px}.swarm-cursor-1{right:5%;top:22%;--x:90px;--y:-55px;animation-delay:.1s;color:#e5e7eb}.swarm-cursor-2{left:15%;bottom:5%;--x:-70px;--y:55px;animation-delay:.2s;color:#d4d4d8}.swarm-cursor-3{right:15%;bottom:5%;--x:75px;--y:60px;animation-delay:.05s}
+.swarm-skip{position:absolute;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));padding:.6rem;color:#a1a1aa;font:12px ui-monospace,monospace;background:transparent;border:0;cursor:pointer}.swarm-skip:focus-visible{outline:2px solid #6ee7b7;outline-offset:3px}
+@keyframes swarm-draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes swarm-reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes swarm-fly{0%{opacity:0;transform:translate(var(--x),var(--y))}20%{opacity:1}75%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(12px,10px)}}
+@keyframes swarm-exit{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.swarm-intro{display:none}}
