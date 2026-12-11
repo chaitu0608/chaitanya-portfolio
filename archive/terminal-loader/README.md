@@ -1,0 +1,1 @@
+Archived terminal boot experience from commit 3a5dce5. Files retain their original paths with a .txt extension. App.tsx and index.html are complete original snapshots; restore and adapt the files to re-enable the loader.

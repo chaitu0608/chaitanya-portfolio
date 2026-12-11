@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Chaitanya Dhamdhere | Engineer · Builder · Student</title>
+    <meta
+      name="description"
+      content="Portfolio of Chaitanya Dhamdhere — full-stack engineer and Computer Engineering student in Mumbai. RxGPT intern, Jio alum, builder of Verifyr, ShieldEye, SpendSense, and more."
+    />
+    <meta name="author" content="Chaitanya Dhamdhere" />
+    <meta name="robots" content="index, follow" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
+    <link rel="icon" href="/favicon.png" sizes="any" />
+    <link rel="apple-touch-icon" href="/avatar.png" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+    <link rel="canonical" href="https://www.cdhamdhere.xyz/" />
+    <link rel="preconnect" href="https://res.cloudinary.com" />
+    <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+    <link rel="preconnect" href="https://embed.music.apple.com" crossorigin />
+    <link rel="preconnect" href="https://music.apple.com" crossorigin />
+    <link rel="dns-prefetch" href="https://embed.music.apple.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap"
+      />
+    </noscript>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Chaitanya Dhamdhere",
+        "url": "https://www.cdhamdhere.xyz/",
+        "image": "https://www.cdhamdhere.xyz/avatar.png",
+        "jobTitle": "Full Stack Developer Intern",
+        "email": "c.dhamdhere@somaiya.edu",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Mumbai",
+          "addressCountry": "IN"
+        },
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "K.J. Somaiya College of Engineering",
+          "url": "https://kjsce.somaiya.edu/"
+        },
+        "worksFor": {
+          "@type": "Organization",
+          "name": "RxGPT",
+          "url": "https://www.linkedin.com/company/rxgpt/"
+        },
+        "knowsAbout": [
+          "Full-Stack Development",
+          "React",
+          "TypeScript",
+          "Python",
+          "FastAPI",
+          "Mobile QA Automation",
+          "DevSecOps"
+        ],
+        "subjectOf": {
+          "@type": "DigitalDocument",
+          "name": "Chaitanya Dhamdhere Resume",
+          "url": "https://www.cdhamdhere.xyz/ChaitanyaResumeEngg.pdf"
+        },
+        "sameAs": [
+          "https://github.com/chaitu0608",
+          "https://www.linkedin.com/in/chaitanya-dhamdhere/",
+          "https://twitter.com/chaitu0608"
+        ]
+      }
+    </script>
+
+    <!-- Open Graph (Facebook, LinkedIn, Discord, iMessage, etc.) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Chaitanya Dhamdhere" />
+    <meta property="og:url" content="https://www.cdhamdhere.xyz/" />
+    <meta property="og:title" content="Chaitanya Dhamdhere | Engineer · Builder · Student" />
+    <meta
+      property="og:description"
+      content="Portfolio of Chaitanya Dhamdhere — full-stack engineer and Computer Engineering student in Mumbai. RxGPT intern, Jio alum, builder of Verifyr, ShieldEye, SpendSense, and more."
+    />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:image" content="https://www.cdhamdhere.xyz/og.png" />
+    <meta property="og:image:secure_url" content="https://www.cdhamdhere.xyz/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Chaitanya Dhamdhere — circular profile photo beside cdhamdhere.xyz portfolio link preview"
+    />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@chaitu0608" />
+    <meta name="twitter:creator" content="@chaitu0608" />
+    <meta name="twitter:title" content="Chaitanya Dhamdhere | Engineer · Builder · Student" />
+    <meta
+      name="twitter:description"
+      content="Portfolio of Chaitanya Dhamdhere — full-stack engineer and Computer Engineering student in Mumbai. RxGPT intern, Jio alum, builder of Verifyr, ShieldEye, SpendSense, and more."
+    />
+    <meta name="twitter:image" content="https://www.cdhamdhere.xyz/og.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Chaitanya Dhamdhere — circular profile photo beside cdhamdhere.xyz portfolio link preview"
+    />
+
+    <style>
+      body.boot-loading {
+        overflow: hidden;
+        margin: 0;
+        background: #0a0a0a;
+      }
+      #boot-shell {
+        position: fixed;
+        inset: 0;
+        z-index: 99998;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        background: #0a0a0a;
+        padding: 1.5rem;
+        text-align: center;
+      }
+      #boot-shell.boot-shell--hidden {
+        display: none;
+      }
+      .boot-shell__hint {
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: clamp(1.5rem, 5vw, 2rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        background: linear-gradient(to bottom, #fafafa, #a3a3a3);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .boot-shell__sub {
+        font-family: ui-monospace, "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: #525252;
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          if (sessionStorage.getItem("portfolio-boot-seen") === "1") {
+            document.documentElement.classList.remove("boot-loading");
+            document.addEventListener("DOMContentLoaded", function () {
+              document.body.classList.remove("boot-loading");
+              var shell = document.getElementById("boot-shell");
+              if (shell) shell.remove();
+            });
+          }
+        } catch (e) {}
+      })();
+      (function () {
+        var path = window.location.pathname;
+        if (path === "/resume" || path === "/meet" || path === "/meet/") {
+          document.documentElement.classList.remove("boot-loading");
+          document.addEventListener("DOMContentLoaded", function () {
+            document.body.classList.remove("boot-loading");
+            var shell = document.getElementById("boot-shell");
+            if (shell) shell.remove();
+          });
+        }
+      })();
+      (function(){try{var k='portfolio-theme';var s=localStorage.getItem(k);var d;if(s==='light')d=false;else if(s==='dark')d=true;else if(s==='system')d=matchMedia('(prefers-color-scheme: dark)').matches;else d=true;document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){document.documentElement.classList.add('dark');}})();
+      document.documentElement.classList.add("boot-loading");
+      document.addEventListener("DOMContentLoaded", function () {
+        document.body.classList.add("boot-loading");
+      });
+    </script>
+  </head>
+
+  <body class="boot-loading">
+    <div id="boot-shell" aria-hidden="true">
+      <p class="boot-shell__hint">Press Enter</p>
+      <p class="boot-shell__sub">Chaitu&apos;s Macbook</p>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

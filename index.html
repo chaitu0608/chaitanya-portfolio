@@ -119,83 +119,12 @@
       content="Chaitanya Dhamdhere — circular profile photo beside cdhamdhere.xyz portfolio link preview"
     />
 
-    <style>
-      body.boot-loading {
-        overflow: hidden;
-        margin: 0;
-        background: #0a0a0a;
-      }
-      #boot-shell {
-        position: fixed;
-        inset: 0;
-        z-index: 99998;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        background: #0a0a0a;
-        padding: 1.5rem;
-        text-align: center;
-      }
-      #boot-shell.boot-shell--hidden {
-        display: none;
-      }
-      .boot-shell__hint {
-        font-family: system-ui, -apple-system, sans-serif;
-        font-size: clamp(1.5rem, 5vw, 2rem);
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        background: linear-gradient(to bottom, #fafafa, #a3a3a3);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-      }
-      .boot-shell__sub {
-        font-family: ui-monospace, "JetBrains Mono", monospace;
-        font-size: 0.65rem;
-        letter-spacing: 0.28em;
-        text-transform: uppercase;
-        color: #525252;
-      }
-    </style>
     <script>
-      (function () {
-        try {
-          if (sessionStorage.getItem("portfolio-boot-seen") === "1") {
-            document.documentElement.classList.remove("boot-loading");
-            document.addEventListener("DOMContentLoaded", function () {
-              document.body.classList.remove("boot-loading");
-              var shell = document.getElementById("boot-shell");
-              if (shell) shell.remove();
-            });
-          }
-        } catch (e) {}
-      })();
-      (function () {
-        var path = window.location.pathname;
-        if (path === "/resume" || path === "/meet" || path === "/meet/") {
-          document.documentElement.classList.remove("boot-loading");
-          document.addEventListener("DOMContentLoaded", function () {
-            document.body.classList.remove("boot-loading");
-            var shell = document.getElementById("boot-shell");
-            if (shell) shell.remove();
-          });
-        }
-      })();
       (function(){try{var k='portfolio-theme';var s=localStorage.getItem(k);var d;if(s==='light')d=false;else if(s==='dark')d=true;else if(s==='system')d=matchMedia('(prefers-color-scheme: dark)').matches;else d=true;document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){document.documentElement.classList.add('dark');}})();
-      document.documentElement.classList.add("boot-loading");
-      document.addEventListener("DOMContentLoaded", function () {
-        document.body.classList.add("boot-loading");
-      });
     </script>
   </head>
 
-  <body class="boot-loading">
-    <div id="boot-shell" aria-hidden="true">
-      <p class="boot-shell__hint">Press Enter</p>
-      <p class="boot-shell__sub">Chaitu&apos;s Macbook</p>
-    </div>
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
