@@ -3915,9 +3915,12 @@
           c.follow = false;
         }
         this.view.hud.classList.remove("on");
-        setTimeout(() => {
-          this.view.host.style.setProperty("opacity", "0", "important");
-        }, 250);
+        this.view.host.style.setProperty(
+          "transition",
+          "opacity .6s cubic-bezier(.22,.61,.36,1)",
+          "important",
+        );
+        this.view.host.style.setProperty("opacity", "0", "important");
         setTimeout(finish, 650);
       } else {
         this.view.host.style.setProperty("transition", "opacity .25s ease", "important");

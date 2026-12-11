@@ -6,7 +6,7 @@ export const SCROLL_OFFSET = 80;
 /** Silky deceleration for section jumps */
 export const SCROLL_EASING = (t: number) => 1 - Math.pow(1 - t, 4);
 
-export const SCROLL_DURATION = 1.35;
+export const SCROLL_DURATION = 1.15;
 
 let lenisInstance: Lenis | null = null;
 
@@ -26,14 +26,14 @@ export function initLenis(): Lenis | null {
 
   const lenis = new Lenis({
     autoRaf: true,
-    lerp: coarse ? 0.11 : 0.085,
+    lerp: coarse ? 0.12 : 0.1,
     duration: SCROLL_DURATION,
     easing: SCROLL_EASING,
     smoothWheel: true,
-    wheelMultiplier: coarse ? 0.85 : 0.9,
+    wheelMultiplier: 0.95,
     touchMultiplier: 1,
     syncTouch: coarse,
-    syncTouchLerp: 0.09,
+    syncTouchLerp: 0.11,
     autoResize: true,
     anchors: {
       offset: -SCROLL_OFFSET,
