@@ -11,6 +11,7 @@
 (() => {
   "use strict";
 
+  if (window.__swarmIntroCancelled) return;
   const KEY = "__swarmRebuild";
   if (window[KEY]) {
     window[KEY].toggle();
@@ -3528,7 +3529,7 @@
       this.view = new View(this.env);
       this.engine = new Engine(this.view);
       // Portfolio intro: keep the original choreography, but finish without a tour.
-      this.engine.speed = 3;
+      this.engine.speed = 2.25;
       this.sfx = new Sound();
       this.sfx.init();
       this.engine.sfx = this.sfx;
@@ -3727,6 +3728,10 @@
       this.last = now;
       try {
         this.engine.step(dt);
+        if (this._lastReportedDone !== this.engine.doneCount) {
+          this._lastReportedDone = this.engine.doneCount;
+          if (this._lastReportedDone > 0) window.dispatchEvent(new Event("portfolio-swarm-progress"));
+        }
         // The extension waits for the entire document to be unlocked by scrolling.
         // For an intro, finish after the visible viewport has been rebuilt.
         if (!this.complete && this.engine.ready && this.engine.started && this.engine.backlog() === 0) {
