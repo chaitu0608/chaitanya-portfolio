@@ -2313,7 +2313,7 @@
       const sv = Math.abs(vp.sy - (this.lastScroll == null ? vp.sy : this.lastScroll)) / Math.max(dt, 0.001);
       this.lastScroll = vp.sy;
       this.vel = Math.max(this.vel * Math.exp(-dt * 1.2), this.vel * 0.7 + sv * 0.3);
-      if (this.started) this.frontier = Math.max(this.frontier, this.viewBot);
+      if (this.started) this.frontier = this.portfolioFrontier ?? Math.max(this.frontier, this.viewBot);
       const avail = this.started ? this.available() : [];
       this.tempo = clamp(2.1 + this.vel / 900 + (avail.length / Math.max(1, this.cursors.length)) * 0.5, 2.1, 4.5) * this.speed;
 
@@ -3524,6 +3524,8 @@
       const shotP = this.loadShot();
       this.view = new View(this.env);
       this.engine = new Engine(this.view);
+      // Portfolio intro: keep the original choreography, but finish without a tour.
+      this.engine.speed = 3;
       this.sfx = new Sound();
       this.sfx.init();
       this.engine.sfx = this.sfx;
@@ -3538,18 +3540,34 @@
       this.view.bg.classList.add("on");
       this.view.intro.classList.add("on");
       this.view.hud.classList.add("on");
+      // A loader needs one clear exit; the extension's tour can otherwise
+      // unlock the entire document and postpone completion indefinitely.
+      for (const action of ["tour", "speed", "hide"]) {
+        this.view.root.querySelector(`[data-a="${action}"]`).hidden = true;
+      }
+      const close = this.view.root.querySelector('[data-a="close"]');
+      close.title = "Skip intro (Esc)";
+      close.setAttribute("aria-label", "Skip intro");
       const mark = (k) => (this.timing[k] = Math.round(performance.now() - this.t0));
       await sleep(520);
       await unhidePage();
       mark("blank");
       if (this.dead) return;
-      await this.scan();
+      // Only the current viewport is rebuilt; do not scroll the real page.
       mark("scan");
       if (this.dead) return;
       try {
         await Promise.race([document.fonts.ready, sleep(1200)]);
       } catch (_) {}
       mark("fonts");
+      // The portfolio's name normally types itself after mount. Wait briefly
+      // for its settled state so the captured heading is complete.
+      const nameDeadline = performance.now() + 3500;
+      while (!this.dead && document.querySelector(".about-name-display") &&
+        !document.querySelector(".about-name-display--settled") && performance.now() < nameDeadline) {
+        await sleep(50);
+      }
+      if (this.dead) return;
       this.view.measure();
       const shot = await shotP;
       if (shot) {
@@ -3567,6 +3585,8 @@
       if (this.dead) return;
       this.view.mount(model);
       this.engine.setModel(model);
+      // Keep the completion boundary fixed even if the visitor scrolls.
+      this.engine.portfolioFrontier = this.engine.viewBot;
       this.model = model;
       mark("mount");
       const wait = 1500 - (performance.now() - this.t0);
@@ -3703,6 +3723,11 @@
       this.last = now;
       try {
         this.engine.step(dt);
+        // The extension waits for the entire document to be unlocked by scrolling.
+        // For an intro, finish after the visible viewport has been rebuilt.
+        if (!this.complete && this.engine.ready && this.engine.started && this.engine.backlog() === 0) {
+          this.onComplete();
+        }
         if (this.tour) this.tourStep(dt);
         this.view.render(this.engine);
         if (!this._hudT || now - this._hudT > 200) {
@@ -3712,6 +3737,8 @@
         }
       } catch (err) {
         console.error("[swarm-rebuild]", err);
+        stop(false);
+        return;
       }
       this.raf = requestAnimationFrame((t) => this.frame(t));
     }
@@ -3763,24 +3790,16 @@
     }
 
     onComplete() {
+      if (this.complete) return;
       this.complete = true;
-      // a hidden toolbar stays hidden so the end of a recording stays clean (H or the bottom edge brings it back)
-      if (this.sfx) this.sfx.finale();
-      const E = this.engine;
-      const v = this.view;
-      const workers = E.cursors.filter((c) => c.worked).length + E.retired;
-      const secs = (E.endTime - E.startTime).toFixed(1);
-      v.status.innerHTML = `Rebuilt by <b>${workers}</b> agents in <b>${secs}s</b>`;
-      v.barFill.style.width = "100%";
-      v.dots.innerHTML = "";
-      v.root.querySelector('[data-a="live"]').hidden = false;
-      v.root.querySelector('[data-a="replay"]').hidden = false;
-      v.root.querySelector('[data-a="tour"]').hidden = true;
-      v.root.querySelector('[data-a="speed"]').hidden = true;
       this.tour = false;
+      // Leave a moment to see the finished composition before revealing the site.
+      this.finishTimer = setTimeout(() => stop(true), 550);
     }
 
     destroy(reveal) {
+      clearTimeout(this.finishTimer);
+      window.dispatchEvent(new Event("portfolio-swarm-finished"));
       unhidePage();
       if (this.sfx) {
         if (reveal) this.sfx.release();
