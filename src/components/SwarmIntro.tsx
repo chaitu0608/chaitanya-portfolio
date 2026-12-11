@@ -1,56 +1,75 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
-const SESSION_KEY = "portfolio-swarm-rebuild-seen";
-const SCRIPT_ID = "swarm-rebuild-script";
-const FALLBACK_MS = 60000;
+const MAX_WAIT_MS = 5_500;
 
-type SwarmWindow = Window & {
-  __swarmRebuild?: { stop: (reveal: boolean) => void };
-};
+let startedInThisPage = false;
+
+function shouldPlayIntro() {
+  if (typeof window === "undefined" || startedInThisPage) return false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (connection?.saveData) return false;
+
+  return true;
+}
 
 export function SwarmIntro() {
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    try {
-      if (sessionStorage.getItem(SESSION_KEY) === "1") return;
-    } catch { /* Continue without session storage. */ }
+  const [visible, setVisible] = useState(shouldPlayIntro);
+  const hostRef = useRef<HTMLDivElement>(null);
 
-    let script: HTMLScriptElement | undefined;
-    let fallback: number | undefined;
+  useEffect(() => {
+    if (!visible) return;
+
+    startedInThisPage = true;
+    let mounted = true;
     let finished = false;
-    const onFinish = () => {
+    let animationCleanup: (() => void) | undefined;
+    let startFrame = 0;
+    let failSafe = 0;
+    let removeFrame = 0;
+
+    const finish = (fade: boolean) => {
       if (finished) return;
       finished = true;
-      if (fallback !== undefined) window.clearTimeout(fallback);
-      try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { /* Optional. */ }
+      window.clearTimeout(failSafe);
+      const host = hostRef.current;
+      if (!mounted || !fade || !host) {
+        if (mounted) setVisible(false);
+        return;
+      }
+
+      host.classList.add("swarm-loader--leaving");
+      removeFrame = window.setTimeout(() => {
+        if (mounted) setVisible(false);
+      }, 650);
     };
-    window.addEventListener("portfolio-swarm-finished", onFinish);
-    const timer = window.setTimeout(() => {
-      if (document.getElementById(SCRIPT_ID)) return;
-      script = document.createElement("script");
-      script.id = SCRIPT_ID;
-      script.src = "/vendor/swarm-rebuild.js";
-      script.async = true;
-      script.onerror = () => { script?.remove(); onFinish(); };
-      document.body.appendChild(script);
-      // Never leave the real portfolio behind an overlay if loading or rendering fails.
-      fallback = window.setTimeout(() => {
-        (window as SwarmWindow).__swarmRebuild?.stop(false);
-        onFinish();
-      }, FALLBACK_MS);
-    }, 300);
+
+    failSafe = window.setTimeout(() => finish(false), MAX_WAIT_MS);
+    startFrame = window.requestAnimationFrame(() => {
+      import("@/lib/swarm-loader")
+        .then(({ startSwarmLoader }) => {
+          if (!mounted) return;
+          const host = hostRef.current;
+          if (!host) {
+            finish(false);
+            return;
+          }
+          animationCleanup = startSwarmLoader(host, () => finish(true));
+        })
+        .catch(() => finish(false));
+    });
 
     return () => {
-      window.clearTimeout(timer);
-      if (fallback !== undefined) window.clearTimeout(fallback);
-      window.removeEventListener("portfolio-swarm-finished", onFinish);
-      if (script) {
-        (window as SwarmWindow).__swarmRebuild?.stop(false);
-        delete (window as SwarmWindow).__swarmRebuild;
-        script.remove();
-      }
+      mounted = false;
+      window.clearTimeout(failSafe);
+      window.clearTimeout(removeFrame);
+      window.cancelAnimationFrame(startFrame);
+      animationCleanup?.();
     };
-  }, []);
+  }, [visible]);
 
-  return null;
+  if (!visible) return null;
+
+  return <div ref={hostRef} className="swarm-loader" aria-hidden="true" />;
 }
