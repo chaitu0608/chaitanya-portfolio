@@ -3611,7 +3611,7 @@
       this.view = new View(this.env);
       this.engine = new Engine(this.view);
       // Portfolio intro: keep the original choreography, but finish without a tour.
-      this.engine.speed = 1.8;
+      this.engine.speed = 1.65;
       this.sfx = new Sound();
       this.sfx.init();
       this.engine.sfx = this.sfx;
