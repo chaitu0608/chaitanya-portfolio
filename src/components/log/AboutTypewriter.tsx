@@ -3,6 +3,7 @@ import { useReducedMotion } from "framer-motion";
 import { aboutLines } from "@/data/portfolio";
 import { AboutLineContent } from "./about-lines";
 import { cn } from "@/lib/utils";
+import { useSwarmIntroSettled } from "@/components/SwarmIntro";
 
 const FULL_TEXT = aboutLines.join("\n");
 const CHAR_MS = 20;
@@ -32,6 +33,7 @@ export function AboutTypewriter({
   onDoneChange,
 }: AboutTypewriterProps) {
   const reduced = useReducedMotion();
+  const swarmSettled = useSwarmIntroSettled();
   const [charIndex, setCharIndex] = useState(reduced ? FULL_TEXT.length : 0);
   const done = charIndex >= FULL_TEXT.length;
   const embedded = variant === "embedded";
@@ -54,6 +56,7 @@ export function AboutTypewriter({
 
   useEffect(() => {
     if (reduced) return;
+    if (!swarmSettled) return;
     if (!enabled) return;
     if (done) return;
 
@@ -66,7 +69,7 @@ export function AboutTypewriter({
     }, delay);
 
     return () => window.clearTimeout(id);
-  }, [charIndex, done, reduced, enabled]);
+  }, [charIndex, done, reduced, enabled, swarmSettled]);
 
   const body = (
     <div className="about-terminal-body relative min-h-0 flex-1">

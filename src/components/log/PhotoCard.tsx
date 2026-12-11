@@ -14,6 +14,7 @@ interface PhotoCardProps {
   variant?: "featured" | "album";
   className?: string;
   inView?: boolean;
+  compact?: boolean;
   onFrameSizeChange?: (size: { width: number; height: number }) => void;
   onStepChange?: (step: number, photo: PortfolioPhoto) => void;
 }
@@ -42,6 +43,7 @@ export function PhotoCard({
   variant = "featured",
   className,
   inView = false,
+  compact = false,
   onFrameSizeChange,
   onStepChange,
 }: PhotoCardProps) {
@@ -125,6 +127,7 @@ export function PhotoCard({
             alt={photo.title}
             mediaKey={photo.id}
             type={photo.type}
+            compact={compact}
             shouldLoad={shouldLoad}
             priority={priority}
             onFrameChange={onFrameSizeChange}

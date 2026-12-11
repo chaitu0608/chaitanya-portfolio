@@ -26,7 +26,7 @@ export function PolaroidSketches({
       className={cn(
         "pointer-events-none absolute z-40 select-none overflow-visible",
         compact
-          ? "-bottom-6 -left-14 -right-28 -top-[4.5rem] sm:-bottom-8 sm:-left-16 sm:-right-32 sm:-top-20"
+          ? "-bottom-2 -left-6 -right-6 -top-12 sm:-bottom-3 sm:-left-8 sm:-right-8 sm:-top-14"
           : "-bottom-8 -left-16 -right-32 -top-20 sm:-bottom-10 sm:-left-20 sm:-right-36 sm:-top-24",
         className,
       )}
@@ -57,7 +57,7 @@ export function PolaroidSketches({
         className={cn(
           "absolute z-10 flex flex-col items-center justify-center text-center",
           compact
-            ? "left-[10%] top-[1%] -translate-x-[108%] -translate-y-[148%]"
+            ? "left-0 top-0 -translate-x-[15%] -translate-y-[112%]"
             : "left-[8%] top-0 -translate-x-[115%] -translate-y-[155%]",
         )}
       >
@@ -65,7 +65,7 @@ export function PolaroidSketches({
           className={cn(
             "font-sketch leading-tight text-emerald-400/95 -rotate-[7deg]",
             compact
-              ? "text-[1.65rem] sm:text-[1.95rem]"
+              ? "text-[1.05rem] sm:text-[1.15rem]"
               : "text-[1.9rem] sm:text-[2.15rem] lg:text-[2.4rem]",
           )}
         >
@@ -74,7 +74,10 @@ export function PolaroidSketches({
         </p>
         <svg
           viewBox="0 0 100 56"
-          className="mx-auto mt-1 h-12 w-[6.75rem] text-emerald-400/70 sm:h-[3.25rem] sm:w-[7.25rem]"
+          className={cn(
+            "mx-auto mt-1 text-emerald-400/70",
+            compact ? "h-7 w-14 sm:h-8 sm:w-16" : "h-12 w-[6.75rem] sm:h-[3.25rem] sm:w-[7.25rem]",
+          )}
           fill="none"
           stroke="currentColor"
           strokeWidth="1.6"
@@ -100,14 +103,17 @@ export function PolaroidSketches({
         className={cn(
           "font-sketch absolute z-10 flex flex-col items-center justify-center text-center rotate-[4deg]",
           compact
-            ? "right-[8%] top-[2%] translate-x-[108%] -translate-y-[120%] text-[1.2rem] sm:text-[1.4rem]"
+            ? "right-0 top-0 translate-x-[15%] -translate-y-[112%] text-[0.95rem] sm:text-[1rem]"
             : "right-[7%] top-[1%] translate-x-[115%] -translate-y-[125%] text-[1.35rem] sm:text-[1.55rem] lg:text-[1.7rem]",
         )}
       >
         ~ memories ~
         <svg
           viewBox="0 0 88 6"
-          className="mx-auto mt-0.5 h-2.5 w-[6.5rem] text-zinc-600/90 sm:w-[7rem]"
+          className={cn(
+            "mx-auto mt-0.5 text-zinc-600/90",
+            compact ? "h-2 w-16" : "h-2.5 w-[6.5rem] sm:w-[7rem]",
+          )}
           fill="none"
           stroke="currentColor"
           strokeWidth="1.4"
@@ -128,7 +134,7 @@ export function PolaroidSketches({
         className={cn(
           "absolute z-50 flex flex-col items-center justify-center text-center max-[360px]:hidden",
           compact
-            ? "right-0 top-[34%] translate-x-[185%]"
+            ? "right-0 top-[42%] translate-x-[50%]"
             : "right-0 top-[36%] translate-x-[195%]",
         )}
       >
@@ -136,7 +142,7 @@ export function PolaroidSketches({
           className={cn(
             "font-sketch leading-tight text-zinc-400/90 rotate-[5deg]",
             compact
-              ? "text-[1.35rem] sm:text-[1.5rem]"
+              ? "text-[0.95rem] sm:text-[1rem]"
               : "text-[1.5rem] sm:text-[1.65rem] lg:text-[1.8rem]",
           )}
         >
@@ -144,7 +150,10 @@ export function PolaroidSketches({
         </p>
         <svg
           viewBox="0 0 72 40"
-          className="mx-auto mt-1 h-10 w-[5.75rem] text-zinc-500/75 sm:h-11 sm:w-[6.5rem]"
+          className={cn(
+            "mx-auto mt-1 text-zinc-500/75",
+            compact ? "h-7 w-12 sm:h-8 sm:w-14" : "h-10 w-[5.75rem] sm:h-11 sm:w-[6.5rem]",
+          )}
           fill="none"
           stroke="currentColor"
           strokeWidth="1.45"
@@ -163,7 +172,7 @@ export function PolaroidSketches({
         className={cn(
           "absolute z-10 flex items-center justify-center",
           compact
-            ? "bottom-[30%] left-[6%] -translate-x-[105%]"
+            ? "bottom-[30%] left-[4%] -translate-x-[45%]"
             : "bottom-[28%] left-[5%] -translate-x-[110%]",
         )}
       >

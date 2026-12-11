@@ -14,6 +14,7 @@ interface PolaroidFrameProps {
   mediaKey: string | number;
   type?: "image" | "video";
   className?: string;
+  compact?: boolean;
   shouldLoad?: boolean;
   priority?: boolean;
   onFrameChange?: (size: { width: number; height: number }) => void;
@@ -43,6 +44,7 @@ export function PolaroidFrame({
   mediaKey,
   type = "image",
   className,
+  compact = false,
   shouldLoad = false,
   priority = false,
   onFrameChange,
@@ -78,6 +80,18 @@ export function PolaroidFrame({
 
   const clamped = clampAspect(aspect);
   const frameOpts = useMemo(() => {
+    if (compact && viewportWidth < 400) {
+      return { maxWidthRem: 14, maxHeightRem: 18, minWidthRem: 8.5 };
+    }
+    if (compact && viewportWidth < 640) {
+      return { maxWidthRem: 15, maxHeightRem: 20, minWidthRem: 9.5 };
+    }
+    if (compact && viewportWidth < 1024) {
+      return { maxWidthRem: 16, maxHeightRem: 21, minWidthRem: 11 };
+    }
+    if (compact) {
+      return { maxWidthRem: 18, maxHeightRem: 23, minWidthRem: 12 };
+    }
     if (viewportWidth < 400) {
       return { maxWidthRem: 15, maxHeightRem: 20, minWidthRem: 8.5 };
     }
@@ -88,7 +102,7 @@ export function PolaroidFrame({
       return { maxWidthRem: 20, maxHeightRem: 26, minWidthRem: 11 };
     }
     return undefined;
-  }, [viewportWidth]);
+  }, [compact, viewportWidth]);
   const frame = useMemo(
     () => computePolaroidFrameSize(clamped, rootPx, frameOpts),
     [clamped, rootPx, frameOpts],

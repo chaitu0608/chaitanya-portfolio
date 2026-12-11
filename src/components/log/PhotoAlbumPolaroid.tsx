@@ -55,16 +55,17 @@ export function PhotoAlbumPolaroid({
         className={cn(
           "relative mx-auto flex w-full flex-col items-center justify-center",
           embedded
-            ? "min-h-0 px-2 pb-1 pt-4 sm:px-3 sm:pt-5"
+            ? "min-h-0 px-2 pb-1 pt-4 sm:px-3 sm:pt-16"
             : "min-h-[22rem] px-3 pb-2 pt-8 sm:px-5 sm:pb-3 sm:pt-10 lg:px-6 lg:pt-9",
         )}
       >
-        <div className="relative z-30 mx-auto w-fit max-w-full overflow-hidden sm:overflow-visible">
+        <div className="relative z-30 mx-auto w-fit max-w-full overflow-hidden max-sm:-translate-x-3 max-sm:-translate-y-3 sm:overflow-visible">
           <PolaroidSketches compact={embedded} className="max-sm:hidden" />
           <PhotoCard
             className="relative z-10"
             variant="featured"
             inView={effectiveInView}
+            compact={embedded}
             onFrameSizeChange={handleFrameChange}
             onStepChange={onStepChange}
           />

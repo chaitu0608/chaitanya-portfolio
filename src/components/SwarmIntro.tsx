@@ -4,13 +4,35 @@ const SCRIPT_ID = "portfolio-original-swarm";
 const LOAD_FAIL_SAFE_MS = 12_000;
 const STALL_TIMEOUT_MS = 9_000;
 const COVER_FADE_MS = 650;
+const REVEAL_FAIL_SAFE_MS = 1_600;
 
 type SwarmWindow = Window & {
   __swarmRebuild?: { stop: (reveal: boolean) => void };
   __swarmIntroCancelled?: boolean;
+  __portfolioIntroSettled?: boolean;
 };
 
 let startedInThisPage = false;
+
+export function useSwarmIntroSettled() {
+  const [settled, setSettled] = useState(false);
+
+  useEffect(() => {
+    if (
+      !document.querySelector("[data-swarm-loader]") ||
+      (window as SwarmWindow).__portfolioIntroSettled
+    ) {
+      setSettled(true);
+      return;
+    }
+
+    const onSettled = () => setSettled(true);
+    window.addEventListener("portfolio-intro-settled", onSettled, { once: true });
+    return () => window.removeEventListener("portfolio-intro-settled", onSettled);
+  }, []);
+
+  return settled;
+}
 
 function shouldPlayIntro() {
   if (typeof window === "undefined" || startedInThisPage) return false;
@@ -33,10 +55,25 @@ export function SwarmIntro() {
     let mounted = true;
     let coverLeaving = false;
     let animationFinished = false;
+    let introSettled = false;
     let script: HTMLScriptElement | undefined;
     let startFrame = 0;
     let failSafe = 0;
     let removeFrame = 0;
+    let revealFailSafe = 0;
+
+    const settleIntro = () => {
+      if (!mounted || introSettled) return;
+      introSettled = true;
+      swarmWindow.__portfolioIntroSettled = true;
+      window.clearTimeout(failSafe);
+      window.clearTimeout(revealFailSafe);
+      revealCover();
+      window.dispatchEvent(new Event("portfolio-intro-settled"));
+      removeFrame = window.setTimeout(() => {
+        if (mounted) setVisible(false);
+      }, COVER_FADE_MS);
+    };
 
     const revealCover = () => {
       if (!mounted || coverLeaving) return;
@@ -66,16 +103,19 @@ export function SwarmIntro() {
       animationFinished = true;
       window.clearTimeout(failSafe);
       revealCover();
-      window.clearTimeout(removeFrame);
-      removeFrame = window.setTimeout(() => {
-        if (mounted) setVisible(false);
-      }, COVER_FADE_MS);
+      window.clearTimeout(revealFailSafe);
+      revealFailSafe = window.setTimeout(settleIntro, REVEAL_FAIL_SAFE_MS);
+    };
+
+    const onRevealed = () => {
+      settleIntro();
     };
 
     const onScriptError = () => {
       swarmWindow.__swarmIntroCancelled = true;
       script?.remove();
       onFinished();
+      settleIntro();
     };
 
     const stopIfStalled = () => {
@@ -88,12 +128,13 @@ export function SwarmIntro() {
     window.addEventListener("portfolio-swarm-ready", onReady);
     window.addEventListener("portfolio-swarm-progress", onProgress);
     window.addEventListener("portfolio-swarm-finished", onFinished);
+    window.addEventListener("portfolio-swarm-revealed", onRevealed);
 
     failSafe = window.setTimeout(stopIfStalled, LOAD_FAIL_SAFE_MS);
     startFrame = window.requestAnimationFrame(() => {
       script = document.createElement("script");
       script.id = SCRIPT_ID;
-      script.src = "/vendor/swarm-rebuild-site.js?v=3";
+      script.src = "/vendor/swarm-rebuild-site.js?v=4";
       script.async = true;
       script.onerror = onScriptError;
       document.body.appendChild(script);
@@ -108,8 +149,10 @@ export function SwarmIntro() {
       window.removeEventListener("portfolio-swarm-ready", onReady);
       window.removeEventListener("portfolio-swarm-progress", onProgress);
       window.removeEventListener("portfolio-swarm-finished", onFinished);
+      window.removeEventListener("portfolio-swarm-revealed", onRevealed);
       (window as SwarmWindow).__swarmRebuild?.stop(false);
       script?.remove();
+      window.clearTimeout(revealFailSafe);
     };
   }, [visible]);
 

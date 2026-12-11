@@ -12,9 +12,11 @@ import { SectionHeader } from "./SectionHeader";
 import { LogDossierWindowChrome, LogPaneChrome } from "./LogDossier";
 import { useAboutSequence } from "@/hooks/useAboutSequence";
 import { cn } from "@/lib/utils";
+import { useSwarmIntroSettled } from "@/components/SwarmIntro";
 
 export function About() {
   const reduced = useReducedMotion();
+  const swarmSettled = useSwarmIntroSettled();
   const [typingDone, setTypingDone] = useState(false);
 
   const {
@@ -105,7 +107,7 @@ export function About() {
               <div className="flex flex-1 flex-col items-center justify-center gap-4 overflow-hidden px-4 py-8 sm:gap-5 sm:overflow-visible sm:px-8 sm:py-10 sm:pt-16 lg:gap-6 lg:px-10 lg:pb-10 lg:pt-24">
                 <PhotoAlbumPolaroid
                   variant="embedded"
-                  loadEnabled={contentEnabled}
+                  loadEnabled={contentEnabled || !swarmSettled}
                 />
                 <AboutSocialLinks />
               </div>

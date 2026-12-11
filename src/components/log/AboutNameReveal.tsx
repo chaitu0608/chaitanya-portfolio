@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { personalInfo } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
+import { useSwarmIntroSettled } from "@/components/SwarmIntro";
 
 const FULL_NAME = personalInfo.name;
 const CHAR_MS = 38;
@@ -14,6 +15,7 @@ interface AboutNameRevealProps {
 
 export function AboutNameReveal({ className, onComplete }: AboutNameRevealProps) {
   const reduced = useReducedMotion();
+  const swarmSettled = useSwarmIntroSettled();
   const [promptLen, setPromptLen] = useState(reduced ? PROMPT.length : 0);
   const [nameLen, setNameLen] = useState(reduced ? FULL_NAME.length : 0);
   const [phase, setPhase] = useState<"prompt" | "name" | "done">(
@@ -29,7 +31,7 @@ export function AboutNameReveal({ className, onComplete }: AboutNameRevealProps)
   }, [phase, onComplete]);
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || !swarmSettled) return;
 
     if (phase === "prompt") {
       if (promptLen >= PROMPT.length) {
@@ -48,7 +50,7 @@ export function AboutNameReveal({ className, onComplete }: AboutNameRevealProps)
       const id = window.setTimeout(() => setNameLen((n) => n + 1), CHAR_MS);
       return () => window.clearTimeout(id);
     }
-  }, [phase, promptLen, nameLen, reduced]);
+  }, [phase, promptLen, nameLen, reduced, swarmSettled]);
 
   const showNameCursor = phase === "name" && nameLen < FULL_NAME.length;
   const showPromptCursor = phase === "prompt" && promptLen < PROMPT.length;

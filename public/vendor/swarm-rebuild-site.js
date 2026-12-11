@@ -148,12 +148,21 @@
 
   const SKIP = new Set([
     "script", "style", "noscript", "template", "head", "meta", "link", "title",
-    "base", "datalist", "area", "map", "source", "track", "param", "swarm-rebuild",
+    "base", "datalist", "area", "map", "source", "track", "param", "swarm-rebuild", "svg", "hr",
   ]);
   const DROP_IN_CLONE = new Set(["script", "style", "noscript", "template", "iframe", "object", "embed", "link", "meta"]);
-  const REPLACED = new Set(["img", "svg", "video", "canvas", "iframe", "embed", "object", "picture"]);
+  const REPLACED = new Set(["img", "video", "canvas", "iframe", "embed", "object", "picture"]);
   const FORMS = new Set(["input", "textarea", "select"]);
-  const ATOMIC = new Set(["img", "svg", "video", "canvas", "input", "select", "textarea", "iframe", "picture", "button"]);
+  const ATOMIC = new Set(["img", "video", "canvas", "input", "select", "textarea", "iframe", "picture", "button", "a"]);
+  const ICON_CLASS = /(^|\s)(?:icon(?:-[^\s]+)?|lucide(?:-[^\s]+)?|material-icons|fa(?:-[^\s]+)?)(?:\s|$)/i;
+  const isDecorative = (el) => {
+    const tag = el.localName;
+    const className = typeof el.className === "string" ? el.className : "";
+    return tag === "svg" || tag === "hr" || el.getAttribute("role") === "separator" ||
+      el.hasAttribute("data-swarm-exclude") ||
+      ((tag === "span" || tag === "i") &&
+        (el.getAttribute("aria-hidden") === "true" || ICON_CLASS.test(className)));
+  };
 
   const TEXT_PROPS = [
     "color", "font-family", "font-size", "font-weight", "font-style", "font-variant",
@@ -596,7 +605,8 @@
 
     function textItem(base, root, tb, cs, layer, extra) {
       const fs = parseFloat(cs.fontSize) || 16;
-      const text = root.textContent.replace(/\s+/g, " ").trim();
+      const content = root.textContent.replace(/\s+/g, " ").trim();
+      const text = content || (extra && extra.atomic ? "□" : "");
       return add({
         kind: "text",
         ...base,
@@ -608,6 +618,7 @@
         text,
         sig: text,
         ...extra,
+        atomic: !!(extra && extra.atomic) || tb.w < 24 || tb.h < 24,
       });
     }
 
@@ -650,6 +661,25 @@
         tb,
         cs,
         ctx.layer,
+        { atomic: !!el.closest("a,button") },
+      );
+    }
+
+    function emitSnapshot(el, cs, r, ctx, key) {
+      const root = document.createElement("div");
+      root.setAttribute("style", rootStyle(cs, false));
+      const clone = inert().importNode(el, true);
+      cloneDescendantsStyled(el, clone);
+      while (clone.firstChild) root.appendChild(clone.firstChild);
+      addPseudos(el, root);
+      const box = conv(r, ctx.layer);
+      textItem(
+        { ...box, layer: ctx.layer, key, op: ctx.op, clip: clipFor(r, ctx.clip, ctx.layer), parentBox: ctx.boxItem },
+        root,
+        { ...box },
+        cs,
+        ctx.layer,
+        { atomic: true },
       );
     }
 
@@ -677,18 +707,22 @@
         { ...box },
         cs,
         ctx.layer,
+        { atomic: !!el.closest("a,button") },
       );
     }
 
     function lineItem(pts, stroke, sw, dash, ctx, key) {
       const xs = pts.map((p) => p.x);
       const ys = pts.map((p) => p.y);
+      const w = Math.max(...xs) - Math.min(...xs);
+      const h = Math.max(...ys) - Math.min(...ys);
+      if (w < 24 || h < 24) return null;
       return add({
         kind: "line",
         x: Math.min(...xs),
         y: Math.min(...ys),
-        w: Math.max(...xs) - Math.min(...xs),
-        h: Math.max(...ys) - Math.min(...ys),
+        w,
+        h,
         pts,
         stroke,
         sw,
@@ -708,6 +742,7 @@
 
     function emitBox(el, cs, r, ctx, key, forceRect) {
       if (el === html) return null;
+      if (r.width < 24 || r.height < 24) return null;
       const tag = el.localName;
       const bgc = cs.backgroundColor;
       const bgi = cs.backgroundImage;
@@ -834,6 +869,7 @@
       const tag = el.localName;
       const fit = `object-fit:${cs.objectFit};object-position:${cs.objectPosition};`;
       if (tag === "img") {
+        if (el.complete && el.naturalWidth === 0) return null;
         const src = imgSrc(el);
         if (!src) return null;
         const m = document.createElement("img");
@@ -931,6 +967,7 @@
     }
 
     function emitMedia(el, cs, r, ctx, key) {
+      if (r.width < 24 || r.height < 24) return;
       let src = el;
       let scs = cs;
       if (el.localName === "picture") {
@@ -1019,7 +1056,12 @@
     function walk(el, ctx, parent) {
       if (items.length >= MAX_ITEMS) return;
       const tag = el.localName;
-      if (SKIP.has(tag) || el === env.host || el.hasAttribute("data-swarm-loader")) return;
+      if (
+        SKIP.has(tag) ||
+        el === env.host ||
+        el.hasAttribute("data-swarm-loader") ||
+        isDecorative(el)
+      ) return;
       const cs = css(el);
       const disp = cs.display;
       if (disp === "none") return;
@@ -1096,6 +1138,12 @@
         start: items.length, end: items.length, kids: [], box,
       };
       (parent ? parent.kids : roots).push(node);
+
+      if (tag === "button" && el.classList.contains("polaroid") && el.querySelector(".polaroid-window")) {
+        if (emit) emitSnapshot(el, cs, r, { ...ctx, layer, clip, op }, keyFn());
+        node.end = items.length;
+        return;
+      }
 
       if (REPLACED.has(tag) || FORMS.has(tag)) {
         if (emit) {
@@ -1405,6 +1453,19 @@
     const units = [];
     let seq = "";
     const boxes = [];
+    for (const el of live.querySelectorAll("*")) {
+      if (isDecorative(el)) el.remove();
+    }
+    if (it.atomic) {
+      live.style.visibility = "hidden";
+      it.live = live;
+      it.units = [{ e: live, len: 1, box: null, on: false }];
+      it.seq = "□";
+      it.total = 1;
+      it.shown = 0;
+      it.rshown = 0;
+      return;
+    }
     (function rec(n, box) {
       for (const c of [...n.childNodes]) {
         if (c.nodeType === 3) {
@@ -1526,7 +1587,7 @@
 .intro.gone{opacity:0;transform:translate(-50%,-50%) scale(.9)}
 .intro img{display:block;width:60px;height:60px;object-fit:contain;filter:grayscale(1);opacity:.42;border-radius:14px}
 .intro .mono{width:60px;height:60px;border-radius:16px;background:#D7DADE;color:#fff;font:700 30px/60px Inter,system-ui,sans-serif;text-align:center}
-.hud{position:absolute;left:50%;bottom:20px;transform:translate(-50%,18px);opacity:0;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 10px;background:rgba(30,30,30,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.07);font:500 12px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:auto;transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1);white-space:nowrap;user-select:none;z-index:5}
+.hud{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 48px);transform:translate(-50%,18px);opacity:0;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 10px;background:rgba(30,30,30,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.07);font:500 12px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:auto;transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1);white-space:nowrap;user-select:none;z-index:5}
 .hud.on{opacity:1;transform:translate(-50%,0)}
 .hud .dots{display:flex;padding-left:5px}
 .hud .dots i{display:block;width:18px;height:18px;margin-left:-5px;border-radius:50%;border:2px solid #1e1e1e;font:700 9px/14px Inter,system-ui,sans-serif;font-style:normal;text-align:center;color:#fff;transition:background .3s}
@@ -1547,9 +1608,11 @@
 .hud button.snd.tap{background:#0D99FF;animation:hudpulse 1.6s ease-in-out infinite}
 @keyframes hudpulse{50%{box-shadow:0 0 0 4px rgba(13,153,255,.28)}}
 .hud.hidden{opacity:0 !important;transform:translate(-50%,24px) !important;pointer-events:none !important}
-.hud-unhide{all:unset;position:absolute;left:50%;bottom:16px;transform:translate(-50%,14px);opacity:0;pointer-events:none;padding:6px 12px;background:rgba(30,30,30,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#cfcfcf;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.07);font:500 11px/1 Inter,system-ui,-apple-system,sans-serif;cursor:pointer;transition:opacity .3s ease,transform .3s ease,background .15s,color .15s;z-index:6;user-select:none;box-sizing:border-box}
+.hud-unhide{all:unset;position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 48px);transform:translate(-50%,14px);opacity:0;pointer-events:none;padding:6px 12px;background:rgba(30,30,30,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#cfcfcf;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.07);font:500 11px/1 Inter,system-ui,-apple-system,sans-serif;cursor:pointer;transition:opacity .3s ease,transform .3s ease,background .15s,color .15s;z-index:6;user-select:none;box-sizing:border-box}
 .hud-unhide:hover{background:#3a3a3a;color:#fff}
 .hud-unhide.visible{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+@media(max-width:1100px){.hud,.hud-unhide{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}.hud{max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center;white-space:normal}}
+@media(max-width:480px){.hud{gap:6px;padding:5px 5px 5px 8px;font-size:11px}.hud .dots,.hud .bar{display:none}.hud .txt{gap:4px}.hud button{padding:6px 7px;font-size:11px}.hud button.snd{padding:5px 6px}}
 `;
 
   // -------------------------------------------------------------------- env
@@ -1872,10 +1935,23 @@
           const old = n.querySelector(".md");
           const m = src.media.cloneNode(true);
           m.classList.add("md");
+          if (m.localName === "img") {
+            m.style.visibility = "hidden";
+            const showLoadedImage = () => {
+              if (m.naturalWidth > 0) m.style.visibility = "";
+              else m.remove();
+            };
+            m.addEventListener("load", showLoadedImage, { once: true });
+            m.addEventListener("error", () => m.remove(), { once: true });
+          }
           if (old) {
             m.classList.add("swap");
             old.replaceWith(m);
           } else n.appendChild(m);
+          if (m.localName === "img" && m.complete) {
+            if (m.naturalWidth > 0) m.style.visibility = "";
+            else m.remove();
+          }
           if (m.localName === "video") {
             m.muted = true;
             const t = parseFloat(m.getAttribute("data-t"));
@@ -3564,12 +3640,17 @@
         await Promise.race([document.fonts.ready, sleep(600)]);
       } catch (_) {}
       mark("fonts");
-      // The portfolio's name normally types itself after mount. Wait briefly
-      // for its settled state so the captured heading is complete.
-      const nameDeadline = performance.now() + 2200;
-      while (!this.dead && document.querySelector(".about-name-display") &&
-        !document.querySelector(".about-name-display--settled") && performance.now() < nameDeadline) {
-        await sleep(50);
+      // The first visible Polaroid image is already loading behind the swarm.
+      // Give it a short decode window before capture so its clone has no broken-image flash.
+      const photo = document.querySelector(".polaroid-window img");
+      if (photo instanceof HTMLImageElement) {
+        const r = photo.getBoundingClientRect();
+        const visible = r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+        if (visible) {
+          try {
+            await Promise.race([photo.decode(), sleep(900)]);
+          } catch (_) {}
+        }
       }
       if (this.dead) return;
       this.view.measure();
@@ -3818,6 +3899,7 @@
         // startup failed before the overlay existed
         this.dead = true;
         cancelAnimationFrame(this.raf);
+        window.dispatchEvent(new Event("portfolio-swarm-revealed"));
         return;
       }
       const finish = () => {
@@ -3825,6 +3907,7 @@
         cancelAnimationFrame(this.raf);
         for (const u of this.unbinds || []) u();
         this.view.host.remove();
+        window.dispatchEvent(new Event("portfolio-swarm-revealed"));
       };
       if (reveal) {
         this.engine.releasing = true;
@@ -3844,7 +3927,10 @@
         this.dead = true;
         cancelAnimationFrame(this.raf);
         for (const u of this.unbinds || []) u();
-        setTimeout(() => this.view.host.remove(), 260);
+        setTimeout(() => {
+          this.view.host.remove();
+          window.dispatchEvent(new Event("portfolio-swarm-revealed"));
+        }, 260);
       }
     }
   }
