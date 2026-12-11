@@ -1,3 +1,3 @@
 # Archived swarm rebuild source
 
-This is the original full-page swarm rebuild engine and its attribution, retained for future reuse. It is not loaded by the portfolio. The first-load intro uses a small, lazy-loaded canvas animation in src/lib/swarm-loader.ts instead, so visitors do not download or run the full page scanner.
+The original swarm-cursors engine is retained here. Its site-fitted runtime copy is lazy-loaded from public/vendor/swarm-rebuild-site.js. It captures and rebuilds only the initial visible viewport, then hands off to the live portfolio.

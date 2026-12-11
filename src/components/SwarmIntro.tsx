@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
-const MAX_WAIT_MS = 5_500;
+const SCRIPT_ID = "portfolio-original-swarm";
+const FAIL_SAFE_MS = 12_000;
+
+type SwarmWindow = Window & {
+  __swarmRebuild?: { stop: (reveal: boolean) => void };
+};
 
 let startedInThisPage = false;
 
@@ -9,9 +14,7 @@ function shouldPlayIntro() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
 
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  if (connection?.saveData) return false;
-
-  return true;
+  return !connection?.saveData;
 }
 
 export function SwarmIntro() {
@@ -23,41 +26,47 @@ export function SwarmIntro() {
 
     startedInThisPage = true;
     let mounted = true;
-    let finished = false;
-    let animationCleanup: (() => void) | undefined;
+    let coverLeaving = false;
+    let script: HTMLScriptElement | undefined;
     let startFrame = 0;
     let failSafe = 0;
     let removeFrame = 0;
 
-    const finish = (fade: boolean) => {
-      if (finished) return;
-      finished = true;
-      window.clearTimeout(failSafe);
-      const host = hostRef.current;
-      if (!mounted || !fade || !host) {
-        if (mounted) setVisible(false);
-        return;
-      }
-
-      host.classList.add("swarm-loader--leaving");
+    const revealCover = () => {
+      if (!mounted || coverLeaving) return;
+      coverLeaving = true;
+      hostRef.current?.classList.add("swarm-loader--leaving");
       removeFrame = window.setTimeout(() => {
         if (mounted) setVisible(false);
       }, 650);
     };
 
-    failSafe = window.setTimeout(() => finish(false), MAX_WAIT_MS);
+    const onFinished = () => {
+      window.clearTimeout(failSafe);
+      revealCover();
+    };
+
+    const onScriptError = () => {
+      script?.remove();
+      onFinished();
+    };
+
+    const stopIfStalled = () => {
+      (window as SwarmWindow).__swarmRebuild?.stop(false);
+      onFinished();
+    };
+
+    window.addEventListener("portfolio-swarm-ready", revealCover);
+    window.addEventListener("portfolio-swarm-finished", onFinished);
+
+    failSafe = window.setTimeout(stopIfStalled, FAIL_SAFE_MS);
     startFrame = window.requestAnimationFrame(() => {
-      import("@/lib/swarm-loader")
-        .then(({ startSwarmLoader }) => {
-          if (!mounted) return;
-          const host = hostRef.current;
-          if (!host) {
-            finish(false);
-            return;
-          }
-          animationCleanup = startSwarmLoader(host, () => finish(true));
-        })
-        .catch(() => finish(false));
+      script = document.createElement("script");
+      script.id = SCRIPT_ID;
+      script.src = "/vendor/swarm-rebuild-site.js?v=1";
+      script.async = true;
+      script.onerror = onScriptError;
+      document.body.appendChild(script);
     });
 
     return () => {
@@ -65,11 +74,14 @@ export function SwarmIntro() {
       window.clearTimeout(failSafe);
       window.clearTimeout(removeFrame);
       window.cancelAnimationFrame(startFrame);
-      animationCleanup?.();
+      window.removeEventListener("portfolio-swarm-ready", revealCover);
+      window.removeEventListener("portfolio-swarm-finished", onFinished);
+      (window as SwarmWindow).__swarmRebuild?.stop(false);
+      script?.remove();
     };
   }, [visible]);
 
   if (!visible) return null;
 
-  return <div ref={hostRef} className="swarm-loader" aria-hidden="true" />;
+  return <div ref={hostRef} className="swarm-loader" data-swarm-loader="" aria-hidden="true" />;
 }
