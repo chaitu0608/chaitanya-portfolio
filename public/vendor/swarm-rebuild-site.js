@@ -3257,7 +3257,8 @@
     }
 
     resume() {
-      if (this.ctx && this.ctx.state === "suspended" && this.ctx.resume) this.ctx.resume().catch(() => {});
+      if (!this.ctx || this.ctx.state !== "suspended" || !this.ctx.resume) return Promise.resolve();
+      return this.ctx.resume().catch(() => {});
     }
 
     get blocked() {
@@ -3742,10 +3743,15 @@
           e.stopPropagation();
           if (!e.repeat) this.toggleHud(); // holding H mustn't flicker it
         }
-        this.unlockSound();
+        if (!(e.target instanceof Element && e.target.closest('[data-a="sound"]'))) {
+          this.unlockSound();
+        }
       }, true);
       // browsers only let audio start after a click/keypress on the page
-      on(window, "pointerdown", () => this.unlockSound(), true);
+      on(window, "pointerdown", (e) => {
+        if (e.target instanceof Element && e.target.closest('[data-a="sound"]')) return;
+        this.unlockSound();
+      }, true);
       if (!this.env.isRoot) {
         on(this.view.host, "wheel", (e) => {
           e.preventDefault();
@@ -3769,8 +3775,12 @@
           b.textContent = this.tour ? "Touring" : "Tour";
           if (this.tour) this.engine.start();
         } else if (a === "sound") {
-          if (this.sfx.on && this.sfx.blocked) this.sfx.resume();
-          else this.sfx.setOn(!this.sfx.on);
+          if (this.sfx.blocked) {
+            if (!this.sfx.on) this.sfx.setOn(true);
+            this.unlockSound();
+          } else {
+            this.sfx.setOn(!this.sfx.on);
+          }
           setTimeout(() => this.renderSoundBtn(), 60);
         } else if (a === "speed") {
           this.speedIx = (this.speedIx + 1) % this.speeds.length;
@@ -3781,9 +3791,15 @@
     }
 
     unlockSound() {
-      if (this.dead || !this.sfx || !this.sfx.blocked) return;
-      this.sfx.resume();
-      setTimeout(() => this.renderSoundBtn(), 80);
+      const sound = this.sfx;
+      if (this.dead || !sound || !sound.blocked || this.soundUnlocking) return;
+      this.soundUnlocking = true;
+      sound.resume().then(() => {
+        this.soundUnlocking = false;
+        if (this.dead || this.sfx !== sound) return;
+        if (sound.ready()) sound.start();
+        this.renderSoundBtn();
+      });
     }
 
     renderSoundBtn() {
