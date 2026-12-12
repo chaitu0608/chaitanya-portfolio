@@ -71,6 +71,7 @@ export function SwarmIntro() {
     let startFrame = 0;
     let failSafe = 0;
     let removeFrame = 0;
+    let hideCoverTimer = 0;
     let revealFailSafe = 0;
 
     const settleIntro = () => {
@@ -92,7 +93,7 @@ export function SwarmIntro() {
       coverLeaving = true;
       const host = hostRef.current;
       host?.classList.add("swarm-loader--leaving");
-      removeFrame = window.setTimeout(() => {
+      hideCoverTimer = window.setTimeout(() => {
         if (mounted && host) host.style.visibility = "hidden";
       }, COVER_FADE_MS);
     };
@@ -157,6 +158,7 @@ export function SwarmIntro() {
       swarmWindow.__swarmIntroCancelled = true;
       window.clearTimeout(failSafe);
       window.clearTimeout(removeFrame);
+      window.clearTimeout(hideCoverTimer);
       window.cancelAnimationFrame(startFrame);
       window.removeEventListener("portfolio-swarm-ready", onReady);
       window.removeEventListener("portfolio-swarm-progress", onProgress);
