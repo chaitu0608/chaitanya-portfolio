@@ -14,6 +14,7 @@ const Work = lazy(() => import("./Work").then((m) => ({ default: m.Work })));
 const Skills = lazy(() =>
   import("./Skills").then((m) => ({ default: m.Skills })),
 );
+const Photos = lazy(() => import("./Photos").then((m) => ({ default: m.Photos })));
 const Contact = lazy(() =>
   import("./Contact").then((m) => ({ default: m.Contact })),
 );
@@ -51,6 +52,9 @@ export function LogShell({ onContactClick }: LogShellProps) {
           </Suspense>
           <Suspense fallback={<SectionFallback />}>
             <Skills />
+          </Suspense>
+          <Suspense fallback={<SectionFallback />}>
+            <Photos />
           </Suspense>
           <Suspense fallback={<SectionFallback />}>
             <Contact onMessage={onContactClick} />

@@ -6,23 +6,20 @@ import { getResumePath } from "@/lib/resume";
 import { AboutNameReveal } from "./AboutNameReveal";
 import { AboutMetaStrip } from "./AboutMetaStrip";
 import { AboutTypewriter } from "./AboutTypewriter";
-import { PhotoAlbumPolaroid } from "./PhotoAlbumPolaroid";
+import { LanyardCard } from "./LanyardCard";
 import { AboutSocialLinks } from "./AboutSocialLinks";
 import { SectionHeader } from "./SectionHeader";
 import { LogDossierWindowChrome, LogPaneChrome } from "./LogDossier";
 import { useAboutSequence } from "@/hooks/useAboutSequence";
 import { cn } from "@/lib/utils";
-import { useSwarmIntroStatus } from "@/components/SwarmIntro";
 
 export function About() {
   const reduced = useReducedMotion();
-  const { settled: swarmSettled } = useSwarmIntroStatus();
   const [typingDone, setTypingDone] = useState(false);
 
   const {
     ref: dossierRef,
     metaVisible,
-    contentEnabled,
     typewriterEnabled,
     onNameComplete,
   } = useAboutSequence();
@@ -82,7 +79,7 @@ export function About() {
               status={typingDone ? "done" : "typing"}
               className="border-b-0 border-r border-zinc-800"
             />
-            <LogPaneChrome path="~/photos/" className="border-b-0" />
+            <LogPaneChrome path="~/id_card/" className="border-b-0" />
           </div>
 
           <div className="grid overflow-hidden sm:overflow-visible lg:grid-cols-2 lg:items-stretch">
@@ -103,12 +100,9 @@ export function About() {
             </div>
 
             <div className="relative z-30 flex min-h-0 flex-col overflow-hidden bg-zinc-900/20 sm:overflow-visible">
-              <LogPaneChrome path="~/photos/" className="lg:hidden" />
-              <div className="flex flex-1 flex-col items-center justify-center gap-4 overflow-hidden px-4 py-8 sm:gap-5 sm:overflow-visible sm:px-8 sm:py-10 sm:pt-16 lg:gap-6 lg:px-10 lg:pb-10 lg:pt-24">
-                <PhotoAlbumPolaroid
-                  variant="embedded"
-                  loadEnabled={contentEnabled || !swarmSettled}
-                />
+              <LogPaneChrome path="~/id_card/" className="lg:hidden" />
+              <div className="flex flex-1 flex-col items-center justify-center gap-4 overflow-hidden px-4 py-8 sm:gap-5 sm:overflow-visible sm:px-8 sm:py-10 sm:pt-6 lg:gap-6 lg:px-10 lg:pb-10 lg:pt-6">
+                <LanyardCard />
                 <AboutSocialLinks />
               </div>
             </div>

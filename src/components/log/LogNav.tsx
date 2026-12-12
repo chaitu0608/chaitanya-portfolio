@@ -20,6 +20,7 @@ const NAV_LINKS = [
   { label: "experience", href: "#experience" },
   { label: "work", href: "#work" },
   { label: "skills", href: "#skills" },
+  { label: "photos", href: "#photos" },
   { label: "contact", href: "#contact" },
 ] as const;
 
@@ -28,6 +29,7 @@ const SECTION_IDS = [
   "experience",
   "work",
   "skills",
+  "photos",
   "contact",
 ] as const;
 
