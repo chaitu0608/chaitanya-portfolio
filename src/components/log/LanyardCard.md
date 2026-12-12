@@ -1,11 +1,5 @@
-# Lanyard card
+# Personalized lanyard
 
-`LanyardCard` is a React component using the project's existing Framer Motion dependency; no additional packages are required. The About section already renders it.
+The About pane uses the Kern Lanyard Pass module shared by the site owner. Its Three.js animation is retained; Framer editor-only property controls were removed and the example logo disabled for the portfolio. The component was authored by BuiltByKern; verify its applicable reuse terms before publication. The user's portrait is stored in `public/lanyard-portrait.jpg`.
 
-```tsx
-<LanyardCard name="chaitanya dhamdhere" tagline="engineer · builder · freelancer · student · business · explorer" college="KJ Somaiya College Of Engineering" identifier="chaitu0608" photo="/images/portrait.jpg" strapText="KJ Somaiya College Of Engineering" accent="#6ee7b7" size={220} motionEnabled />
-```
-
-All props are optional. `size` is the card width in pixels; `accent` sets the accent color. `motionEnabled={false}` disables dragging, and reduced motion is respected automatically. The card still flips when selected. If the image fails, the card retains its dark background and readable text. The default portrait uses the provided remote URL; place an authorized image in `public/` and change `photo` to use a local asset.
-
-The referenced Framer source was unavailable for inspection. This is an original CSS and Framer Motion interpretation: it uses spring-based dragging and a two-sided flip rather than the reference's 3D physics simulation.
+Customize name, tagline, college, identifier and strap text in the `content` prop in `LanyardCard.tsx`. Adjust the photo and colors in `look`, the card size and thickness in `layout`, and the light and motion using `light` and `motion`. The pane dimensions are in `LanyardCard.css`. The barcode is decorative.
