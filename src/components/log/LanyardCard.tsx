@@ -104,7 +104,7 @@ export function LanyardCard() {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 30);
-      camera.position.z = 8.2;
+      camera.position.z = 7;
       const frontTexture = new THREE.CanvasTexture(artwork(false));
       const backTexture = new THREE.CanvasTexture(artwork(true));
       frontTexture.colorSpace = backTexture.colorSpace = THREE.SRGBColorSpace;
