@@ -1,11 +1,11 @@
 import { lazy, Suspense } from "react";
-import { ThemeSonner } from "@/components/ThemeSonner";
+import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { useLenisScroll } from "@/hooks/useLenisScroll";
 
-const Index = lazy(() => import("./pages/Index"));
+import Index from "./pages/Index";
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const App = () => {
@@ -14,7 +14,7 @@ const App = () => {
   return (
     <ErrorBoundary>
       <TooltipProvider>
-        <ThemeSonner />
+        <Toaster theme="dark" />
         <Suspense fallback={null}>
           <BrowserRouter>
             <Routes>

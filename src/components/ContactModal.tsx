@@ -121,7 +121,7 @@ const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
   };
 
   const inputClass =
-    "log-focus w-full rounded border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30";
+    "log-focus w-full rounded border border-zinc-800 bg-zinc-950 px-3 py-2 font-sans text-sm text-zinc-100 placeholder:text-muted-foreground focus:border-primary/50 focus:ring-1 focus:ring-primary/30";
 
   return (
     <Dialog
@@ -132,17 +132,12 @@ const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
     >
       <DialogContent
         hideClose
-        className="max-w-lg gap-0 overflow-hidden border-zinc-800 bg-[#0a0a0a] p-0 font-mono text-zinc-100"
+        className="max-w-lg gap-0 overflow-hidden border-zinc-800 bg-card p-0 font-sans text-zinc-100"
       >
         <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900/40 px-4 py-2">
           <DialogHeader className="space-y-0 p-0">
             <DialogTitle className="flex items-center gap-2 text-xs text-zinc-300">
-              <span className="flex gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-red-500/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-500/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
-              </span>
-              <span className="ml-2 text-zinc-500">~/mail/connect.sh · compose</span>
+              Email Chaitanya
             </DialogTitle>
             <DialogDescription className="sr-only">
               Send a message to Chaitanya Dhamdhere
@@ -152,7 +147,7 @@ const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
             type="button"
             onClick={handleClose}
             disabled={step === "sending"}
-            className="log-focus rounded text-zinc-500 hover:text-zinc-200 disabled:opacity-50"
+            className="log-focus rounded text-muted-foreground hover:text-zinc-200 disabled:opacity-50"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -184,7 +179,7 @@ const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="name"
-                    className="text-xs uppercase tracking-wider text-zinc-500"
+                    className="text-xs uppercase tracking-wider text-muted-foreground"
                   >
                     --name
                   </label>
@@ -203,7 +198,7 @@ const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="email"
-                    className="text-xs uppercase tracking-wider text-zinc-500"
+                    className="text-xs uppercase tracking-wider text-muted-foreground"
                   >
                     --email
                   </label>
@@ -223,7 +218,7 @@ const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="message"
-                    className="text-xs uppercase tracking-wider text-zinc-500"
+                    className="text-xs uppercase tracking-wider text-muted-foreground"
                   >
                     --message
                   </label>
@@ -243,10 +238,10 @@ const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
                 {error && (
                   <div
                     role="alert"
-                    className="flex items-center gap-2 rounded border border-red-500/30 bg-red-500/10 p-3"
+                    className="flex items-center gap-2 rounded border border-primary/30 bg-primary/10 p-3"
                   >
-                    <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
-                    <span className="text-sm text-red-400">{error}</span>
+                    <AlertCircle className="h-4 w-4 shrink-0 text-primary" />
+                    <span className="text-sm text-primary">{error}</span>
                   </div>
                 )}
 
@@ -262,16 +257,16 @@ const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
                   <button
                     type="submit"
                     disabled={step === "sending"}
-                    className="log-focus flex flex-1 items-center justify-center gap-2 rounded border border-emerald-500/40 bg-emerald-500/5 px-4 py-2 text-sm text-emerald-400 transition-colors hover:bg-emerald-500/10 hover:text-emerald-300 disabled:opacity-50"
+                    className="log-focus flex flex-1 items-center justify-center gap-2 rounded border border-primary/40 bg-primary/5 px-4 py-2 text-sm text-primary transition-colors hover:bg-primary/10 hover:text-primary disabled:opacity-50"
                   >
                     <Send className="h-3.5 w-3.5" />
-                    {step === "sending" ? "sending…" : "[ send message ]"}
+                    {step === "sending" ? "sending…" : "Send message"}
                   </button>
                 </div>
 
-                <p className="text-center text-[10px] text-zinc-500">
+                <p className="text-center text-[10px] text-muted-foreground">
                   delivers to{" "}
-                  <span className="text-emerald-400">{contactInfo.email}</span>
+                  <span className="text-primary">{contactInfo.email}</span>
                   {" · "}falls back to mail.app if offline
                 </p>
               </motion.form>
@@ -282,21 +277,21 @@ const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
                 animate={{ opacity: 1, scale: 1 }}
                 className="space-y-5 py-4 text-center"
               >
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/5">
-                  <Check className="h-6 w-6 text-emerald-400" />
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-primary/40 bg-primary/5">
+                  <Check className="h-6 w-6 text-primary" />
                 </div>
                 <div className="space-y-1.5">
                   <h3 className="text-base text-zinc-100">message sent</h3>
-                  <p className="mx-auto max-w-md text-xs text-zinc-500">
+                  <p className="mx-auto max-w-md text-xs text-muted-foreground">
                     thanks — I&apos;ll reply to your email soon.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleDone}
-                  className="log-focus rounded border border-emerald-500/40 bg-emerald-500/5 px-5 py-2 text-sm text-emerald-400 hover:bg-emerald-500/10"
+                  className="log-focus rounded border border-primary/40 bg-primary/5 px-5 py-2 text-sm text-primary hover:bg-primary/10"
                 >
-                  [ done ]
+                  Done
                 </button>
               </motion.div>
             ) : (
@@ -306,17 +301,19 @@ const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
                 animate={{ opacity: 1, scale: 1 }}
                 className="space-y-5 py-4 text-center"
               >
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/5">
-                  <Mail className="h-6 w-6 text-emerald-400" />
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-primary/40 bg-primary/5">
+                  <Mail className="h-6 w-6 text-primary" />
                 </div>
                 <div className="space-y-1.5">
-                  <h3 className="text-base text-zinc-100">opening your mail app</h3>
-                  <p className="mx-auto max-w-md text-xs text-zinc-500">
+                  <h3 className="text-base text-zinc-100">
+                    opening your mail app
+                  </h3>
+                  <p className="mx-auto max-w-md text-xs text-muted-foreground">
                     server mail isn&apos;t configured yet — finish sending from
                     your mail app, or email{" "}
                     <a
                       href={`mailto:${contactInfo.email}`}
-                      className="text-emerald-400 hover:underline"
+                      className="text-primary hover:underline"
                     >
                       {contactInfo.email}
                     </a>
@@ -325,9 +322,9 @@ const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
                 <button
                   type="button"
                   onClick={handleDone}
-                  className="log-focus rounded border border-emerald-500/40 bg-emerald-500/5 px-5 py-2 text-sm text-emerald-400 hover:bg-emerald-500/10"
+                  className="log-focus rounded border border-primary/40 bg-primary/5 px-5 py-2 text-sm text-primary hover:bg-primary/10"
                 >
-                  [ done ]
+                  Done
                 </button>
               </motion.div>
             )}

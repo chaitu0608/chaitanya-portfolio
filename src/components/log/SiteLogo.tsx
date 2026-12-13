@@ -1,23 +1,24 @@
-import { brandAssets } from "@/data/portfolio";
-import { cn } from "@/lib/utils";
-
-interface SiteLogoProps {
-  className?: string;
-  size?: number;
-}
-
-export function SiteLogo({ className, size = 28 }: SiteLogoProps) {
+export function SiteLogo() {
   return (
-    <img
-      src={brandAssets.avatar}
-      alt=""
-      width={size}
-      height={size}
-      className={cn(
-        "shrink-0 rounded-full object-cover ring-1 ring-zinc-700/90",
-        className,
+    <svg
+      width="36"
+      height="30"
+      viewBox="0 0 47 30"
+      aria-hidden="true"
+      fill="currentColor"
+    >
+      {["011101110", "100001001", "100001001", "100001001", "011101110"].map(
+        (line, y) => (
+          <g key={y}>
+            {[...line].map(
+              (bit, x) =>
+                bit === "1" && (
+                  <circle key={x} cx={3 + x * 5} cy={5 + y * 5} r="2" />
+                ),
+            )}
+          </g>
+        ),
       )}
-      aria-hidden
-    />
+    </svg>
   );
 }

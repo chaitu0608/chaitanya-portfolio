@@ -15,10 +15,10 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				'sans': ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'system-ui', 'sans-serif'],
-				'display': ['Poppins', '-apple-system', 'system-ui', 'sans-serif'],
-				'mono': ['JetBrains Mono', 'ui-monospace', 'monospace'],
-				'sketch': ['Caveat', 'Segoe Print', 'Bradley Hand', 'cursive'],
+				'sans': ['Geist Variable', 'system-ui', 'sans-serif'],
+				'display': ['Geist Variable', '-apple-system', 'system-ui', 'sans-serif'],
+				'mono': ['Geist Mono Variable', 'ui-monospace', 'monospace'],
+
 			},
 			backgroundImage: {
 				'gradient-primary': 'var(--gradient-primary)',

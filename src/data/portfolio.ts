@@ -1,9 +1,4 @@
-import {
-  Experience,
-  Education,
-  Project,
-  ContactInfo,
-} from "@/types";
+import { Experience, Education, Project, ContactInfo } from "@/types";
 import { MEET_URL, RESUME_PATH } from "@/data/links";
 
 /** Cloudinary-hosted static assets (migrated from public/) */
@@ -48,41 +43,17 @@ export const brandAssets = {
 export const personalInfo = {
   name: "Chaitanya Dhamdhere",
   nickname: "chaitu",
-  title: "Engineer · Builder · Freelancer · Student · Business · Explorer",
+  title: "AI builder with a GTM brain.",
+  tagline: "Computer Engineering, KJ Somaiya · Mumbai",
   description:
-    "21-year-old Computer Engineering student from Mumbai building full-stack apps, developer tools, and practical AI — from zero to something people actually use.",
-  tagline: "I design, build, and ship software that people actually use.",
+    "I'm a computer engineering student in Mumbai who builds AI products, like an ENS deployment verifier from ETHGlobal Mumbai and a spend-audit tool that's live today. Right now I'm Founding Engineer at OviGuide, a college-counselling platform for JEE and CET students.",
+  about:
+    "I'm a computer engineering student at KJ Somaiya in Mumbai. I build AI products, and I care about the part after the code: who needs it, how they find it and whether they come back. That is why I'm Founding Engineer at OviGuide. My family runs a fruit trading business at APMC, where I learned margins, supply chains and trust. Most of what I make starts as a question I couldn't drop.",
 };
-
-/** About section — typed in about.txt; `##` sections, `>` pull quotes, `//` comments */
-export const aboutLines = [
-  "## what i ship",
-  "I build *full-stack apps*, developer tools, and practical AI —",
-  "taking ideas from zero to something people actually use.",
-  "",
-  "## outside the terminal",
-  "Outside code: my family's fruit trading business at *APMC*.",
-  "Wholesale, retail, export — *mangoes*, strawberries, real logistics.",
-  "That side taught me supply chains, margins, and trust",
-  "no tutorial could.",
-  "",
-  "## how i think",
-  "Engineering + entrepreneurship shaped how I think:",
-  "systems, leverage, and what it takes to ship in the real world.",
-  "",
-  "Also into startups, finance, and how companies get built.",
-  "> I build. I learn. I ship.",
-  "Most of what I make starts as a question I couldn't drop.",
-  "",
-  "Currently building, learning, figuring it out — one project at a time.",
-  "",
-  "// always up for good conversations, good food, good business ideas and obv good mangoes.",
-] as const;
-
+// TODO: Permanent email, availability wording and start month.
 // Contact Information
 export const contactInfo: ContactInfo = {
   email: "c.dhamdhere@somaiya.edu",
-  phone: "+91 8369137838",
   location: "Mumbai, India",
   githubUrl: "https://github.com/chaitu0608",
   linkedinUrl: "https://www.linkedin.com/in/chaitanya-dhamdhere/",
@@ -91,80 +62,78 @@ export const contactInfo: ContactInfo = {
   meetUrl: MEET_URL,
 };
 
-/** Recruiter-facing meta — rendered as env vars in About identity pane */
 export const aboutMeta = {
   role: personalInfo.title,
   location: contactInfo.location,
-  status: "open to internships & collaborations",
+  status: "Open to internships and collaborations",
   school: "KJ Somaiya College of Engineering, Mumbai · Computer Engineering",
 } as const;
 
 // Experience Data
+// TODO: Confirm deliverables for OviGuide, RxGPT and Jio.
 export const experiences: Experience[] = [
+  {
+    title: "Founding Engineer",
+    company: "OviGuide",
+    period: "Present",
+    location: "",
+    logo: "",
+    website: "https://oviguide.in",
+    achievements: [
+      "Building a counselling dashboard covering 12+ counsellings, 500+ colleges and five years of closing ranks.",
+    ],
+  },
   {
     title: "Full Stack Developer Intern",
     company: "RxGPT",
     location: "Mumbai, India",
-    period: "Jun 2026 - Aug 2026",
+    period: "Jun–Aug 2026 · 3 mo",
     logo: cloudinaryAssets.rxgpt,
     logoFit: "cover",
     logoBg: "dark",
     website: "https://www.linkedin.com/company/rxgpt/",
-    description:
-      "Full-stack intern at RxGPT — building product features for smarter hospitals and better patient care.",
     achievements: [
-      "Contributing across the stack on RxGPT's healthcare platform — frontend, APIs, and integrations.",
-      "Shipping intern deliverables in a fast-moving health-tech product environment.",
+      "Built product features across the stack on RxGPT's healthcare platform: frontend, APIs and integrations.",
     ],
   },
   {
     title: "Software Development Intern",
     company: "Jio Platforms Limited",
     location: "Mumbai, India",
-    period: "Dec 2025 - Jan 2026",
+    period: "Dec 2025–Jan 2026 · 2 mo",
     logo: cloudinaryAssets.jio,
     logoFit: "contain",
     logoBg: "light",
-    description:
-      "Interned with Jio-Events and Spectrum Jio — enterprise platforms, AI learning games, and a full-stack capstone.",
     achievements: [
-      "Studied the Jio-Events webinar platform — UI architecture, data flow, and dev lifecycles.",
       "Designed frontend interactions for AI-driven learning games under Spectrum Jio.",
-      "Shipped KanbanFlow as an end-to-end capstone project.",
+      "Built KanbanFlow, an end-to-end capstone.",
     ],
   },
   {
     title: "Core Team Member",
     company: "KJSCE CodeCell",
     location: "Mumbai, India",
-    period: "July 2024 - Present",
+    period: "Jul 2024–Present",
     logo: cloudinaryAssets.codecell,
     logoFit: "contain",
     logoBg: "light",
     website: "https://kjssecodecell.com/",
-    description:
-      "Core team at KJSCE's technical community — workshops, hackathons, and competitive programming.",
     achievements: [
-      "Ran tech sessions for 200+ students across CP, dev, and Web3.",
-      "Co-led national hackathons (DEVOPIA, HACK 8) — 500+ participants, 10K+ reach.",
+      "Ran tech sessions for 200+ students across competitive programming, web development and Web3.",
+      "Co-led DEVOPIA and HACK 8, national hackathons with 500+ participants and 10K+ reach.",
     ],
   },
   {
     title: "Operations & Marketing Assistant",
     company: "Fresh@Home",
     location: "Mumbai, India",
-    period: "2023-24",
-    logo: "🥭",
-    description:
-      "Family fruit trading business at APMC — wholesale, retail, and export. Real logistics, margins, and supply chains outside the terminal.",
+    period: "2023–24",
+    logo: "",
     achievements: [
-      "Managed inventory and procurement across wholesale and retail — cut wastage, improved margins.",
-      "Used sales trends and seasonal demand to guide stock and sourcing decisions.",
+      "Ran inventory and procurement for the family fruit trading business at APMC; cut wastage using sales and seasonal trends.",
     ],
   },
 ];
-
-// Education Data
 export const education: Education[] = [
   {
     degree: "Bachelor of Technology in Computer Engineering",
@@ -176,10 +145,23 @@ export const education: Education[] = [
   },
 ];
 
-// Projects Data (order + size drives bento layout in Projects.tsx)
-export const projects: Project[] = [
+// Projects
+const entries: Omit<Project, "slug" | "status" | "order" | "oneLiner">[] = [
+  {
+    title: "ENSure",
+    subtitle: "ENS deployment verification",
+    description:
+      "Deploy a website from a Git repo to an ENS name, with separate roles for publishing and approving, and a public check that it still serves what the owner approved.",
+    tech: ["TypeScript", "ENSv2", "IPFS"],
+    type: "Web3",
+    thumbnail: githubOgPreview("chaitu0608", "ENSure"),
+    githubUrl: "https://github.com/chaitu0608/ENSure",
+    result: "ETHGlobal Mumbai 2026",
+    todo: ["live URL", "result"],
+  },
   {
     title: "Verifyr",
+    todo: ["Confirm author branch"],
     size: "wide",
     subtitle: "Autonomous Mobile QA Agent",
     summary:
@@ -244,6 +226,8 @@ export const projects: Project[] = [
   },
   {
     title: "SpendSense",
+    githubUrl: "https://github.com/chaitu0608/credex-intern",
+    result: "Live · 68 tests passing",
     size: "tall",
     featured: true,
     subtitle: "Free AI Spend Audit Tool",
@@ -260,13 +244,23 @@ export const projects: Project[] = [
       "Shareable report generated in under 3 minutes",
       "No auth required — frictionless lead-gen style UX",
     ],
-    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel", "Product Analytics", "Vercel OG"],
+    tech: [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "Vercel",
+      "Product Analytics",
+      "Vercel OG",
+    ],
     type: "Web Application",
-    thumbnail: "https://credex-intern.vercel.app/opengraph-image?619e52654fdd82d8",
+    thumbnail:
+      "https://credex-intern.vercel.app/opengraph-image?619e52654fdd82d8",
     liveUrl: "https://credex-intern.vercel.app/",
   },
   {
     title: "ZkMultiCloud",
+    result: "Live",
+    todo: ["Confirm repo"],
     size: "wide",
     featured: true,
     subtitle: "Zero-Trust DevSecOps Multi-Cloud Platform",
@@ -287,7 +281,15 @@ export const projects: Project[] = [
       "Visual pipeline orchestration with IaC automation",
       "Cloud-agnostic flow covering AWS, Azure, and GCP",
     ],
-    tech: ["TypeScript", "Terraform", "DevSecOps", "CI/CD", "AWS", "Azure", "GCP"],
+    tech: [
+      "TypeScript",
+      "Terraform",
+      "DevSecOps",
+      "CI/CD",
+      "AWS",
+      "Azure",
+      "GCP",
+    ],
     type: "Web Application",
     githubUrl: "https://github.com/chaitu0608/ZkMultiCloud",
     liveUrl: "https://zk-multi-cloud-frontend.vercel.app",
@@ -295,6 +297,7 @@ export const projects: Project[] = [
   },
   {
     title: "TrustWipe",
+    todo: ["Confirm repo"],
     size: "wide",
     featured: true,
     subtitle: "Secure Data Wiping System",
@@ -311,7 +314,19 @@ export const projects: Project[] = [
       "Cross-platform desktop shell with status monitoring",
       "Open-source on GitHub with live demo deployment",
     ],
-    tech: ["C++", "Python", "Kotlin", "Swift", "Electron", "Node.js", "Express", "PostgreSQL", "MongoDB", "Firebase", "OpenSSL"],
+    tech: [
+      "C++",
+      "Python",
+      "Kotlin",
+      "Swift",
+      "Electron",
+      "Node.js",
+      "Express",
+      "PostgreSQL",
+      "MongoDB",
+      "Firebase",
+      "OpenSSL",
+    ],
     type: "Desktop Application",
     thumbnail: cloudinaryAssets.trustwipe,
     githubUrl: "https://github.com/chaitu0608/trustwipe",
@@ -326,7 +341,15 @@ export const projects: Project[] = [
       "Mobile social app for CA, CS, and CMA students to share study materials.",
     description:
       "Full-featured educational social platform for Indian professional certification students (CA, CS, CMA). Allows users to share study materials, organize content by books and topics, build personalized learning feeds, connect with mentors, and interact via likes, comments, and bookmarks. Mobile app built with React Native + Expo, backend with Node.js/Express and MongoDB, OTP-based auth, AWS S3 storage and extensive post/topic models.",
-    tech: ["React Native", "Expo", "TypeScript", "Node.js", "Express", "MongoDB", "AWS S3"],
+    tech: [
+      "React Native",
+      "Expo",
+      "TypeScript",
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "AWS S3",
+    ],
     type: "Mobile Application",
     thumbnail: cloudinaryAssets.tutelage,
   },
@@ -373,7 +396,15 @@ export const projects: Project[] = [
     subtitle: "Full Stack Authentication",
     description:
       "Built a robust full-stack authentication system using Next.js (App Router), TypeScript, and MongoDB, following best practices from the 'Chai aur Code' Next.js Auth playlist.",
-    tech: ["Next.js", "TypeScript", "MongoDB", "Authentication", "Tailwind CSS", "Prisma", "NextAuth.js"],
+    tech: [
+      "Next.js",
+      "TypeScript",
+      "MongoDB",
+      "Authentication",
+      "Tailwind CSS",
+      "Prisma",
+      "NextAuth.js",
+    ],
     type: "Full Stack Application",
     githubUrl: "https://github.com/chaitu0608/next-ama-app",
     thumbnail: githubOgPreview("chaitu0608", "next-ama-app"),
@@ -395,12 +426,37 @@ export const projects: Project[] = [
     subtitle: "React Weather Dashboard",
     description:
       "A responsive weather application built with React featuring real-time weather data, location-based forecasts, and interactive charts. Includes dark/light mode and offline capabilities.",
-    tech: ["React", "JavaScript", "API Integration", "Chart.js", "CSS3", "Responsive Design"],
+    tech: [
+      "React",
+      "JavaScript",
+      "API Integration",
+      "Chart.js",
+      "CSS3",
+      "Responsive Design",
+    ],
     type: "Web Application",
     githubUrl: "https://github.com/chaitu0608/weather-app",
     thumbnail: githubOgPreview("chaitu0608", "weather-app"),
   },
 ];
-
+const priority = ["ENSure", "Verifyr", "SpendSense", "ZkMultiCloud"];
+// TODO: Flagship roles, individual contributions and demos.
+export const projects = entries
+  .map((p, i): Project => {
+    const rank = priority.indexOf(p.title);
+    const receipts = [];
+    if (p.githubUrl) receipts.push({ label: "Repo", url: p.githubUrl });
+    if (p.liveUrl) receipts.push({ label: "Live", url: p.liveUrl });
+    return {
+      ...p,
+      slug: p.title.toLowerCase().replace(/ +/g, "-"),
+      featured: rank >= 0,
+      status: rank >= 0 ? "flagship" : "more",
+      order: rank >= 0 ? rank : i + 4,
+      oneLiner: p.summary || p.description,
+      receipts,
+    };
+  })
+  .sort((a, b) => a.order - b.order);
 export const featuredProjects = projects.filter((p) => p.featured);
 export const archiveProjects = projects.filter((p) => !p.featured);

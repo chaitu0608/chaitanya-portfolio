@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
@@ -32,6 +33,18 @@ export default defineConfig({
     host: "localhost",
     port: 8000,
   },
+  define: {
+    "import.meta.env.BUILD_DATE": JSON.stringify(
+      new Date().toISOString().slice(0, 10),
+    ),
+    "import.meta.env.REVISION": JSON.stringify(
+      process.env.VERCEL_GIT_COMMIT_SHA ||
+        execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+    ),
+    "import.meta.env.PUBLISHED": JSON.stringify(
+      Boolean(process.env.VERCEL_GIT_COMMIT_SHA),
+    ),
+  },
   plugins: [react(), utilityRedirects()],
   resolve: {
     alias: {
@@ -54,7 +67,6 @@ export default defineConfig({
           if (id.includes("framer-motion")) return "motion";
           if (id.includes("lenis")) return "lenis";
           if (id.includes("@tabler/icons-react")) return "icons";
-          if (id.includes("penflow") || id.includes("typr")) return "penflow";
         },
       },
     },

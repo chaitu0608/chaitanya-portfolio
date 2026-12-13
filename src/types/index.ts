@@ -28,6 +28,16 @@ export type ProjectSize = "hero" | "tall" | "wide" | "half" | "third";
 
 export interface Project {
   title: string;
+  slug: string;
+  status: "flagship" | "more" | "lab";
+  order: number;
+  oneLiner: string;
+  role?: string;
+  contribution?: string;
+  result?: string;
+  receipts?: { label: string; url: string }[];
+  media?: string;
+  todo?: string[];
   subtitle: string;
   description: string;
   tech: string[];
@@ -53,7 +63,7 @@ export interface Project {
 
 export interface ContactInfo {
   email: string;
-  phone: string;
+
   location: string;
   githubUrl: string;
   linkedinUrl: string;

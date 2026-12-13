@@ -1,111 +1,24 @@
-export interface SkillCategory {
-  id: string;
-  label: string;
-  mod: string;
-  skills: string[];
+import { projects } from "./portfolio";
+import { lab } from "./lab";
+const evidence = new Map<string, { slug: string; title: string }[]>();
+function add(tool: string, entry: { slug: string; title: string }) {
+  const uses = evidence.get(tool) ?? [];
+  uses.push(entry);
+  evidence.set(tool, uses);
 }
-
-export const skillCategories: SkillCategory[] = [
-  {
-    id: "frontend",
-    label: "frontend",
-    mod: "MOD_01",
-    skills: [
-      "HTML",
-      "CSS",
-      "JavaScript",
-      "TypeScript",
-      "React",
-      "Next.js",
-      "React Native",
-      "Expo",
-      "Tailwind CSS",
-      "Vite",
-      "Electron",
-      "D3.js",
-      "Chart.js",
-      "Bootstrap",
-      "Material UI",
-      "ShadCN",
-      "Framer Motion",
-      "Aceternity UI",
-      "Magic UI",
-    ],
-  },
-  {
-    id: "backend",
-    label: "backend",
-    mod: "MOD_02",
-    skills: [
-      "Node.js",
-      "Express",
-      "FastAPI",
-      "Python",
-      "MongoDB",
-      "PostgreSQL",
-      "SQL",
-      "SQLite",
-      "Prisma",
-      "PHP",
-      "Firebase",
-      "Supabase",
-      "Solidity",
-      "Web3.js",
-      "Ethers.js",
-    ],
-  },
-  {
-    id: "mobile-web3",
-    label: "mobile & web3",
-    mod: "MOD_03",
-    skills: [
-      "Appium",
-      "Android Studio",
-      "Ethereum",
-      "IPFS",
-      "Kotlin",
-      "Swift",
-    ],
-  },
-  {
-    id: "ai",
-    label: "ai & automation",
-    mod: "MOD_04",
-    skills: ["OpenAI", "Anthropic", "AI/ML", "VLM", "Playwright"],
-  },
-  {
-    id: "tools",
-    label: "tools",
-    mod: "MOD_05",
-    skills: [
-      "Git",
-      "GitHub",
-      "npm",
-      "Docker",
-      "VS Code",
-      "Postman",
-      "Figma",
-      "Canva",
-      "Terraform",
-    ],
-  },
-  {
-    id: "languages",
-    label: "languages",
-    mod: "MOD_06",
-    skills: ["C", "C++", "Java", "Python", "Kotlin", "Swift", "PHP"],
-  },
-  {
-    id: "cloud",
-    label: "cloud & devops",
-    mod: "MOD_07",
-    skills: [
-      "AWS",
-      "Azure",
-      "Google Cloud",
-      "Vercel",
-      "CI/CD",
-      "DevSecOps",
-    ],
-  },
-];
+for (const p of projects) for (const tool of p.tech) add(tool, p);
+for (const entry of lab)
+  for (const tool of [
+    "MCP",
+    "FastAPI",
+    "PyTorch",
+    "TensorFlow",
+    "ONNX",
+    "SHAP",
+  ]) {
+    if (entry.description.includes(tool))
+      add(tool, { slug: "lab", title: entry.title });
+  }
+export const tools = Array.from(evidence, ([tool, uses]) => ({ tool, uses }))
+  .filter((row) => row.uses.length > 1)
+  .sort((a, b) => b.uses.length - a.uses.length);
