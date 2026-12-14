@@ -62,7 +62,7 @@ export function ExperienceSection() {
             </small>
           }
         >
-          <div className="diorama" key={scene}>
+          <div className="diorama" key={scene} data-plinth={scene}>
             <img src={`/studio/${scene}.webp`} width="960" height="730" loading="lazy" alt={current.title + " miniature"} />
             {scene === "rx" && <svg viewBox="0 0 960 730" className="pulse" aria-hidden="true">
               <path d="M357 160l35 17 10 -9 9 15 21 10 12 -45 14 78 10 -19 15 8 16 -5 18 21 53 27"/>
