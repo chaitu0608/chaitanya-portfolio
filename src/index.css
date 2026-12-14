@@ -1938,10 +1938,9 @@ footer {
 .profile-panel img { width:47%; max-width:190px; border:7px solid #f4f1ea; border-bottom-width:24px; transform:rotate(-5deg); box-shadow:5px 14px 30px #0007; }
 .profile-panel figcaption { color:var(--signal); font:italic 24px/1.1 Georgia,serif; }
 .profile-panel .profile div { grid-template-columns:104px minmax(0,1fr); }
-.diorama { position:relative; display:block; width:100%; background:radial-gradient(ellipse,#17594b55,transparent 69%); }
+.diorama { position:relative; display:block; width:100%; background:radial-gradient(ellipse,#5b72ff26,transparent 69%); }
 .diorama img { width:100%; height:auto; filter:drop-shadow(0 15px 16px #0008); }
-.diorama svg { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:#89ffda; stroke-width:4; }
-.diorama .survey { stroke-width:1; stroke-dasharray:6 7; opacity:.62; }
+.diorama svg { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:var(--ink-signal); stroke-width:4; }
 .timeline .rail { overflow:visible; }
 .rail .diorama { margin:0 0 15px; }
 .portfolio .preview {
