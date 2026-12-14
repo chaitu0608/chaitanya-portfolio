@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Badge } from "@/components/fabricui/badge";
 import { Button } from "@/components/fabricui/button";
 import { PhotoReel } from "@/components/PhotoReel";
+import { CodeCellGig } from "@/components/CodeCellGig";
 
 const stories = [
   { title: "Friends & late nights", tags: ["ETHGlobal", "KJSCE", "hackathons"], image: "friends", copy: "Some of my favourite memories from KJSCE and ETHGlobal New Delhi are the hours spent building things with friends." },
@@ -78,6 +79,7 @@ export function BeyondSection() {
         <small>friends · community · family business</small>
       </header>
       <PhotoReel />
+      <CodeCellGig />
       <div className="beyond-grid">
         <button type="button" className="diorama" key={story.image} data-plinth={story.image}
           aria-label={"Next story after " + story.title}
