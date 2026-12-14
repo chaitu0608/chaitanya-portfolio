@@ -2268,3 +2268,44 @@ html:has([data-swarm-loader]) .px-reveal { animation-play-state: paused; }
 .sheet-host { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
 .sheet-host .dlg-backdrop[data-state="open"], .sheet-host .dlg { pointer-events: auto; }
 .sheet-host .dlg { width: min(460px, 92vw); margin-left: calc(min(460px, 92vw) / -2); }
+
+/* Photo reel: pinned, scroll-driven 3D fan */
+.reel { position: relative; height: calc(var(--count) * 70vh + 30vh); margin: 8px 0 72px; }
+.reel__pin { position: sticky; top: 0; height: 100vh; display: grid; grid-template-rows: auto 1fr auto; padding: 88px 0 92px; overflow: hidden; }
+.reel__head { display: flex; justify-content: space-between; align-items: baseline; }
+.reel__kicker, .reel__count, .reel__hint { margin: 0; font-family: var(--px); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fabric-text-dim); }
+.reel__count b { color: var(--ink-signal); font-weight: 400; }
+.reel__stage { position: relative; display: grid; place-items: center; perspective: 1500px; perspective-origin: 50% 40%; transform-style: preserve-3d; will-change: transform; }
+.reel__card { grid-area: 1 / 1; position: relative; width: clamp(200px, 25vw, 360px); aspect-ratio: 4 / 5; padding: 0; border: 1px solid rgb(255 255 255 / 0.1); background: #0d0f10; cursor: zoom-in; transform-style: preserve-3d; will-change: transform, opacity; box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8), 0 2px 0 rgb(255 255 255 / 0.04) inset; transition: border-color 240ms; }
+.reel__card img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; }
+.reel__card::after { content: ""; position: absolute; inset: 0; background: #050607; opacity: var(--shade, 0); pointer-events: none; }
+.reel__card[aria-current] { border-color: rgb(77 251 169 / 0.55); }
+.reel__card[aria-current]::before { content: ""; position: absolute; z-index: 2; top: -4px; left: -4px; width: 7px; height: 7px; background: var(--ink-signal); box-shadow: calc(100% + 0px) 0 0 0 transparent; }
+.reel__card:focus-visible { outline: 2px solid var(--ink-signal); outline-offset: 3px; }
+.reel__play { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 28px; height: 28px; background: rgb(0 0 0 / 0.6); color: #fff; border: 1px solid rgb(255 255 255 / 0.2); }
+.reel__caption { position: relative; display: flex; align-items: end; justify-content: space-between; gap: 16px; padding-top: 18px; }
+.reel__words { display: grid; gap: 4px; animation: reel-in 420ms cubic-bezier(.2,.8,.2,1) both; }
+.reel__words strong { font: 400 clamp(26px, 3vw, 40px)/1 "Instrument Serif", Georgia, serif; font-style: italic; color: var(--fabric-text); }
+.reel__words span { font-size: 13px; color: var(--fabric-text-mid); }
+.reel__hint { display: inline-flex; align-items: center; gap: 6px; }
+.reel__track { position: absolute; left: 0; right: 0; bottom: -14px; height: 1px; background: var(--fabric-line); }
+.reel__track span { display: block; height: 100%; background: var(--ink-signal); transform-origin: left; transform: scaleX(0); }
+@keyframes reel-in { from { opacity: 0; transform: translateY(8px); filter: blur(3px); } }
+.sheet-host .reel__dialog { width: min(760px, 94vw); margin-left: calc(min(760px, 94vw) / -2); }
+.reel__dialog img, .reel__dialog video { display: block; width: 100%; max-height: 72vh; object-fit: contain; background: #000; }
+/* Reduced motion: a plain horizontal strip */
+.reel[data-reduced] { height: auto; }
+.reel[data-reduced] .reel__pin { position: static; height: auto; padding: 0; }
+.reel[data-reduced] .reel__stage { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; perspective: none; }
+.reel[data-reduced] .reel__card { flex: 0 0 70%; scroll-snap-align: center; }
+@media (max-width: 760px) {
+  .reel { height: calc(var(--count) * 60vh + 30vh); }
+  .reel__card { width: min(62vw, 280px); }
+  .reel__hint { display: none; }
+}
+
+/* Beyond: story column beside the diorama */
+.beyond-story h3 { margin: 22px 0 10px; font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -0.02em; }
+.beyond-story p { color: var(--fabric-text-mid); max-width: 46ch; }
+.beyond-story__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.beyond-story .scene-selector { justify-content: flex-start; }
