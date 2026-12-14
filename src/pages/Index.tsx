@@ -1,5 +1,6 @@
 import { SwarmIntro } from "@/components/SwarmIntro";
 import { ScrollPen } from "@/components/ScrollPen";
+import { DevDock } from "@/components/DevDock";
 import { useLenisScroll } from "@/hooks/useLenisScroll";
 import { scrollToTarget } from "@/lib/scroll/lenis";
 import { useChapterMotion } from "@/hooks/useChapterMotion";
@@ -275,6 +276,7 @@ export default function Index() {
           <PlinthWorld />
         </Suspense>
       </WhenNear>
+      <DevDock active={active} />
       <MusicPill />
       <Toaster />
     </TooltipProvider>
