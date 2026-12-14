@@ -120,6 +120,55 @@ try:
 except Exception:
     m.blend_method = "BLEND"
 
+# --------------------------------------- bake surface detail into textures
+# The procedural roughness grain and micro bump exist only as Blender nodes and
+# do not survive glTF. Bake them to roughness + tangent normal maps on the big
+# hero surfaces, where the key light's highlight shows them.
+DETAIL = {"plinth": 1024, "desk_top": 1024, "desk_mat": 1024}
+
+
+def bake_detail(o, res):
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    if not o.data.uv_layers:
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.01, scale_to_bounds=True)
+        bpy.ops.object.mode_set(mode="OBJECT")
+    m = o.data.materials[0]
+    nt = m.node_tree
+    b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    maps = {}
+    for kind in ("ROUGHNESS", "NORMAL"):
+        im = bpy.data.images.new(f"{m.name}_{kind.lower()}", res, res, alpha=False)
+        im.colorspace_settings.name = "Non-Color"
+        node = nt.nodes.new("ShaderNodeTexImage")
+        node.image = im
+        nt.nodes.active = node
+        scene.render.bake.normal_space = "TANGENT"
+        bpy.ops.object.bake(type=kind, margin=6)
+        maps[kind] = node
+    # Swap the procedural inputs for the baked maps.
+    for link in list(b.inputs["Roughness"].links) + list(b.inputs["Normal"].links):
+        nt.links.remove(link)
+    for n in list(nt.nodes):
+        if n.type in {"TEX_NOISE", "MAP_RANGE", "BUMP", "MAPPING", "TEX_COORD"}:
+            nt.nodes.remove(n)
+    nt.links.new(maps["ROUGHNESS"].outputs["Color"], b.inputs["Roughness"])
+    nmap = nt.nodes.new("ShaderNodeNormalMap")
+    nt.links.new(maps["NORMAL"].outputs["Color"], nmap.inputs["Color"])
+    nt.links.new(nmap.outputs["Normal"], b.inputs["Normal"])
+    for node in maps.values():
+        node.image.pack()
+    print("detail baked", o.name, res)
+
+
+scene.cycles.samples = 16  # roughness and normal bakes converge almost at once
+for o in list(ctx_coll.all_objects):
+    if o.type == "MESH" and o.data.materials and o.data.materials[0] and o.data.materials[0].name in DETAIL:
+        bake_detail(o, DETAIL[o.data.materials[0].name])
+
 # ----------------------------------------- merge static parts per material
 # Interactive groups keep their own nodes; everything else under the desk
 # root (legs, frame, apron, top, LED strips, beam) folds into one mesh per
@@ -169,6 +218,7 @@ bpy.ops.export_scene.gltf(
     use_selection=True,
     export_apply=True,
     export_yup=True,
-    # Blender 5 picks the image format from the source; PNG keeps alpha exact.
+    export_image_format="WEBP",
+    export_image_quality=88,
 )
 print("DONE", OUT)
