@@ -76,15 +76,17 @@ def grain(m, scale=180.0, lo=-0.08, hi=0.08, bump=0.0, stretch=None):
 
 M = {
     "plinth": mat("plinth", srgb("#121315"), 0.5, coat=0.3),
-    "desk": mat("desk_top", srgb("#1d1f22"), 0.55, coat=0.15),
-    "steel": mat("steel", srgb("#b9bcc2"), 0.3, metal=1.0),
+    "desk": mat("desk_top", srgb("#6b4126"), 0.48, coat=0.22),
+    "steel": mat("steel", srgb("#e7e2d8"), 0.42),  # warm white powder coat
     "alu": mat("aluminium", srgb("#c9ccd1"), 0.22, metal=1.0),
     "black": mat("black_plastic", srgb("#141518"), 0.45),
     "bezel": mat("bezel", srgb("#0c0d0f"), 0.3, coat=0.4),
-    "keys": mat("keycaps", srgb("#1d1f23"), 0.55),
-    "kbbase": mat("keyboard_base", srgb("#2b2d31"), 0.4, metal=0.3),
-    "mat": mat("desk_mat", srgb("#111214"), 0.92, sheen=0.1),
-    "mouse": mat("mouse", srgb("#18191c"), 0.3, coat=0.3),
+    "keys": mat("keycaps", srgb("#ece4d1"), 0.5),
+    "keys_mod": mat("keycaps_mod", srgb("#8e897e"), 0.5),
+    "keys_accent": mat("keycaps_accent", srgb("#ff5b3a"), 0.45),
+    "kbbase": mat("keyboard_base", srgb("#b9bdc4"), 0.3, metal=1.0),
+    "mat": mat("desk_mat", srgb("#1d3b2d"), 0.92, sheen=0.1),
+    "mouse": mat("mouse", srgb("#ece4d1"), 0.35, coat=0.3),
     "led": mat("led_strip", (1, 0.55, 0.25), 0.5, emit=(1.0, 0.62, 0.32), strength=26),
     "screen": mat("screen", srgb("#07100c"), 0.12, coat=0.45, emit=srgb("#08160f"), strength=1.0),
     "green": mat("screen_text", (0.1, 1, 0.45), 0.5, emit=(0.18, 1.0, 0.5), strength=6),
@@ -93,7 +95,16 @@ M = {
     "photo": mat("id_photo", srgb("#3a3f46"), 0.5),
     "chrome": mat("chrome", srgb("#e4e6ea"), 0.12, metal=1.0),
     "rubber": mat("rubber", srgb("#0e0f10"), 0.8),
-    "fabric": mat("chair_fabric", srgb("#101114"), 0.9),
+    "fabric": mat("chair_fabric", srgb("#2741c4"), 0.88),
+    "ceramic": mat("ceramic", srgb("#ff5b3a"), 0.22, coat=0.6),
+    "coffee": mat("coffee", srgb("#2a1408"), 0.08, coat=1.0),
+    "terracotta": mat("terracotta", srgb("#c4673f"), 0.82),
+    "soil": mat("soil", srgb("#2b1d14"), 0.95),
+    "leaf": mat("leaf", srgb("#3f8a4f"), 0.5, coat=0.15),
+    "leaf_edge": mat("leaf_edge", srgb("#c9c46a"), 0.55),
+    "book_a": mat("book_cobalt", srgb("#2741c4"), 0.6),
+    "book_b": mat("book_cream", srgb("#ece4d1"), 0.7),
+    "pages": mat("pages", srgb("#f4f0e6"), 0.9),
 }
 
 # Woven mesh for the chair back: a texture with real holes (alpha).
@@ -104,7 +115,7 @@ def lattice_image(n=256):
     b = np.abs(((x - y) * 18) % 1 - 0.5) < 0.16
     alpha = np.where(a | b, 1.0, 0.0)
     px = np.zeros((n, n, 4), np.float32)
-    px[..., :3] = 0.012
+    px[..., :3] = (0.02, 0.045, 0.32)  # cobalt weave, matching the seat
     px[..., 3] = alpha
     img.pixels.foreach_set(px.ravel())
     img.pack()
@@ -135,11 +146,35 @@ def mesh_material():
 M["weave"] = mesh_material()
 grain(M["plinth"], 140, -0.06, 0.08, bump=0.05)
 grain(M["desk"], 220, -0.07, 0.07, bump=0.04)
+
+
+def walnut(m):
+    """Streaked walnut grain into Base Color (baked to a texture in pass 2)."""
+    nt = m.node_tree
+    b = principled(m)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (1.6, 38.0, 1.6)  # long grain along the desk's width
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 2.4
+    nz.inputs["Detail"].default_value = 12
+    nz.inputs["Distortion"].default_value = 0.6
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.36
+    ramp.color_ramp.elements[0].color = (*srgb("#3e2313"), 1)
+    ramp.color_ramp.elements[1].position = 0.7
+    ramp.color_ramp.elements[1].color = (*srgb("#8a5833"), 1)
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"])
+    nt.links.new(nz.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+
+
+walnut(M["desk"])
 grain(M["mat"], 600, -0.04, 0.04, bump=0.15)
-grain(M["steel"], 90, -0.06, 0.08, stretch=(1, 1, 60))
+grain(M["steel"], 160, -0.05, 0.05, bump=0.03)  # powder-coat orange peel
 grain(M["alu"], 90, -0.05, 0.06, stretch=(60, 1, 1))
-for k in ("steel", "alu"):
-    setin(principled(M[k]), "Anisotropic", 0.55)
+setin(principled(M["alu"]), "Anisotropic", 0.55)
 for k in ("fabric", "lanyard", "mat"):
     b = principled(M[k])
     setin(b, "Sheen Tint", (0.25, 0.25, 0.25, 1))
@@ -290,6 +325,8 @@ kb_root.scale = (1.22, 1.22, 1.22)
 KB = Vector((0, 0, 0))
 box("keyboard_base", (0.355, 0.125, 0.016), KB + Vector((0, 0, 0.008)), M["kbbase"], bev=0.004, seg=3, parent=kb_root)
 bm = bmesh.new()
+bm_mod = bmesh.new()
+bm_acc = bmesh.new()
 U = 0.0191
 rows = [
     [1] * 15 + [1],
@@ -315,12 +352,19 @@ for r, row in enumerate(rows):
         tmp = bpy.data.meshes.new("tmp")
         cap.to_mesh(tmp)
         cap.free()
-        bm.from_mesh(tmp)
+        # Retro two-tone: cream alphas, warm-grey modifiers, coral Esc and Enter.
+        accent = (r == 0 and x < -0.16) or (r == 2 and w == 2.25)
+        modifier = not accent and (w != 1 or (r == 0 and x > 0.1) or row is rows[-1] and w != 6.25)
+        (bm_acc if accent else bm_mod if modifier else bm).from_mesh(tmp)
         bpy.data.meshes.remove(tmp)
         x += w * U
 keys = obj_from_bm("keyboard_keys", bm, M["keys"], kb_root)
 keys.location = KB
 bevel(keys, 0.0012, 2, 30)
+# The coloured caps ride with the alphas so a key press moves them together.
+for nm, b_, mt in (("keyboard_mods", bm_mod, M["keys_mod"]), ("keyboard_accents", bm_acc, M["keys_accent"])):
+    o = obj_from_bm(nm, b_, mt, keys)
+    bevel(o, 0.0012, 2, 30)
 
 # Mouse
 bm = bmesh.new()
@@ -333,6 +377,66 @@ mouse = obj_from_bm("mouse", bm, M["mouse"], desk)
 mouse.location = (0.25, -0.1, T + 0.0035)
 mouse.scale = (1.2, 1.2, 1.2)
 mouse.rotation_euler = (0, 0, math.radians(-8))
+
+# Mug: coral glazed ceramic with coffee in it
+mug = empty("mug", (-0.6, -0.06, T), desk)
+cyl("mug_body", 0.038, 0.092, (0, 0, 0.046), M["ceramic"], seg=40, bev=0.004, parent=mug)
+cyl("mug_coffee", 0.033, 0.002, (0, 0, 0.082), M["coffee"], seg=32, parent=mug)
+tube_curve("mug_handle", [(0.034, 0, 0.072), (0.058, 0, 0.068), (0.064, 0, 0.046), (0.056, 0, 0.026), (0.034, 0, 0.022)], 0.0055, M["ceramic"], parent=mug)
+
+# Snake plant in a terracotta pot, back left
+plant = empty("plant", (-0.56, 0.22, T), desk)
+cyl("plant_pot", 0.047, 0.1, (0, 0, 0.05), M["terracotta"], seg=32, r2=0.06, bev=0.004, parent=plant)
+cyl("plant_soil", 0.055, 0.004, (0, 0, 0.094), M["soil"], seg=28, parent=plant)
+import random as _r
+_r.seed(7)
+def leaf(name, angle, lean, height, width, parent):
+    """A snake-plant blade: a tapered strip that bows outward, with a
+    slight keel and twist. Thin solid so it lights from both sides."""
+    bm = bmesh.new()
+    n = 10
+    rows = []
+    for k in range(n + 1):
+        t = k / n
+        w = width * (1 - t) ** 0.55 * (0.75 + 0.25 * math.sin(math.pi * min(1, t * 1.3)))
+        r = lean * t * t
+        z = height * t
+        tw = 0.5 * t
+        ca, sa = math.cos(angle + tw), math.sin(angle + tw)
+        cx, cy = math.cos(angle) * (0.02 + r), math.sin(angle) * (0.02 + r)
+        # across-blade axis is perpendicular to the lean direction
+        ax, ay = -sa, ca
+        keel = 0.004 * (1 - t)
+        rows.append([
+            bm.verts.new((cx - ax * w / 2, cy - ay * w / 2, z)),
+            bm.verts.new((cx + math.cos(angle) * keel, cy + math.sin(angle) * keel, z)),
+            bm.verts.new((cx + ax * w / 2, cy + ay * w / 2, z)),
+        ])
+    for k in range(n):
+        for j in range(2):
+            bm.faces.new((rows[k][j], rows[k][j + 1], rows[k + 1][j + 1], rows[k + 1][j]))
+    o = obj_from_bm(name, bm, M["leaf"], parent)
+    o.location.z = 0.094
+    sol = o.modifiers.new("thick", "SOLIDIFY")
+    sol.thickness = 0.0016
+    o.data.materials.append(M["leaf_edge"])
+    sol.material_offset_rim = 1
+    for poly in o.data.polygons:
+        poly.use_smooth = True
+    return o
+
+
+for i in range(11):
+    a = i * 2.39996
+    leaf(f"plant_leaf_{i}", a, 0.03 + _r.random() * 0.05, 0.2 + _r.random() * 0.17, 0.036 - i * 0.0012, plant)
+
+# Two books stacked at the back right
+books = empty("books", (0.55, 0.2, T), desk)
+books.rotation_euler = (0, 0, math.radians(-18))
+box("book_0", (0.17, 0.12, 0.026), (0, 0, 0.013), M["book_a"], bev=0.002, parent=books)
+box("book_0_pages", (0.163, 0.112, 0.02), (0.005, 0, 0.013), M["pages"], parent=books)
+box("book_1", (0.15, 0.105, 0.022), (0.005, 0.004, 0.037), M["book_b"], bev=0.002, rot=(0, 0, math.radians(9)), parent=books)
+box("book_1_pages", (0.143, 0.097, 0.017), (0.009, 0.004, 0.037), M["pages"], rot=(0, 0, math.radians(9)), parent=books)
 
 # Monitor
 mon = empty("monitor", (0.08, 0.17, T), desk)

@@ -14,6 +14,7 @@ import {
   type Object3D,
   OrthographicCamera,
   PCFSoftShadowMap,
+  Plane,
   PlaneGeometry,
   PMREMGenerator,
   PointLight,
@@ -413,6 +414,15 @@ export function DesktopSpaceStage() {
           tw.done?.();
         }
       }
+      if (rig && !grab && Math.abs(spinVel) > 0.00002) {
+        // spinVel is radians per ms; it decays like friction on a turntable.
+        const ms = f * 16.667;
+        rig.root.rotation.y += spinVel * ms;
+        spinVel *= Math.pow(0.9, f);
+        renderer.shadowMap.needsUpdate = true;
+        if (Math.abs(spinVel) <= 0.00002) spinVel = 0;
+        return true;
+      }
       if (inspect && rig && !drag && velocity.lengthSq() > 0.000001) {
         rig.card.rotation.z += velocity.x * f;
         rig.card.rotation.x += velocity.y * f;
@@ -488,6 +498,20 @@ export function DesktopSpaceStage() {
 
     let inspect = false;
     let chairSide = 1;
+    // Grab: a press that moves more than a few pixels drags instead of clicks.
+    // The chair rolls on the floor, the ID card slides on the desk, and empty
+    // space spins the whole diorama.
+    type Grab = { x: number; y: number; hit: LabelId | null; mode: "none" | "chair" | "card" | "spin"; offset: Vector3; spin0: number; lastX: number; lastT: number };
+    let grab: Grab | null = null;
+    let spinVel = 0;
+    const floor = new Plane(new Vector3(0, 1, 0), 0);
+    const hitOn = (event: PointerEvent, plane: Plane) => {
+      const rect = canvas.getBoundingClientRect();
+      pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+      raycaster.setFromCamera(pointer, camera);
+      return raycaster.ray.intersectPlane(plane, new Vector3());
+    };
+    const clamp = (v: number, a: number) => Math.max(-a, Math.min(a, v));
     let drag: { x: number; y: number; rz: number; rx: number } | null = null;
 
     const focusCamera = (target: Vector3, zoom: number, ms: number, done?: () => void) => {
@@ -579,6 +603,48 @@ export function DesktopSpaceStage() {
     window.addEventListener("desktop-return", restore);
     let hoverFrame = 0;
     const onMove = (event: PointerEvent) => {
+      if (grab && rig && !inspect) {
+        const dx = event.clientX - grab.x;
+        const dy = event.clientY - grab.y;
+        if (grab.mode === "none" && dx * dx + dy * dy > 25 && !reducedMotion) {
+          const target = grab.hit === "chair" ? rig.chair : grab.hit === "card" ? rig.card : null;
+          if (target) {
+            grab.mode = grab.hit as "chair" | "card";
+            const y = target.getWorldPosition(new Vector3()).y;
+            const p = hitOn(event, new Plane(new Vector3(0, 1, 0), -y));
+            if (p) grab.offset.copy(target.position).sub(target.parent!.worldToLocal(p));
+          } else {
+            grab.mode = "spin";
+            grab.spin0 = rig.root.rotation.y;
+          }
+          canvas.style.cursor = "grabbing";
+          host.dataset.grab = grab.mode;
+        }
+        if (grab.mode === "spin") {
+          const now = performance.now();
+          rig.root.rotation.y = grab.spin0 + dx * 0.0065;
+          spinVel = clamp(((event.clientX - grab.lastX) * 0.0065) / Math.max(8, now - grab.lastT), 0.0022);
+          grab.lastX = event.clientX;
+          grab.lastT = now;
+        } else if (grab.mode === "chair" || grab.mode === "card") {
+          const target = grab.mode === "chair" ? rig.chair : rig.card;
+          const y = target.getWorldPosition(new Vector3()).y;
+          const p = hitOn(event, grab.mode === "chair" ? floor : new Plane(new Vector3(0, 1, 0), -y));
+          if (p) {
+            const local = target.parent!.worldToLocal(p).add(grab.offset);
+            const before = target.position.x;
+            // Keep the chair on the plinth and the card on the desktop.
+            target.position.x = clamp(local.x, grab.mode === "chair" ? 0.66 : 0.6);
+            target.position.z = clamp(local.z, grab.mode === "chair" ? 0.66 : 0.27);
+            if (grab.mode === "chair") target.rotation.y += (target.position.x - before) * 1.6; // casters roll it round
+          }
+        }
+        if (grab.mode !== "none") {
+          renderer.shadowMap.needsUpdate = true;
+          requestRender();
+          return;
+        }
+      }
       if (drag && rig) {
         const { x, z } = rig.card.rotation;
         rig.card.rotation.z = drag.rz + (event.clientX - drag.x) * 0.012;
@@ -591,7 +657,7 @@ export function DesktopSpaceStage() {
       hoverFrame = requestAnimationFrame(() => {
         hoverFrame = 0;
         const hit = pick(event);
-        canvas.style.cursor = hit ? "pointer" : "default";
+        canvas.style.cursor = hit === "chair" || hit === "card" ? "grab" : hit ? "pointer" : "grab";
         overlayRef.current?.querySelectorAll("[data-label]").forEach((el) => {
           el.toggleAttribute("data-hot", el.getAttribute("data-label") === hit);
         });
@@ -605,11 +671,25 @@ export function DesktopSpaceStage() {
         canvas.setPointerCapture(event.pointerId);
         return;
       }
-      const hit = pick(event);
-      if (hit) actions.current[hit]?.();
+      grab = { x: event.clientX, y: event.clientY, hit: pick(event), mode: "none", offset: new Vector3(), spin0: 0, lastX: event.clientX, lastT: performance.now() };
+      spinVel = 0;
+      canvas.setPointerCapture(event.pointerId);
     };
     const onUp = () => {
       drag = null;
+      if (grab) {
+        const g = grab;
+        grab = null;
+        delete host.dataset.grab;
+        canvas.style.cursor = "";
+        if (g.mode === "none") {
+          if (g.hit) actions.current[g.hit]?.();
+        } else if (g.mode === "spin" && Math.abs(spinVel) > 0.00005) {
+          requestRender(); // let the spin coast
+        } else {
+          spinVel = 0;
+        }
+      }
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && inspect) {
@@ -620,6 +700,19 @@ export function DesktopSpaceStage() {
       if (!visible || target?.closest("input, textarea, [contenteditable]")) return;
       if (event.key.length === 1) pressKeys();
     };
+    // Double-click eases the diorama back to its home angle.
+    const onReset = () => {
+      if (!rig || inspect) return;
+      const r = rig.root;
+      const turns = Math.round(r.rotation.y / (Math.PI * 2));
+      spinVel = 0;
+      tween(r.rotation.y, turns * Math.PI * 2, 700, (v) => {
+        r.rotation.y = v;
+        renderer.shadowMap.needsUpdate = true;
+      });
+      requestRender();
+    };
+    canvas.addEventListener("dblclick", onReset);
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointerup", onUp);
@@ -665,7 +758,7 @@ export function DesktopSpaceStage() {
             dpr,
           };
         },
-        state: () => ({ waiting, loaded: !!rig }),
+        state: () => ({ waiting, loaded: !!rig, chair: rig?.chair.position.toArray().map((v) => +v.toFixed(3)), spin: rig ? +rig.root.rotation.y.toFixed(3) : 0 }),
       };
     }
 
@@ -678,6 +771,7 @@ export function DesktopSpaceStage() {
       window.clearInterval(cursorBlink);
       window.removeEventListener("portfolio-intro-settled", onIntroSettled);
       window.removeEventListener("keydown", onKey);
+      canvas.removeEventListener("dblclick", onReset);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointerup", onUp);

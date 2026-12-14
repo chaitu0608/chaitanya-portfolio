@@ -68,8 +68,11 @@ floor.data.materials.append(m)
 
 # Lights and the poster-only props must not shade the bake.
 hidden = []
+movable = set(objs["chair"].children_recursive) if "chair" in objs else set()
 for o in ctx_coll.all_objects:
-    if o.name.startswith("poster_"):
+    # The chair is draggable at runtime, so its occlusion must not be baked
+    # into the floor; it casts a live shadow instead.
+    if o.name.startswith("poster_") or o in movable:
         hidden.append((o, o.hide_render))
         o.hide_render = True
 
@@ -124,7 +127,7 @@ except Exception:
 # The procedural roughness grain and micro bump exist only as Blender nodes and
 # do not survive glTF. Bake them to roughness + tangent normal maps on the big
 # hero surfaces, where the key light's highlight shows them.
-DETAIL = {"plinth": 1024, "desk_top": 1024, "desk_mat": 1024}
+DETAIL = {"plinth": 1024, "desk_top": 2048, "desk_mat": 1024}
 
 
 def bake_detail(o, res):
@@ -140,22 +143,28 @@ def bake_detail(o, res):
     nt = m.node_tree
     b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     maps = {}
-    for kind in ("ROUGHNESS", "NORMAL"):
+    colour = any(n.type == "VALTORGB" for n in nt.nodes)  # procedural base colour (walnut)
+    for kind in ("ROUGHNESS", "NORMAL") + (("DIFFUSE",) if colour else ()):
         im = bpy.data.images.new(f"{m.name}_{kind.lower()}", res, res, alpha=False)
-        im.colorspace_settings.name = "Non-Color"
+        im.colorspace_settings.name = "sRGB" if kind == "DIFFUSE" else "Non-Color"
         node = nt.nodes.new("ShaderNodeTexImage")
         node.image = im
         nt.nodes.active = node
         scene.render.bake.normal_space = "TANGENT"
-        bpy.ops.object.bake(type=kind, margin=6)
+        if kind == "DIFFUSE":
+            bpy.ops.object.bake(type=kind, pass_filter={"COLOR"}, margin=6)
+        else:
+            bpy.ops.object.bake(type=kind, margin=6)
         maps[kind] = node
     # Swap the procedural inputs for the baked maps.
     for link in list(b.inputs["Roughness"].links) + list(b.inputs["Normal"].links):
         nt.links.remove(link)
     for n in list(nt.nodes):
-        if n.type in {"TEX_NOISE", "MAP_RANGE", "BUMP", "MAPPING", "TEX_COORD"}:
+        if n.type in {"TEX_NOISE", "MAP_RANGE", "BUMP", "MAPPING", "TEX_COORD", "VALTORGB"}:
             nt.nodes.remove(n)
     nt.links.new(maps["ROUGHNESS"].outputs["Color"], b.inputs["Roughness"])
+    if "DIFFUSE" in maps:
+        nt.links.new(maps["DIFFUSE"].outputs["Color"], b.inputs["Base Color"])
     nmap = nt.nodes.new("ShaderNodeNormalMap")
     nt.links.new(maps["NORMAL"].outputs["Color"], nmap.inputs["Color"])
     nt.links.new(nmap.outputs["Normal"], b.inputs["Normal"])
@@ -173,7 +182,7 @@ for o in list(ctx_coll.all_objects):
 # Interactive groups keep their own nodes; everything else under the desk
 # root (legs, frame, apron, top, LED strips, beam) folds into one mesh per
 # material so the scene draws in fewer calls.
-KEEP_ROOTS = {"monitor", "keyboard", "mouse", "id_card_root", "chair"}
+KEEP_ROOTS = {"monitor", "keyboard", "mouse", "id_card_root", "chair", "mug", "plant", "books"}
 
 
 def under_keep(o):
@@ -205,6 +214,42 @@ for name, group in by_mat.items():
     bpy.context.active_object.name = keep_name
     merged += len(group) - 1
 print("merged away", merged, "objects")
+
+# Inside each interactive group, fold parts that share a material too: the
+# group still moves as one, it just draws in fewer calls. Parts the runtime
+# looks up by name stay separate.
+NAMED = {"screen", "lanyard", "id_card", "id_photo", "id_clip", "keyboard_keys", "keyboard_mods", "keyboard_accents"}
+
+
+def fold_group(root):
+    parts = [o for o in root.children_recursive if o.type == "MESH" and not o.name.startswith(("poster_", "id_line")) and o.name not in NAMED]
+    groups = {}
+    for o in parts:
+        key = tuple(m.name for m in o.data.materials if m)
+        groups.setdefault(key, []).append(o)
+    n = 0
+    for key, group in groups.items():
+        if len(group) < 2:
+            continue
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in group:
+            o.select_set(True)
+            # Apply modifiers first so solidify/bevel survive the join.
+            bpy.context.view_layer.objects.active = o
+            for mod in list(o.modifiers):
+                try:
+                    bpy.ops.object.modifier_apply(modifier=mod.name)
+                except RuntimeError:
+                    pass
+        bpy.context.view_layer.objects.active = group[0]
+        bpy.ops.object.join()
+        bpy.context.active_object.name = f"{root.name}_{key[0] if key else 'part'}"
+        n += len(group) - 1
+    return n
+
+
+folded = sum(fold_group(objs[r]) for r in ("chair", "monitor", "mug", "plant", "books", "mouse") if r in objs)
+print("folded away", folded, "objects")
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "desk_baked.blend"), copy=True)
 

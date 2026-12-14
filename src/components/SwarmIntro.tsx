@@ -19,9 +19,17 @@ function shouldPlayIntro() {
   if (
     typeof window === "undefined" ||
     startedInThisPage ||
-    (location.hash && location.hash !== "#hero")
+    (location.hash && location.hash !== "#hero") ||
+    new URLSearchParams(location.search).get("intro") === "0"
   )
     return false;
+  // Once per browser session: a refresh goes straight to the page.
+  try {
+    if (sessionStorage.getItem("intro-seen")) return false;
+    sessionStorage.setItem("intro-seen", "1");
+  } catch {
+    /* private mode: just play it */
+  }
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
     return false;
 

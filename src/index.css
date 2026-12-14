@@ -2178,7 +2178,7 @@ html[data-plinth-world="on"] [data-plinth] {
 .portfolio .hero-copy h1 em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; color: var(--ink-signal); letter-spacing: -0.01em; }
 
 /* Pixel reveal on the headline: words resolve from coarse blocks */
-.px-reveal { display: inline-block; animation: px-resolve 900ms steps(6, end) both; }
+.px-reveal { display: inline-block; animation: px-resolve 900ms steps(6, end) backwards; }
 em.px-reveal { animation-delay: 220ms; }
 @keyframes px-resolve {
   0% { filter: blur(6px) contrast(4); opacity: 0; clip-path: inset(0 100% 0 0); }
@@ -2266,7 +2266,7 @@ html:has([data-swarm-loader]) .px-reveal { animation-play-state: paused; }
   .dock__stop { width: 38px; height: 38px; }
 }
 .sheet-host { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
-.sheet-host .dlg-backdrop[data-state="open"], .sheet-host .dlg { pointer-events: auto; }
+.sheet-host .dlg-backdrop[data-state="open"], .sheet-host .dlg[data-visible] { pointer-events: auto; }
 .sheet-host .dlg { width: min(460px, 92vw); margin-left: calc(min(460px, 92vw) / -2); }
 
 /* Photo reel: pinned, scroll-driven 3D fan */
