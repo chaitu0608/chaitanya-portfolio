@@ -75,6 +75,9 @@ function frame(now) {
     // only what's showing: skip hidden screens, loaded content and cloth
     if (!el.offsetParent || el.closest("[inert]") || el.closest(".loadable:not([data-loading])") ||
       el.closest(".loadable[data-fabric]")) continue;
+    // Off screen: nobody can see the glint, so don't pay for its per-dot loop.
+    const box = el.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > innerHeight || box.right < 0 || box.left > innerWidth) continue;
     const area = el.closest(".loadable, [data-skeleton-area]") || el;   // one sweep across the whole area
     if (!clocks.has(area)) clocks.set(area, now);
     seen.add(area);
