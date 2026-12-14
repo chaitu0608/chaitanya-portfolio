@@ -128,7 +128,7 @@ export function SwarmIntro() {
     startFrame = window.requestAnimationFrame(() => {
       script = document.createElement("script");
       script.id = SCRIPT_ID;
-      script.src = "/vendor/swarm-rebuild-site.js?v=9";
+      script.src = "/vendor/swarm-rebuild-site.js?v=10";
       script.async = true;
       script.onerror = onScriptError;
       document.body.appendChild(script);

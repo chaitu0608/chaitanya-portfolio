@@ -91,7 +91,38 @@
     ns: [12, 12],
   };
 
+  // Pixel builders replace the pointer cursors: each agent is a small
+  // pixel-art drone whose emitter pixel (*) sits on the original hotspot.
+  const PIXEL = 3;
+  const SPRITES = {
+    builder: ["*o.....", "oo##o..", ".o####.", ".##oo##", ".o####.", "..#..#."],
+    pen: ["*o.....", "oo#....", ".###...", "..####.", "...#oo#", "....##."],
+    cross: ["...#...", "...#...", "...o...", "##o*o##", "...o...", "...#...", "...#..."],
+    ibeam: ["#####", "..#..", "..#..", "..*..", "..#..", "..#..", "#####"],
+    ew: ["..#...#..", ".##...##.", "####*####", ".##...##.", "..#...#.."],
+    ns: ["..#..", ".###.", "#####", "..#..", "..*..", "..#..", "#####", ".###.", "..#.."],
+  };
+  const SPRITE_OF = { arrow: "builder", dup: "builder", pen: "pen", "pen-add": "pen", "pen-close": "pen", cross: "cross", ibeam: "ibeam", ew: "ew", ns: "ns" };
   function cursorSVG(shape, c) {
+    const rows = SPRITES[SPRITE_OF[shape] || "builder"];
+    let ax = 0, ay = 0;
+    rows.forEach((r, y) => { const x = r.indexOf("*"); if (x >= 0) { ax = x; ay = y; } });
+    const [hx, hy] = HOT[shape] || [5, 3.5];
+    const ox = hx - ax * PIXEL - PIXEL / 2, oy = hy - ay * PIXEL - PIXEL / 2;
+    let out = "";
+    rows.forEach((r, y) => {
+      for (let x = 0; x < r.length; x++) {
+        const ch = r[x];
+        if (ch === ".") continue;
+        const fill = ch === "o" ? "#fff" : ch === "*" ? "#4dfba9" : c;
+        out += `<rect x="${ox + x * PIXEL}" y="${oy + y * PIXEL}" width="${PIXEL}" height="${PIXEL}" fill="${fill}"/>`;
+      }
+    });
+    if (shape === "dup") out += `<rect x="${ox + 21}" y="${oy}" width="${PIXEL * 2}" height="${PIXEL * 2}" fill="#fff"/>`;
+    return `<g shape-rendering="crispEdges">${out}</g>`;
+  }
+
+  function cursorSVGOriginal(shape, c) {
     const st = 'stroke="#fff" stroke-width="1.5" stroke-linejoin="round"';
     switch (shape) {
       case "arrow":
@@ -2028,7 +2059,7 @@
         if (!el) {
           el = document.createElement("div");
           el.className = "cursor";
-          el.innerHTML = '<svg width="28" height="28" viewBox="0 0 28 28"></svg>';
+          el.innerHTML = '<svg width="32" height="32" viewBox="0 0 32 32" style="overflow:visible"></svg>';
           this.cursorsEl.appendChild(el);
           this.cursorEls.set(c.id, el);
           el._shape = "";
@@ -2047,7 +2078,7 @@
           svg.style.transformOrigin = `${hx}px ${hy}px`;
         }
         const s = 1 - c.press * 0.12;
-        svg.style.transform = `translate(${-el._hx}px,${-el._hy}px) rotate(${f1(c.angle)}deg) scale(${s})`;
+        svg.style.transform = `translate(${-el._hx}px,${-el._hy}px) scale(${s})`;
       }
       for (const [id, el] of this.cursorEls)
         if (!seen.has(id)) {

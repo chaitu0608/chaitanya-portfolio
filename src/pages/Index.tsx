@@ -1,10 +1,11 @@
 import { SwarmIntro } from "@/components/SwarmIntro";
+import { ScrollPen } from "@/components/ScrollPen";
 import { useLenisScroll } from "@/hooks/useLenisScroll";
 import { scrollToTarget } from "@/lib/scroll/lenis";
 import { useChapterMotion } from "@/hooks/useChapterMotion";
 
 import { useSectionSpy } from "@/components/log/useSectionSpy";
-import { MumbaiClock, ProgressSpine } from "@/components/sections/Telemetry";
+import { MumbaiClock } from "@/components/sections/Telemetry";
 import { SkillsSection } from "@/components/sections/SkillsSection";
 import { BeyondSection } from "@/components/sections/BeyondSection";
 import { ContactSection } from "@/components/sections/ContactSection";
@@ -23,6 +24,7 @@ import { ProjectsSection } from "@/components/sections/ProjectsSection";
 import { lazy, Suspense, useState } from "react";
 import { Avatar } from "@/components/fabricui/avatar";
 import { Button, ButtonLink } from "@/components/fabricui/button";
+import { Badge } from "@/components/fabricui/badge";
 import { CommandMenu } from "@/components/fabricui/command";
 import { TooltipProvider } from "@/components/fabricui/tooltip";
 import { FORTUNES } from "@/components/log/fortunes";
@@ -32,6 +34,9 @@ const DesktopSpaceStage = lazy(() =>
   import("@/components/three/DesktopSpaceStage").then((m) => ({
     default: m.DesktopSpaceStage,
   })),
+);
+const PlinthWorld = lazy(() =>
+  import("@/world/PlinthWorld").then((m) => ({ default: m.PlinthWorld })),
 );
 const sections = [
   "about",
@@ -112,20 +117,30 @@ function Hero() {
     <section id="hero" className="relative isolate">
       <div className="hero-grid mx-auto max-w-6xl">
         <div className="hero-copy">
-          <div data-swarm-block="" className="telemetry">
-            <MumbaiClock /> · Mumbai, IN · KJSCE '27 <span>Open to Work</span>
+          {/* Who, kept small: the line is the headline, not the name. */}
+          <div className="hero-id" data-swarm-block="">
+            <Avatar size="sm" decorative status="online">
+              <img src="/avatar.png" className="size-8 rounded-full object-cover" alt="" />
+            </Avatar>
+            <span className="hero-id__name">Chaitanya Dhamdhere</span>
+            <Badge size="sm" className="hero-id__chip">
+              <Fingerprint size={12} /> CD/0608
+            </Badge>
+            <span className="hero-id__meta">
+              <MumbaiClock /> · Mumbai · KJSCE &apos;27
+            </span>
           </div>
-          <h1 aria-label="Chaitanya Dhamdhere">
-            Chaitanya
+          <h1>
+            <span className="px-reveal">AI for the problem first,</span>
             <br />
-            <em>Dhamdhere</em>
+            <em className="px-reveal">the code second.</em>
           </h1>
           <p className="intro">
             I build developer tools and AI products in Mumbai. Away from the keyboard, I help my family trade mangoes and strawberries.
           </p>
           <div className="flex gap-3">
-            <ButtonLink primary href="#projects">
-              Explore projects <ArrowDown />
+            <ButtonLink primary href="#about">
+              Start with me <ArrowDown />
             </ButtonLink>
             <ButtonLink href="#contact">
               Get in touch <ArrowUpRight />
@@ -134,13 +149,32 @@ function Hero() {
           <SocialLinks />
         </div>
         <div className="pass desk-stage">
-          <Suspense fallback={<p className="desk-fallback">chaitu0608 // mounting 3D workspace</p>}>
+          <Suspense fallback={<img className="workstation-poster" src="/studio/desk/desk-poster.webp" alt="" />}>
             <DesktopSpaceStage />
           </Suspense>
-          <div className="pass-index" data-swarm-block="">
-            <Fingerprint size={16} /> CD / 0608 <i aria-hidden="true" /> MUM
-          </div>
         </div>
+      </div>
+      {/* Placeholder strip: photo and "now" slots, filled when photos arrive. */}
+      <div className="hero-foot mx-auto max-w-6xl" aria-label="At a glance">
+        <figure className="px-slot" data-slot="photo">
+          <span className="px-slot__mark" aria-hidden="true" />
+          <figcaption>photo · coming soon</figcaption>
+        </figure>
+        <dl className="hero-foot__facts">
+          <div>
+            <dt>now</dt>
+            <dd>Full-stack intern · RxGPT</dd>
+          </div>
+          <div>
+            <dt>before</dt>
+            <dd>Software intern · Jio Platforms</dd>
+          </div>
+          <div>
+            <dt>off-hours</dt>
+            <dd>Mango &amp; strawberry trade · CodeCell</dd>
+          </div>
+        </dl>
+        <span className="hero-foot__scroll" aria-hidden="true">scroll ↓</span>
       </div>
     </section>
   );
@@ -203,7 +237,7 @@ export default function Index() {
   return (
     <TooltipProvider className="fui portfolio font-mono">
       <SwarmIntro />
-      <ProgressSpine ids={ids} active={active} />
+      <ScrollPen />
       <Navbar active={active} />
       <main data-chapter={active}>
         <Hero />
@@ -215,6 +249,9 @@ export default function Index() {
         <ContactSection />
       </main>
       <Footer />
+      <Suspense fallback={null}>
+        <PlinthWorld />
+      </Suspense>
       <MusicPill />
       <Toaster />
     </TooltipProvider>
