@@ -9,9 +9,9 @@ type Pt = { x: number; y: number };
 type Stamp = Pt & { share: number; kind: number };
 type Path = { poly: Pt[]; cum: number[]; reach: number[]; total: number; stamps: Stamp[]; arrow: Pt[] | null };
 
-const INK = "#4dfba9";
-const INK_DIM = "rgba(77, 251, 169, 0.32)";
-const SPARK = "#e9b561";
+const INK = "#ff5b3a";
+const INK_DIM = "rgba(255, 91, 58, 0.34)";
+const SPARK = "#ffc94d";
 // Pixel sparks: 1 = filled cell, on a 3px grid.
 const SPARKS = [
   ["..#..", "..#..", "##.##", "..#..", "..#.."],
@@ -221,7 +221,7 @@ export function ScrollPen() {
         let i = path.cum.findIndex((c) => c >= drawn);
         if (i < 0) i = path.poly.length - 1;
         const p = path.poly[i];
-        ctx.fillStyle = "#e8fff4";
+        ctx.fillStyle = "#fff1ec";
         ctx.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 2, 4, 4);
       }
       if (path.arrow && share > 0.985) {

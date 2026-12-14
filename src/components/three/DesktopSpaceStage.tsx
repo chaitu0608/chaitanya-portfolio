@@ -54,9 +54,18 @@ type Tween = { from: number; to: number; start: number; ms: number; set: (v: num
 
 const easeInOut = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
 const easeOutBack = (u: number) => 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);
-const TYPED_END = 70;
 
 /** Terminal on the monitor: types `whoami`, answers, then blinks. */
+// What the monitor types: each command appears key by key, its output lands
+// at once, like a real shell. Colours match the room: coral, cobalt, butter.
+const SESSION: { cmd: string; out: { text: string; tone?: "dim" | "hi" | "warm" }[] }[] = [
+  { cmd: "whoami", out: [{ text: "chaitanya dhamdhere", tone: "hi" }] },
+  { cmd: "cat motto.txt", out: [{ text: "AI for the problem first," }, { text: "the code second.", tone: "warm" }] },
+  { cmd: "ls ~/now", out: [{ text: "verifyr/  shieldeye/  spendsense/  mangoes.csv", tone: "dim" }] },
+];
+const PAUSE = 6; // keystrokes of thinking time after each output
+const TYPED_END = SESSION.reduce((n, s) => n + s.cmd.length + PAUSE, 0);
+
 function terminal() {
   const c = document.createElement("canvas");
   c.width = 1024;
@@ -65,35 +74,90 @@ function terminal() {
   const tex = new CanvasTexture(c);
   tex.colorSpace = SRGBColorSpace;
   tex.anisotropy = 4;
-  const lines = ["chaitanya dhamdhere", "ai for the problem first,", "the code second."];
+  const MONO = "'JetBrains Mono', ui-monospace, monospace";
+  const C = { bg: "#0c0c0f", bar: "#16161a", text: "#ece6da", dim: "#7f7a72", coral: "#ff5b3a", cobalt: "#7d8dff", butter: "#ffc94d" };
   const draw = (typed: number, blink: boolean) => {
-    ctx.fillStyle = "#050a08";
+    ctx.fillStyle = C.bg;
     ctx.fillRect(0, 0, c.width, c.height);
-    // Faint scanlines: the screen is a lit surface, not a sticker.
-    ctx.fillStyle = "rgba(124,240,198,0.025)";
-    for (let y = 0; y < c.height; y += 4) ctx.fillRect(0, y, c.width, 1);
-    ctx.font = "600 64px 'JetBrains Mono', ui-monospace, monospace";
-    ctx.fillStyle = "#4dfba9";
-    const cmd = "whoami".slice(0, Math.min(6, typed));
-    ctx.fillText(cmd, 70, 130);
-    let cx = 70 + ctx.measureText(cmd).width + 8;
-    let cy = 130;
-    if (typed > 8) {
-      ctx.font = "500 40px 'JetBrains Mono', ui-monospace, monospace";
-      ctx.fillStyle = "rgba(124,240,198,0.82)";
-      lines.forEach((l, i) => {
-        const shown = l.slice(0, Math.max(0, typed - 8 - i * 6));
-        ctx.fillText(shown, 70, 230 + i * 58);
-        if (shown.length) {
-          cx = 70 + ctx.measureText(shown).width + 8;
-          cy = 230 + i * 58;
-        }
-      });
+    // Window bar: traffic lights in the room's colours, and the session title.
+    ctx.fillStyle = C.bar;
+    ctx.fillRect(0, 0, c.width, 54);
+    [C.coral, C.butter, C.cobalt].forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(36 + i * 30, 27, 9, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.font = `500 22px ${MONO}`;
+    ctx.fillStyle = C.dim;
+    ctx.textAlign = "center";
+    ctx.fillText("chaitanya@kjsce — ~/portfolio — zsh", c.width / 2, 34);
+    ctx.textAlign = "left";
+    // Session
+    let y = 112;
+    let left = typed;
+    let cx = 0;
+    let cy = y;
+    const LINE = 46;
+    for (const step of SESSION) {
+      // prompt: arrow, path, branch
+      ctx.font = `700 30px ${MONO}`;
+      ctx.fillStyle = C.coral;
+      ctx.fillText("❯", 48, y);
+      ctx.font = `500 30px ${MONO}`;
+      ctx.fillStyle = C.cobalt;
+      ctx.fillText("~/portfolio", 84, y);
+      ctx.fillStyle = C.butter;
+      ctx.fillText("main", 300, y);
+      const shown = step.cmd.slice(0, Math.max(0, left));
+      ctx.fillStyle = C.text;
+      ctx.fillText(shown, 396, y);
+      cx = 396 + ctx.measureText(shown).width + 4;
+      cy = y;
+      if (left < step.cmd.length) break;
+      left -= step.cmd.length;
+      for (const line of step.out) {
+        y += LINE;
+        ctx.font = line.tone === "hi" ? `700 34px ${MONO}` : `400 30px ${MONO}`;
+        ctx.fillStyle = line.tone === "dim" ? C.dim : line.tone === "warm" ? C.coral : C.text;
+        ctx.fillText(line.text, 48, y);
+      }
+      y += LINE + 14;
+      left -= PAUSE;
+      if (left < 0) {
+        cx = 48;
+        cy = y;
+        break;
+      }
+      cx = 48;
+      cy = y;
+    }
+    if (typed >= TYPED_END) {
+      ctx.font = `700 30px ${MONO}`;
+      ctx.fillStyle = C.coral;
+      ctx.fillText("❯", 48, y);
+      cx = 84;
+      cy = y;
     }
     if (blink) {
-      ctx.fillStyle = "#4dfba9";
-      ctx.fillRect(cx, cy - 50, 30, 60);
+      ctx.fillStyle = C.text;
+      ctx.fillRect(cx, cy - 28, 16, 34);
     }
+    // Status line
+    ctx.fillStyle = C.coral;
+    ctx.fillRect(0, c.height - 40, 128, 40);
+    ctx.fillStyle = "#1a0700";
+    ctx.font = `700 20px ${MONO}`;
+    ctx.fillText("NORMAL", 24, c.height - 13);
+    ctx.fillStyle = C.bar;
+    ctx.fillRect(128, c.height - 40, c.width - 128, 40);
+    ctx.fillStyle = C.dim;
+    ctx.font = `400 20px ${MONO}`;
+    ctx.fillText("utf-8  ·  mumbai  ·  open to work", 150, c.height - 13);
+    ctx.textAlign = "right";
+    ctx.fillStyle = C.butter;
+    ctx.fillText("● online", c.width - 24, c.height - 13);
+    ctx.textAlign = "left";
     tex.needsUpdate = true;
   };
   return { tex, draw };
@@ -107,7 +171,7 @@ function idFace(photo?: HTMLImageElement) {
   const ctx = c.getContext("2d")!;
   ctx.fillStyle = "#f3f3ef";
   ctx.fillRect(0, 0, c.width, c.height);
-  ctx.fillStyle = "#1f8f63";
+  ctx.fillStyle = "#1f8f63"; // matches the green lanyard
   ctx.fillRect(0, 0, c.width, 54);
   ctx.fillStyle = "#f3f3ef";
   ctx.font = "700 26px 'JetBrains Mono', monospace";
@@ -387,6 +451,8 @@ export function DesktopSpaceStage() {
     };
 
     let lastType = 0;
+    // Typing renders one frame per keystroke (about 18 a second), not 60.
+    let typeTimer = 0;
     const stepTerminal = (time: number) => {
       if (!rig || typed >= TYPED_END) return false;
       if (time - lastType > 55) {
@@ -394,7 +460,9 @@ export function DesktopSpaceStage() {
         lastType = time;
         term.draw(typed, true);
       }
-      return true;
+      window.clearTimeout(typeTimer);
+      if (typed < TYPED_END) typeTimer = window.setTimeout(requestRender, 56);
+      return false;
     };
 
     const velocity = new Vector2();
@@ -769,6 +837,7 @@ export function DesktopSpaceStage() {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(hoverFrame);
       window.clearInterval(cursorBlink);
+      window.clearTimeout(typeTimer);
       window.removeEventListener("portfolio-intro-settled", onIntroSettled);
       window.removeEventListener("keydown", onKey);
       canvas.removeEventListener("dblclick", onReset);
