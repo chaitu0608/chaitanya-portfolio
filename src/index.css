@@ -2322,3 +2322,120 @@ html:has([data-swarm-loader]) .px-reveal { animation-play-state: paused; }
 /* Closed dialogs inside a transformed chapter count as overflow; keep the
    page from ever scrolling sideways. */
 main > section.chapter { overflow-x: clip; }
+
+/* ── Projects: the cartridge shelf ─────────────────────────────────────── */
+.shelf { position: relative; height: calc(var(--count) * 55vh + 100vh); margin: 18px 0 64px; }
+.shelf__pin {
+  position: sticky; top: 0; height: 100vh; display: grid; align-items: center;
+  grid-template-columns: minmax(300px, 380px) 1fr; gap: 28px; overflow: clip;
+}
+.shelf__stage {
+  position: relative; height: min(480px, 62vh); perspective: 1400px; perspective-origin: 30% 40%; margin-left: 40px;
+  display: grid; place-items: center; transform-style: preserve-3d;
+}
+.shelf__rail {
+  position: absolute; left: -10%; right: -10%; bottom: 34px; height: 14px;
+  background: linear-gradient(#26262b, #141417); border-top: 1px solid #ffffff1c;
+  box-shadow: 0 18px 40px #000a; transform: perspective(600px) rotateX(58deg);
+}
+.shelf__cart {
+  position: absolute; width: clamp(200px, 22vw, 270px); border: 0; padding: 0; background: none; cursor: pointer;
+  transform-style: preserve-3d; will-change: transform; transition: filter .3s;
+  filter: brightness(calc(1 - var(--dim, 0)));
+}
+.shelf__cart:focus-visible { outline: 2px solid var(--ink-butter); outline-offset: 6px; }
+.shelf__meter { position: absolute; left: 18%; right: 18%; bottom: 0; height: 2px; background: #ffffff12; }
+.shelf__meter span { display: block; height: 100%; background: var(--ink-signal); transform-origin: left; transform: scaleX(0); }
+
+/* The cartridge: moulded plastic shell, grip ridges, a label, contact pins. */
+.cart {
+  position: relative; aspect-ratio: 5 / 6; border-radius: 10px 10px 4px 4px; padding: 26px 16px 17%;
+  background:
+    radial-gradient(120% 70% at 30% 0%, #ffffff40, transparent 55%),
+    linear-gradient(160deg, var(--shell), color-mix(in srgb, var(--shell) 70%, var(--deep)));
+  box-shadow:
+    inset 0 2px 0 #ffffff55, inset 0 -3px 0 #0000002e, inset 2px 0 0 #ffffff22, inset -2px 0 0 #00000022,
+    0 1px 0 var(--deep), 0 2px 0 var(--deep), 0 3px 0 var(--deep), 0 4px 0 var(--deep),
+    0 24px 40px -12px #000c;
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 94% 88%, 94% 100%, 6% 100%, 6% 88%, 0 88%);
+  color: #101014;
+}
+.cart::after { /* plastic grain */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");
+}
+.cart__ridges {
+  position: absolute; top: 8px; left: 22%; right: 22%; height: 10px; border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #00000038 0 2px, #ffffff2e 2px 3px, transparent 3px 6px);
+}
+.cart__screw {
+  position: absolute; top: 9px; right: 12px; width: 8px; height: 8px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffffaa, #00000055 70%); box-shadow: inset 0 0 0 1px #0004;
+}
+.cart__screw::before { content: ""; position: absolute; inset: 3.5px 1.5px; background: #0007; }
+.cart__label {
+  position: relative; height: 100%; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column;
+  background: #f2ede3; box-shadow: inset 0 0 0 1px #0002, 0 1px 0 #fff6, inset 0 -18px 30px -24px #0006;
+}
+.cart__art {
+  flex: 1; min-height: 0; display: grid; place-items: center; color: var(--deep);
+  background: color-mix(in srgb, var(--shell) 16%, #f2ede3);
+  border-bottom: 3px solid var(--shell);
+}
+.cart__art img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.cart__art svg { width: 82%; height: auto; }
+.cart__strip { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 7px 9px 8px; }
+.cart__strip b { font: 700 12px/1 var(--px); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cart__strip span { font: 600 9px/1 "JetBrains Mono", monospace; color: var(--deep); }
+.cart__foot {
+  position: absolute; left: 6%; right: 6%; bottom: 0; height: 16%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding-top: 5px;
+}
+.cart__foot span { font: 700 7px/1 var(--px); letter-spacing: .12em; color: #0008; text-transform: uppercase; }
+.cart__foot i {
+  width: 74%; height: 34%; border-radius: 1px 1px 0 0;
+  background: repeating-linear-gradient(90deg, #d9b45a 0 5px, #8a6a1e 5px 6px, #2a2016 6px 9px);
+  box-shadow: inset 0 1px 0 #fff6;
+}
+
+/* The spec sheet beside the shelf. */
+.shelf__spec {
+  position: relative; padding: 22px 22px 20px; border: 1px solid #ffffff17; border-radius: 6px;
+  background: linear-gradient(180deg, #17171b, #111114); box-shadow: 0 30px 60px -30px #000;
+}
+.shelf__spec::before { content: ""; position: absolute; left: -1px; top: 18px; bottom: 18px; width: 3px; background: var(--shell); border-radius: 2px; transition: background .3s; }
+.spec__head { display: flex; align-items: center; gap: 10px; font: 600 11px/1 "JetBrains Mono", monospace; color: #a29c92; text-transform: uppercase; letter-spacing: .08em; }
+.spec__chip { padding: 4px 6px; border-radius: 3px; background: var(--shell); color: #101014; font: 700 10px/1 var(--px); transition: background .3s; }
+.spec__count { margin-left: auto; color: #ece6da; }
+.shelf__spec h3 { margin: 18px 0 2px; font: 600 34px/1.05 Geist, sans-serif; letter-spacing: -.02em; color: #f7f3ea; }
+.shelf__spec small { font: 500 12px/1.4 "JetBrains Mono", monospace; color: var(--shell); }
+.shelf__spec p { margin: 14px 0 16px; color: #bdb7ad; font-size: 15px; line-height: 1.55; }
+.spec__stats { display: grid; grid-template-columns: repeat(3, auto); gap: 1px; margin: 0 0 14px; background: #ffffff12; border: 1px solid #ffffff12; border-radius: 4px; overflow: hidden; }
+.spec__stats div { padding: 9px 10px; background: #141417; min-width: 0; }
+.spec__stats dt { font: 700 8px/1 var(--px); color: #7f7a72; text-transform: uppercase; letter-spacing: .1em; }
+.spec__stats dd { margin: 6px 0 0; font: 500 12px/1.2 "JetBrains Mono", monospace; color: #ece6da; }
+.spec__stats dd[data-on="true"] { color: var(--ink-butter); }
+.spec__tech { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 16px; }
+.spec__tech span { padding: 4px 7px; border: 1px solid #ffffff1c; border-radius: 3px; font: 500 11px/1 "JetBrains Mono", monospace; color: #bdb7ad; }
+.shelf__spec .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* The grid view picks up type colours too. */
+.build { --shell: var(--signal); }
+.build .frame-label h3 { color: var(--shell); }
+
+@media (max-width: 860px) {
+  .shelf { height: calc(var(--count) * 45vh + 100vh); }
+  .shelf__pin { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-content: center; gap: 0; padding-top: 64px; }
+  .shelf__stage { height: 300px; order: -1; }
+  .shelf__cart { width: 150px; }
+  .cart__strip b { font-size: 9px; letter-spacing: 0; }
+  .cart__strip span { display: none; }
+  .shelf__spec { padding: 16px; }
+  .shelf__spec h3 { font-size: 26px; margin-top: 12px; }
+  .shelf__spec p { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf { height: auto; }
+  .shelf__pin { position: static; height: auto; }
+}
+.type-art { display: grid; place-items: center; width: 100%; height: 100%; }
+.type-art svg { width: min(70%, 220px); height: auto; }

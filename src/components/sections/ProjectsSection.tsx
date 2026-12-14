@@ -1,8 +1,10 @@
 import { Skeleton } from "@/components/fabricui/skeleton";
 import { Segmented } from "@/components/fabricui/tabs";
-import { LayoutGrid, List, ArrowUpRight, Code2, BookOpen } from "lucide-react";
+import { LayoutGrid, Gamepad2, ArrowUpRight, BookOpen } from "lucide-react";
+import { ProjectShelf } from "@/components/projects/ProjectShelf";
+import { kindOf } from "@/components/projects/kinds";
 import { SpecFrame } from "@/components/ui/SpecFrame";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Badge } from "@/components/fabricui/badge";
 import { Button, ButtonLink } from "@/components/fabricui/button";
 import { Dialog } from "@/components/fabricui/dialog";
@@ -14,6 +16,15 @@ import {
   githubOgPreview,
 } from "@/data/portfolio";
 import type { Project } from "@/types";
+
+function TypeArt({ type }: { type: string }) {
+  const { Art, shell } = kindOf(type);
+  return (
+    <span className="type-art" style={{ color: shell }}>
+      <Art />
+    </span>
+  );
+}
 
 function Preview({ project }: { project: Project }) {
   const [loaded, setLoaded] = useState(false);
@@ -40,7 +51,7 @@ function Preview({ project }: { project: Project }) {
           onError={() => setFailed(true)}
         />
       ) : (
-        project.title.slice(0, 2).toUpperCase()
+        <TypeArt type={project.type} />
       )}
     </div>
   );
@@ -185,24 +196,24 @@ function Archive() {
 
 const views = [
   {
-    value: "grid",
+    value: "shelf",
     label: (
       <>
-        <LayoutGrid size={14} /> Cards
+        <Gamepad2 size={15} /> Shelf
       </>
     ),
   },
   {
-    value: "index",
+    value: "grid",
     label: (
       <>
-        <List size={15} /> Index
+        <LayoutGrid size={14} /> Grid
       </>
     ),
   },
 ];
 export function ProjectsSection() {
-  const [view, setView] = useState("grid");
+  const [view, setView] = useState("shelf");
   return (
     <section id="projects" className="chapter mx-auto max-w-6xl">
       <header>
@@ -217,7 +228,19 @@ export function ProjectsSection() {
           {featuredProjects.length} flagship · {archiveProjects.length} archived
         </small>
       </header>
-      <div className="builds" data-view={view}>
+      {view === "shelf" ? (
+        <ProjectShelf
+          projects={featuredProjects}
+          metric={(p) => signals[p.title]?.metric}
+          actions={(p) => (
+            <>
+              <Links project={p} />
+              <CaseStudy project={p} />
+            </>
+          )}
+        />
+      ) : (
+      <div className="builds">
         {featuredProjects.map((project, i) => {
           const signal = signals[project.title];
           return (
@@ -225,6 +248,7 @@ export function ProjectsSection() {
               className="build"
               key={project.title}
               data-size={project.size}
+              style={{ "--shell": kindOf(project.type).shell } as CSSProperties}
               label={
                 String(i + 1).padStart(2, "0") +
                 " // " +
@@ -261,6 +285,7 @@ export function ProjectsSection() {
           );
         })}
       </div>
+      )}
       <Archive />
     </section>
   );
