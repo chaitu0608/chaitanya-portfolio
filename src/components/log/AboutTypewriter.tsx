@@ -3,7 +3,7 @@ import { useReducedMotion } from "framer-motion";
 import { aboutLines } from "@/data/portfolio";
 import { AboutLineContent } from "./about-lines";
 import { cn } from "@/lib/utils";
-import { useSwarmIntroStatus } from "@/components/SwarmIntro";
+import { useSwarmIntroStatus } from "@/hooks/useSwarmIntroStatus";
 
 const FULL_TEXT = aboutLines.join("\n");
 const CHAR_MS = 20;

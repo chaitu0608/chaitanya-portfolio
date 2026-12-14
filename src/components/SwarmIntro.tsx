@@ -6,7 +6,7 @@ const STALL_TIMEOUT_MS = 9_000;
 const COVER_FADE_MS = 650;
 const REVEAL_FAIL_SAFE_MS = 1_600;
 
-type SwarmWindow = Window & {
+export type SwarmWindow = Window & {
   __swarmRebuild?: { stop: (reveal: boolean) => void };
   __swarmIntroCancelled?: boolean;
   __portfolioIntroPreparing?: boolean;
@@ -15,38 +15,19 @@ type SwarmWindow = Window & {
 
 let startedInThisPage = false;
 
-export function useSwarmIntroStatus() {
-  const [status, setStatus] = useState({ preparing: false, settled: false });
-
-  useEffect(() => {
-    const swarmWindow = window as SwarmWindow;
-    if (!document.querySelector("[data-swarm-loader]") || swarmWindow.__portfolioIntroSettled) {
-      setStatus({ preparing: false, settled: true });
-      return;
-    }
-
-    const onPrepare = () => {
-      setStatus((current) => current.preparing ? current : { ...current, preparing: true });
-    };
-    const onSettled = () => setStatus({ preparing: false, settled: true });
-    window.addEventListener("portfolio-intro-prepare", onPrepare);
-    window.addEventListener("portfolio-intro-settled", onSettled, { once: true });
-    if (swarmWindow.__portfolioIntroPreparing) onPrepare();
-    if (swarmWindow.__portfolioIntroSettled) onSettled();
-    return () => {
-      window.removeEventListener("portfolio-intro-prepare", onPrepare);
-      window.removeEventListener("portfolio-intro-settled", onSettled);
-    };
-  }, []);
-
-  return status;
-}
-
 function shouldPlayIntro() {
-  if (typeof window === "undefined" || startedInThisPage) return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  if (
+    typeof window === "undefined" ||
+    startedInThisPage ||
+    (location.hash && location.hash !== "#hero")
+  )
+    return false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return false;
 
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean } }
+  ).connection;
   return !connection?.saveData;
 }
 
@@ -147,7 +128,7 @@ export function SwarmIntro() {
     startFrame = window.requestAnimationFrame(() => {
       script = document.createElement("script");
       script.id = SCRIPT_ID;
-      script.src = "/vendor/swarm-rebuild-site.js?v=8";
+      script.src = "/vendor/swarm-rebuild-site.js?v=9";
       script.async = true;
       script.onerror = onScriptError;
       document.body.appendChild(script);
@@ -172,5 +153,12 @@ export function SwarmIntro() {
 
   if (!visible) return null;
 
-  return <div ref={hostRef} className="swarm-loader" data-swarm-loader="" aria-hidden="true" />;
+  return (
+    <div
+      ref={hostRef}
+      className="swarm-loader"
+      data-swarm-loader=""
+      aria-hidden="true"
+    />
+  );
 }

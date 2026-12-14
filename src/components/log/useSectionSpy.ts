@@ -1,31 +1,40 @@
 import { useEffect, useState } from "react";
 
-const DEFAULT_ROOT_MARGIN = "-40% 0px -40% 0px";
-
 export function useSectionSpy(
   sectionIds: readonly string[],
-  rootMargin = DEFAULT_ROOT_MARGIN,
+  rootMargin?: string,
 ): string {
   const [activeId, setActiveId] = useState(sectionIds[0] ?? "");
 
   useEffect(() => {
-    const observers: IntersectionObserver[] = [];
-
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-
-      const obs = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) setActiveId(id);
+    // Percentage root margins use viewport width. A narrow pixel band stays
+    // in the same place on wide monitors and portrait phones.
+    let observer: IntersectionObserver;
+    function observe() {
+      observer?.disconnect();
+      const top = Math.round(innerHeight * 0.32);
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) setActiveId(entry.target.id);
+          }
         },
-        { rootMargin, threshold: 0 },
+        {
+          rootMargin:
+            rootMargin ?? `-${top}px 0px -${innerHeight - top - 2}px 0px`,
+        },
       );
-      obs.observe(el);
-      observers.push(obs);
-    });
-
-    return () => observers.forEach((o) => o.disconnect());
+      for (const id of sectionIds) {
+        const section = document.getElementById(id);
+        if (section) observer.observe(section);
+      }
+    }
+    observe();
+    window.addEventListener("resize", observe);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", observe);
+    };
   }, [sectionIds, rootMargin]);
 
   return activeId;

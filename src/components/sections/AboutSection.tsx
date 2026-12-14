@@ -1,3 +1,4 @@
+import { SpecFrame } from "@/components/ui/SpecFrame";
 import { Badge } from "@/components/fabricui/badge";
 import { ButtonLink } from "@/components/fabricui/button";
 import { Tabs } from "@/components/fabricui/tabs";
@@ -13,7 +14,7 @@ import { getResumePath } from "@/lib/resume";
 const social = [
   ["github", contactInfo.githubUrl],
   ["linkedin", contactInfo.linkedinUrl],
-  ["twitter", contactInfo.twitterUrl],
+  ["x", contactInfo.twitterUrl],
   ["resume.pdf", getResumePath()],
   ["book a call", MEET_URL],
 ] as const;
@@ -98,11 +99,13 @@ export function AboutSection() {
       </header>
       <div className="about-grid">
         <div className="space-y-4">
-          {story.map((block) => {
+          {story.map((block, i) => {
             const [heading, ...lines] = block.trim().split("\n");
             return (
-              <article className="panel" key={heading}>
-                <h3>{heading}</h3>
+              <SpecFrame
+                key={heading}
+                label={"01." + "ABC"[i] + " // " + heading}
+              >
                 {lines
                   .join("\n")
                   .replace(/^(> .+)$/gm, "\n$1\n")
@@ -122,7 +125,7 @@ export function AboutSection() {
                       </p>
                     ),
                   )}
-              </article>
+              </SpecFrame>
             );
           })}
         </div>

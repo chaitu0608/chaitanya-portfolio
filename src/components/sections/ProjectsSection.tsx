@@ -1,3 +1,7 @@
+import { Skeleton } from "@/components/fabricui/skeleton";
+import { Segmented } from "@/components/fabricui/tabs";
+import { LayoutGrid, List, ArrowUpRight, Code2, BookOpen } from "lucide-react";
+import { SpecFrame } from "@/components/ui/SpecFrame";
 import { useState } from "react";
 import { Badge } from "@/components/fabricui/badge";
 import { Button, ButtonLink } from "@/components/fabricui/button";
@@ -12,16 +16,21 @@ import {
 import type { Project } from "@/types";
 
 function Preview({ project }: { project: Project }) {
+  const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [owner, repo] = project.githubUrl?.split("/").slice(3) ?? [];
   const src =
     project.thumbnail || (owner && repo && githubOgPreview(owner, repo));
   return (
-    <div className="preview">
+    <div className="preview" data-loaded={loaded}>
+      {src && !failed && !loaded && (
+        <Skeleton shape="block" height="100%" aria-hidden="true" />
+      )}
       {src && !failed ? (
         <img
           src={src}
           loading="lazy"
+          onLoad={() => setLoaded(true)}
           alt={project.title + " preview"}
           onError={() => setFailed(true)}
         />
@@ -37,7 +46,7 @@ function Links({ project }: { project: Project }) {
     <>
       {project.liveUrl && (
         <ButtonLink compact href={project.liveUrl}>
-          live ↗
+          live <ArrowUpRight />
         </ButtonLink>
       )}
       {project.githubUrl && (
@@ -67,7 +76,11 @@ function CaseStudy({ project }: { project: Project }) {
     <Dialog
       title={project.title}
       onOpenChange={setOpen}
-      trigger={<Button variant="soft">case study</Button>}
+      trigger={
+        <Button variant="soft">
+          <BookOpen /> case study
+        </Button>
+      }
     >
       <Button variant="ghost" data-close="cancel" aria-label="Close case study">
         ×
@@ -110,11 +123,29 @@ function CaseStudy({ project }: { project: Project }) {
   );
 }
 
+const signals: Record<string, { metric: string; flow?: string[] }> = {
+  Verifyr: {
+    metric: "3 surfaces · Pass@N eval",
+    flow: ["Screen + A11y", "VLM action", "Appium parity"],
+  },
+  ShieldEye: {
+    metric: "12+ attack classes",
+    flow: ["URL", "Threat analysis", "Live dashboard"],
+  },
+  SpendSense: { metric: "8 vendors · <3 min" },
+  ZkMultiCloud: { metric: "AWS · Azure · GCP" },
+  TrustWipe: { metric: "NIST SP 800-88" },
+};
+
 function Archive() {
   const [open, setOpen] = useState(false);
   const label = "Archive · " + archiveProjects.length + " builds";
   return (
-    <div className="archive">
+    <SpecFrame
+      className="archive"
+      label="03.B // archive"
+      marker={<small>{archiveProjects.length} builds</small>}
+    >
       <Folder
         label={label}
         files={archiveProjects.length}
@@ -143,49 +174,85 @@ function Archive() {
           show more projects on github ↗
         </a>
       </div>
-    </div>
+    </SpecFrame>
   );
 }
 
+const views = [
+  {
+    value: "grid",
+    label: (
+      <>
+        <LayoutGrid size={14} /> Cards
+      </>
+    ),
+  },
+  {
+    value: "index",
+    label: (
+      <>
+        <List size={15} /> Index
+      </>
+    ),
+  },
+];
 export function ProjectsSection() {
+  const [view, setView] = useState("grid");
   return (
     <section id="projects" className="chapter mx-auto max-w-6xl">
       <header>
         <h2>03 // projects</h2>
+        <Segmented
+          options={views}
+          value={view}
+          onValueChange={setView}
+          aria-label="Project layout"
+        />
         <small>
           {featuredProjects.length} flagship · {archiveProjects.length} archived
         </small>
       </header>
-      <div className="builds">
+      <div className="builds" data-view={view}>
         {featuredProjects.map((project, i) => {
-          const proof = project.impact?.[0] || project.highlights?.[0];
+          const signal = signals[project.title];
           return (
-            <article
-              className="panel build"
+            <SpecFrame
+              className="build"
               key={project.title}
               data-size={project.size}
-            >
-              <div className="flex items-center justify-between">
-                <small>{String(i + 1).padStart(2, "0")}</small>
-                {project.liveUrl ? (
+              label={
+                String(i + 1).padStart(2, "0") +
+                " // " +
+                project.type.toLowerCase()
+              }
+              marker={
+                project.liveUrl ? (
                   <Badge variant="success" dot>
                     live
                   </Badge>
                 ) : (
                   <Badge>{project.githubUrl ? "repo" : "wip"}</Badge>
-                )}
-              </div>
+                )
+              }
+            >
               <Preview project={project} />
               <h3>{project.title}</h3>
               <small>{project.subtitle}</small>
               <p>{project.summary}</p>
-              {proof && <div className="proof">{proof}</div>}
+              {signal?.flow && (
+                <div className="flow">
+                  {signal.flow.map((step) => (
+                    <span key={step}>{step}</span>
+                  ))}
+                </div>
+              )}
+              {signal && <div className="proof">{signal.metric}</div>}
               <Tags tech={project.tech.slice(0, 5)} />
               <div className="actions">
                 <Links project={project} />
                 <CaseStudy project={project} />
               </div>
-            </article>
+            </SpecFrame>
           );
         })}
       </div>

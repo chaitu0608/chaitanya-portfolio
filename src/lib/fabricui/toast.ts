@@ -1,0 +1,80 @@
+import { Toaster as ToasterEngine, agent as agentToast } from "./toast-engine";
+export type ToastKind = "success" | "error" | "info";
+
+export type ToastOptions = {
+  title: string;
+  description?: string;
+  /** The icon (and an error is announced as an alert). */
+  kind?: ToastKind;
+  /** A small button in place of the close button (Undo, say); clicking it also dismisses the toast. */
+  action?: { label: string; onClick?: () => void };
+  /** ms before it goes by itself (the Toaster's duration by default); 0 keeps it until dismissed. */
+  duration?: number;
+};
+
+/** A toast on screen: `toast.dismiss(handle)` takes it away. */
+export type ToastHandle = ReturnType<ToasterEngine["show"]>;
+
+export type AgentState = "working" | "waiting" | "done" | "failed";
+
+export type AgentStep = {
+  title?: string;
+  description?: string;
+  state?: AgentState;
+  /** 0–1: how full the weave is while working. */
+  progress?: number;
+  /** Small buttons on the right; look is the Button variant (soft by default). One without onClick dismisses the toast. */
+  actions?: {
+    label: string;
+    look?: "primary" | "ghost" | "soft" | "danger";
+    onClick?: (h: AgentToast) => void;
+  }[];
+  /** ms before it goes by itself; 0 (the default) keeps it until acted on. */
+  expire?: number;
+};
+
+/** An agent toast: one toast that follows one task, changing in place. */
+export type AgentToast = {
+  step: (s: AgentStep) => AgentToast;
+  dismiss: () => void;
+  readonly gone: boolean;
+};
+
+// the toasters on the page, newest last: toast() shows on the newest
+export const toasters: ToasterEngine[] = [];
+
+function current() {
+  const t = toasters[toasters.length - 1];
+  if (!t && import.meta.env.DEV)
+    console.warn("toast(): no <Toaster /> on the page");
+  return t;
+}
+
+/** Show a toast on the page's <Toaster />. */
+export function toast(options: ToastOptions): ToastHandle | undefined {
+  return current()?.show(options);
+}
+toast.success = (title: string, o: Omit<ToastOptions, "title" | "kind"> = {}) =>
+  toast({ ...o, title, kind: "success" });
+toast.error = (title: string, o: Omit<ToastOptions, "title" | "kind"> = {}) =>
+  toast({ ...o, title, kind: "error" });
+toast.info = (title: string, o: Omit<ToastOptions, "title" | "kind"> = {}) =>
+  toast({ ...o, title, kind: "info" });
+/** Take a toast away. */
+toast.dismiss = (handle: ToastHandle | undefined) => {
+  if (handle) current()?.dismiss(handle);
+};
+/**
+ * An agent toast: a weave on the left shimmers while the task works and fills
+ * with its progress, breathes while it waits for you, and settles into a tick
+ * (done) or a cross (failed). Move it on with `.step({ … })`.
+ */
+toast.agent = (s: {
+  title: string;
+  description?: string;
+  state?: AgentState;
+  progress?: number;
+}): AgentToast | undefined => {
+  const t = current();
+  return t ? (agentToast(t, s) as AgentToast) : undefined;
+};

@@ -1,4 +1,20 @@
-import { Music2, X } from "lucide-react";
+import { SwarmIntro } from "@/components/SwarmIntro";
+import { useChapterMotion } from "@/hooks/useChapterMotion";
+
+import { useSectionSpy } from "@/components/log/useSectionSpy";
+import { MumbaiClock, ProgressSpine } from "@/components/sections/Telemetry";
+import { SkillsSection } from "@/components/sections/SkillsSection";
+import { BeyondSection } from "@/components/sections/BeyondSection";
+import { ContactSection } from "@/components/sections/ContactSection";
+import { Toaster } from "@/components/fabricui/toast";
+import {
+  Music2,
+  X,
+  Fingerprint,
+  ArrowDown,
+  ArrowUpRight,
+  FileText,
+} from "lucide-react";
 import { AboutSection, SocialLinks } from "@/components/sections/AboutSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
@@ -20,15 +36,16 @@ const sections = [
   "skills",
   "beyond",
   "contact",
-].map((id, i) => ({
+].map((id) => ({
   id,
-  label: "0" + (i + 1) + ". " + id,
+  label: id[0].toUpperCase() + id.slice(1),
 }));
 const groups = [
   { name: "Navigate", items: [{ id: "hero", label: "Home" }, ...sections] },
 ];
 
-function Navbar() {
+const ids = groups[0].items.map((item) => item.id);
+function Navbar({ active }: { active: string }) {
   return (
     <header className="site-header">
       <nav aria-label="Portfolio">
@@ -44,11 +61,15 @@ function Navbar() {
               alt=""
             />
           </Avatar>
-          <span className="hidden md:inline">chaitanya dhamdhere</span>
+          <span className="hidden md:inline">chaitu0608</span>
         </a>
         <div className="nav-links">
           {sections.map(({ id, label }) => (
-            <a key={id} href={"#" + id}>
+            <a
+              key={id}
+              aria-current={active === id ? "location" : undefined}
+              href={"#" + id}
+            >
               {label}
             </a>
           ))}
@@ -61,10 +82,10 @@ function Navbar() {
           }}
         />
         <ButtonLink href={getResumePath()} compact>
-          [ resume ↗ ]
+          <FileText /> Résumé
         </ButtonLink>
-        <ButtonLink href="#contact" compact>
-          say hi →
+        <ButtonLink href="#contact" primary compact>
+          Contact <span aria-hidden="true">↗</span>
         </ButtonLink>
       </nav>
     </header>
@@ -76,24 +97,41 @@ function Hero() {
     <section id="hero" className="relative isolate">
       <div className="hero-grid mx-auto max-w-6xl">
         <div className="hero-copy">
-          <h1>
-            chaitanya
+          <div data-swarm-block="" className="telemetry">
+            <MumbaiClock /> · Mumbai, IN · KJSCE '27 <span>Open to Work</span>
+          </div>
+          <h1 aria-label="Chaitanya Dhamdhere">
+            Chaitanya
             <br />
-            dhamdhere
+            <em>Dhamdhere</em>
           </h1>
           <p className="intro">
-            <span>&gt;</span> computer engineering @ kjsce · building practical
-            ai, developer tools &amp; products that ship.
+            I study computer engineering at KJSCE and build developer tools and
+            AI products. Outside code, I help my family trade fruit in Mumbai.
           </p>
           <div className="flex gap-3">
-            <ButtonLink className="see-work" href="#projects">
-              see projects ↓
+            <ButtonLink primary href="#projects">
+              Explore projects <ArrowDown />
             </ButtonLink>
-            <ButtonLink href="#contact">say hi →</ButtonLink>
+            <ButtonLink href="#contact">
+              Get in touch <ArrowUpRight />
+            </ButtonLink>
           </div>
           <SocialLinks />
         </div>
         <div className="pass">
+          <div aria-hidden="true" className="imprint" data-swarm-exclude="">
+            <svg viewBox="0 0 480 550" fill="none">
+              {Array.from({ length: 32 }, (_, i) => (
+                <path
+                  key={i}
+                  stroke="currentColor"
+                  transform={`translate(240 275) rotate(${i * 0.85}) scale(${1 - i * 0.024}) translate(-240 -275)`}
+                  d="M329 54C458 88 506 340 365 458C261 545 75 532 33 396C-13 248 131 277 165 162C186 91 230 29 329 54Z"
+                />
+              ))}
+            </svg>
+          </div>
           <Suspense fallback={null}>
             <IdCard
               name="Chaitanya Dhamdhere"
@@ -103,8 +141,12 @@ function Hero() {
               member="CD / 0608"
               access="Portfolio"
               zoom={false}
+              entrance={false}
             />
           </Suspense>
+          <div className="pass-index" data-swarm-block="">
+            <Fingerprint size={16} /> CD / 0608 <i aria-hidden="true" /> MUM
+          </div>
         </div>
       </div>
     </section>
@@ -140,38 +182,47 @@ function Footer() {
   const [index, setIndex] = useState(0);
   const fortune = FORTUNES[index];
   return (
-    <footer className="mx-auto max-w-6xl">
-      <Button
-        variant="ghost"
-        onClick={() => setIndex((i) => (i + 1) % FORTUNES.length)}
-      >
-        $ fortune
-      </Button>
-      <p aria-live="polite">
-        {fortune.quote} — {fortune.author}
-      </p>
-      <p>made with ❤️ by chaitu // 2026</p>
+    <footer>
+      <div className="mx-auto max-w-6xl">
+        <div className="foot-tools">
+          <MumbaiClock /> · <kbd>⌘K</kbd> commands
+        </div>
+        <Button
+          variant="ghost"
+          onClick={() => setIndex((i) => (i + 1) % FORTUNES.length)}
+        >
+          $ fortune
+        </Button>
+        <p aria-live="polite">
+          {fortune.quote} — {fortune.author}
+        </p>
+        <p>made with ❤️ by chaitu // 2026</p>
+        <p>built with React · Vite · Fabric Kit</p>
+      </div>
     </footer>
   );
 }
 
 export default function Index() {
+  useChapterMotion();
+  const active = useSectionSpy(ids);
   return (
     <TooltipProvider className="fui portfolio font-mono">
-      <Navbar />
-      <main>
+      <SwarmIntro />
+      <ProgressSpine ids={ids} active={active} />
+      <Navbar active={active} />
+      <main data-chapter={active}>
         <Hero />
         <AboutSection />
         <ExperienceSection />
         <ProjectsSection />
-        {sections.slice(3).map(({ id, label }) => (
-          <section key={id} id={id} className="chapter mx-auto max-w-6xl">
-            <h2>{label.replace(". ", "_")}</h2>
-          </section>
-        ))}
+        <SkillsSection />
+        <BeyondSection />
+        <ContactSection />
       </main>
       <Footer />
       <MusicPill />
+      <Toaster />
     </TooltipProvider>
   );
 }

@@ -25,5 +25,15 @@ export default tseslint.config(
       ],
       "@typescript-eslint/no-unused-vars": "off",
     },
+  },
+  {
+    // Fabric Kit emits declarations from JS with inferred any, {} and #private.
+    // Keep these rules enabled for authored source files.
+    files: ["src/lib/fabricui/*.d.ts"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-empty-object-type": "off",
+      "no-unused-private-class-members": "off",
+    },
   }
 );

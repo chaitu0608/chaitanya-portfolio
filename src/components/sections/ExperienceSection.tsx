@@ -1,3 +1,4 @@
+import { SpecFrame } from "@/components/ui/SpecFrame";
 import { useState } from "react";
 import { Accordion, AccordionItem } from "@/components/fabricui/accordion";
 import { Scrubber } from "@/components/fabricui/scrubber";
@@ -6,11 +7,15 @@ import { experiences, education } from "@/data/portfolio";
 const timeline = [
   ...experiences.map((r) => ({
     id: r.company,
+    location: r.location,
+    website: r.website,
     title: r.company,
     detail: r.period,
   })),
   ...education.map((e) => ({
     id: e.institution,
+    location: e.location,
+    website: undefined,
     title: e.institution,
     detail: e.period,
   })),
@@ -18,6 +23,12 @@ const timeline = [
 
 export function ExperienceSection() {
   const [active, setActive] = useState(0);
+  const [expanded, setExpanded] = useState(true);
+  const current = timeline[active];
+  function select(index: number) {
+    setExpanded(index >= 0);
+    if (index >= 0) setActive(index);
+  }
   return (
     <section id="experience" className="chapter mx-auto max-w-6xl">
       <header>
@@ -27,17 +38,33 @@ export function ExperienceSection() {
         </small>
       </header>
       <div className="timeline">
-        <div className="rail">
+        <SpecFrame
+          className="rail"
+          label="02 // selected"
+          marker={
+            <small>
+              0{active + 1}/0{timeline.length}
+            </small>
+          }
+        >
           <Scrubber
             items={timeline}
             orientation="horizontal"
             label="Explore experience"
-            value={Math.max(0, active)}
-            onSelect={setActive}
+            value={active}
+            onSelect={select}
           />
-          <small>{timeline[active]?.title}</small>
-        </div>
-        <Accordion value={active} onValueChange={setActive}>
+          <div aria-live="polite">
+            <h3>{current.title}</h3>
+            <small>
+              {current.detail}
+              <br />
+              {current.location}
+            </small>
+          </div>
+          {current.website && <a href={current.website}>visit ↗</a>}
+        </SpecFrame>
+        <Accordion value={expanded ? active : -1} onValueChange={select}>
           {timeline.map(({ id }, i) => {
             const role = experiences[i];
             const degree = education[i - experiences.length];
@@ -48,7 +75,12 @@ export function ExperienceSection() {
                 title={
                   <span className="role">
                     {logo.startsWith("https:") ? (
-                      <img src={logo} alt="" loading="lazy" />
+                      <img
+                        data-bg={role?.logoBg}
+                        src={logo}
+                        alt=""
+                        loading="lazy"
+                      />
                     ) : (
                       <span>{logo}</span>
                     )}

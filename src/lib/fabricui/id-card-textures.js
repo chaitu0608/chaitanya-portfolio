@@ -237,6 +237,31 @@ function drawInk(W, H, text = {}, family = 'Geist, system-ui, sans-serif') {
   g.letterSpacing = '0px';
   g.fillText(t.org, pad, baseY);
 
+  // Orchard mark, printed into the weave so the lines bend with the cloth.
+  g.save();
+  g.translate(W / 2, H * 0.355);
+  g.scale(u, u);
+  g.rotate(-0.18);
+  g.strokeStyle = ink(.88);
+  for (let i = 0; i < 13; i++) {
+    g.lineWidth = .28;
+    g.beginPath();
+    g.moveTo(3,-11);
+    g.bezierCurveTo(13,-10,14,5,5,10);
+    g.bezierCurveTo(-5,16,-16,6,-9,1);
+    g.bezierCurveTo(-3,-3,-6,-12,3,-11);
+    g.stroke();
+    g.scale(.91,.91);
+    g.rotate(.043);
+  }
+  g.restore();
+  g.fillStyle = ink(.95);
+  g.beginPath();
+  g.moveTo(W*.52,H*.224);
+  g.quadraticCurveTo(W*.55,H*.155,W*.71,H*.169);
+  g.quadraticCurveTo(W*.64,H*.22,W*.52,H*.224);
+  g.fill();
+
   // — name
   const nameSize = 7.4 * u;
   g.fillStyle = ink(1);

@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { aboutMeta } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
-import { useSwarmIntroStatus } from "@/components/SwarmIntro";
+import { useSwarmIntroStatus } from "@/hooks/useSwarmIntroStatus";
 
 const META_LINES = [
   { key: "ROLE", value: aboutMeta.role.toLowerCase() },

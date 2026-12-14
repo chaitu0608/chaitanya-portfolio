@@ -27,10 +27,10 @@
     "Ida", "Yukihiro", "Shafi", "Leslie", "Jean", "Vint", "Lynn", "Bram",
   ];
   const COLORS = [
-    "#F24E1E", "#A259FF", "#1ABCFE", "#0ACF83", "#FF7262", "#FFC700",
-    "#9747FF", "#E8467C", "#14AE5C", "#0D99FF", "#FF8A00", "#00B5CE",
+    "#24bc89", "#ff6857", "#bf6be3", "#35b699", "#df5f82", "#e66645",
+    "#9c69eb", "#29aa79", "#c153af", "#d44b83", "#df6159", "#0fc28b",
   ];
-  const BLUE = "#0D99FF";
+  const BLUE = "#48ffbd";
   const RED = "#F24822";
   const RULER = 20;
   const MIN_AGENTS = 5;
@@ -523,8 +523,8 @@
     let portKey = null;
     const html = document.documentElement;
     const body = document.body;
-    const primaryNav = document.querySelector("header.fixed nav");
-    const captureRoots = [...document.querySelectorAll("header.fixed nav, #about")];
+    const primaryNav = document.querySelector(".site-header nav");
+    const captureRoots = [...document.querySelectorAll(".site-header nav, #hero")];
     const inCaptureScope = (el) => captureRoots.some((root) => root === el || root.contains(el) || el.contains(root));
 
     const conv = (r, layer) =>
@@ -951,6 +951,7 @@
         return { el: d, sig: "video" };
       }
       if (tag === "canvas") {
+        if (el.classList.contains("idcard__gl")) el.dispatchEvent(new Event("pass-snapshot"));
         const src = canvasPixels(el);
         if (src) return imgOf(src);
         return null;
@@ -1144,11 +1145,9 @@
       };
       (parent ? parent.kids : roots).push(node);
 
-      const isPhotoCard = tag === "button" && el.classList.contains("polaroid") && el.querySelector(".polaroid-window");
       const isIntroBlock = (tag === "nav" && el === primaryNav) ||
-        el.classList.contains("about-dossier-identity") ||
-        el.classList.contains("about-terminal-body");
-      if (isPhotoCard || isIntroBlock) {
+        el.hasAttribute("data-swarm-block") || tag === "a";
+      if (isIntroBlock) {
         if (emit) emitSnapshot(el, cs, r, { ...ctx, layer, clip, op }, keyFn());
         node.end = items.length;
         return;
@@ -1590,7 +1589,7 @@
 .ruler-left{top:0;left:0;bottom:0;width:20px;border-right:1px solid #3a3a3a}
 .ruler-corner{position:absolute;top:0;left:0;width:20px;height:20px;background:#2c2c2c}
 .rtext{font:500 9px Inter,system-ui,-apple-system,sans-serif;fill:#8c8c8c}
-.rsel{fill:#0d99ff}
+.rsel{fill:#48ffbd}
 .intro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);opacity:0;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .intro.on{opacity:1;transform:translate(-50%,-50%)}
 .intro.gone{opacity:0;transform:translate(-50%,-50%) scale(.9)}
@@ -1604,17 +1603,17 @@
 .hud .txt b{color:#fff;font-weight:600}
 .hud .sep{width:1px;height:12px;background:#444}
 .hud .bar{width:64px;height:3px;border-radius:2px;background:#3a3a3a;overflow:hidden}
-.hud .bar i{display:block;height:100%;width:0;background:#0D99FF;transition:width .35s ease}
+.hud .bar i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:#24bc89;transition:transform .35s ease}
 .hud button{all:unset;cursor:pointer;padding:7px 10px;border-radius:8px;background:#2c2c2c;color:#fff;font:500 12px/1 Inter,system-ui,-apple-system,sans-serif;transition:background .15s}
 .hud button:hover{background:#3a3a3a}
-.hud button.pri{background:#0D99FF}
+.hud button.pri{background:#48ffbd}
 .hud button.pri:hover{background:#2aa6ff}
 .hud button.on{background:rgba(13,153,255,.22);color:#8fd0ff}
 .hud button[hidden]{display:none}
 .hud .x{padding:7px 9px;color:#aaa}
 .hud button.snd{display:flex;align-items:center;gap:6px;padding:6px 8px}
 .hud button.snd.off{color:#8a8a8a}
-.hud button.snd.tap{background:#0D99FF;animation:hudpulse 1.6s ease-in-out infinite}
+.hud button.snd.tap{background:#48ffbd;animation:hudpulse 1.6s ease-in-out infinite}
 @keyframes hudpulse{50%{box-shadow:0 0 0 4px rgba(13,153,255,.28)}}
 .hud.hidden{opacity:1 !important;transform:translateY(0) !important;pointer-events:auto !important}
 .hud.hidden>:not(.hud-unhide){display:none !important}
@@ -1623,6 +1622,11 @@
 .hud-unhide:hover{color:#fff;background:rgba(255,255,255,.06)}
 @media(max-width:1100px){.hud{left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);max-width:calc(100vw - 312px);flex-wrap:wrap;white-space:normal}}
 @media(max-width:480px){.hud{left:10px;max-width:calc(100vw - 104px);gap:5px;padding:5px 7px;font-size:11px}.hud .dots,.hud .bar{display:none}.hud .txt{gap:4px}.hud button{padding:6px 7px;font-size:11px}.hud button.snd{padding:5px 6px}.hud.hidden{max-width:calc(100vw - 104px)}}
+.hud{background:rgba(0,0,0,.86);border-radius:0;font-family:"JetBrains Mono",monospace;bottom:22px;max-width:calc(100vw - 24px)}
+.hud button{border-radius:0;background:#030303;border:1px solid #555;color:#fff3dc;font-family:inherit}
+.hud button.snd.tap{background:#030303;border-color:#48ffbd;color:#48ffbd;animation:none}
+.hud:not(.hidden) .hud-unhide{display:none}
+@media(max-width:480px){.hud{left:12px;right:12px;box-sizing:border-box;justify-content:center}.hud button.snd,.hud .x{min-height:28px;box-sizing:border-box}.hud .txt{font-size:10px;flex-basis:100%;justify-content:center}}
 `;
 
   // -------------------------------------------------------------------- env
@@ -3633,6 +3637,7 @@
         this.view.root.querySelector(`[data-a="${action}"]`).hidden = true;
       }
       const close = this.view.root.querySelector('[data-a="close"]');
+      close.textContent = "Skip intro";
       close.title = "Skip intro (Esc)";
       close.setAttribute("aria-label", "Skip intro");
       const mark = (k) => (this.timing[k] = Math.round(performance.now() - this.t0));
@@ -3647,17 +3652,9 @@
         await Promise.race([document.fonts.ready, sleep(300)]);
       } catch (_) {}
       mark("fonts");
-      // The first visible Polaroid image is already loading behind the swarm.
-      // Give it a short decode window before capture so its clone has no broken-image flash.
-      const photo = document.querySelector(".polaroid-window img");
-      if (photo instanceof HTMLImageElement) {
-        const r = photo.getBoundingClientRect();
-        const visible = r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
-        if (visible) {
-          try {
-            await Promise.race([photo.decode(), sleep(400)]);
-          } catch (_) {}
-        }
+      // Give the first WebGL frame a short window without blocking slow devices.
+      if (!document.querySelector(".idcard[data-ready]")) {
+        await Promise.race([new Promise(resolve => window.addEventListener("pass-ready", resolve, { once: true })), sleep(450)]);
       }
       if (this.dead) return;
       this.view.measure();
@@ -3884,7 +3881,7 @@
           `<b>${workers}</b> agents<span class="sep"></span><b>${done.toLocaleString()}</b> / ${total.toLocaleString()} layers` +
           (below && pend && !this.tour && E.backlog() === 0 ? `<span class="sep"></span>scroll to keep building` : "");
       }
-      v.barFill.style.width = total ? `${(done / total) * 100}%` : "0%";
+      v.barFill.style.transform = `scaleX(${total ? done / total : 0})`;
       const busy = E.cursors.filter((c) => c.task).slice(-5);
       const key = busy.map((c) => c.id).join(",");
       if (key !== this._dots) {

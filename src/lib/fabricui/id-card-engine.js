@@ -114,12 +114,12 @@ export function createIdCard(stage, opts = {}) {
   key.shadow.blurSamples = 16;
   scene.add(key, key.target);
 
-  const rim = new THREE.SpotLight(0xbfd4ff, 900, 0, 0.5, 1, 2);
+  const rim = new THREE.SpotLight(0xffa83d, 900, 0, 0.5, 1, 2);
   rim.position.set(9, 6, -3.5);
   rim.target.position.set(0, 0, 0);
   scene.add(rim, rim.target);
 
-  const rim2 = new THREE.SpotLight(0xffd9f0, 380, 0, 0.5, 1, 2);
+  const rim2 = new THREE.SpotLight(0xff5343, 380, 0, 0.5, 1, 2);
   rim2.position.set(-8, -5, -2.5);
   rim2.target.position.set(0, -1, 0);
   scene.add(rim2, rim2.target);
@@ -157,14 +157,14 @@ export function createIdCard(stage, opts = {}) {
   }
   vec3 fab_lin(vec3 c){ return pow(c, vec3(2.2)); }
 
-  // dispersion-ordered: gold core → pink → violet → blue → cyan fringe
+  // mango gold → terracotta → burnt red
   vec3 fab_palette(float t){
     t = clamp(t, 0.0, 1.0);
-    vec3 c0 = vec3(1.00, 0.80, 0.52);
-    vec3 c1 = vec3(1.00, 0.46, 0.70);
-    vec3 c2 = vec3(0.66, 0.40, 1.00);
-    vec3 c3 = vec3(0.30, 0.46, 1.00);
-    vec3 c4 = vec3(0.30, 0.90, 0.96);
+    vec3 c0 = vec3(1.0, 0.80, 0.35);
+    vec3 c1 = vec3(1.0, 0.55, 0.12);
+    vec3 c2 = vec3(0.79, 0.27, 0.09);
+    vec3 c3 = vec3(0.58, 0.10, 0.14);
+    vec3 c4 = vec3(0.82, 0.23, 0.12);
     vec3 c = mix(c0, c1, smoothstep(0.00, 0.20, t));
     c = mix(c, c2, smoothstep(0.18, 0.42, t));
     c = mix(c, c3, smoothstep(0.40, 0.66, t));
@@ -211,8 +211,8 @@ export function createIdCard(stage, opts = {}) {
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uDetail = uDetail;
       shader.uniforms.uTime = shared.uTime;
-      shader.uniforms.uBase = { value: new THREE.Color(0x1d1d20).convertSRGBToLinear() };
-      shader.uniforms.uInk = { value: new THREE.Color(0xecebe6).convertSRGBToLinear() };
+      shader.uniforms.uBase = { value: new THREE.Color(0x191716).convertSRGBToLinear() };
+      shader.uniforms.uInk = { value: new THREE.Color(0xfff4df).convertSRGBToLinear() };
       shader.uniforms.uStitch = { value: new THREE.Color(0x5a5a5e).convertSRGBToLinear() };
       shader.uniforms.uAspect = { value: CARD_W / CARD_H };
 
@@ -463,6 +463,7 @@ export function createIdCard(stage, opts = {}) {
     root.dataset.ready = '';
     loop();
     opts.onReady?.();
+    window.dispatchEvent(new Event("pass-ready"));
     bakeFull();
   }
 
@@ -815,6 +816,8 @@ export function createIdCard(stage, opts = {}) {
   });
   io.observe(stage);
   on(document, 'visibilitychange', loop);
+  // Read the current frame synchronously without preserving every drawing buffer.
+  on(canvas, 'pass-snapshot', () => { if (ready) renderer.render(scene, camera); });
 
   // re-bake the ink when the text changes (a burst of changes bakes once)
   let rebake = 0;

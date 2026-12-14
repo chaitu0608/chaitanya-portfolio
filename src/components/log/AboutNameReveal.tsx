@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { personalInfo } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
-import { useSwarmIntroStatus } from "@/components/SwarmIntro";
+import { useSwarmIntroStatus } from "@/hooks/useSwarmIntroStatus";
 
 const FULL_NAME = personalInfo.name;
 const CHAR_MS = 38;

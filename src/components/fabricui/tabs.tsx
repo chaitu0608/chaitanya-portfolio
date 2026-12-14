@@ -125,7 +125,9 @@ export function Segmented({ options, value, defaultValue, onValueChange, name, c
     let live = true;
     document.fonts.ready.then(() => { if (live) to(true); });
     place.current = to;
-    return () => { live = false; cancelAnimationFrame(pill.raf ?? 0); place.current = null; };
+    const observer = new ResizeObserver(() => to(true));
+    observer.observe(seg);
+    return () => { live = false; observer.disconnect(); cancelAnimationFrame(pill.raf ?? 0); place.current = null; };
   }, []);
   const first = React.useRef(true);
   useIsoLayoutEffect(() => {
