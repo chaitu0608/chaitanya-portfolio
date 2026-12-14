@@ -17,8 +17,6 @@ import {
   PlaneGeometry,
   PMREMGenerator,
   PointLight,
-  Points,
-  PointsMaterial,
   Raycaster,
   Scene,
   SRGBColorSpace,
@@ -28,18 +26,16 @@ import {
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { MeshSurfaceSampler } from "three/addons/math/MeshSurfaceSampler.js";
 import { scrollToTarget } from "@/lib/scroll/lenis";
 
 // The hero workstation. The model is built in Blender
 // (assets/blender/scripts/build_desk.py) and exported as one GLB; this stage
-// lights it, paints the live screen and ID card, assembles it from pixels and
+// lights it, paints the live screen and ID card and
 // handles the desk's interactions. A Cycles still from the same camera shows
 // until the model is live.
 
 const MODEL_URL = "/studio/desk/desk.glb";
 const POSTER_URL = "/studio/desk/desk-poster.webp";
-const PIXEL_MS = 1500;
 // Same direction as the Blender poster camera (azimuth -35°, elevation 32°).
 const HOME_DIR = new Vector3(0.486, 0.53, 0.695).normalize();
 const TARGET = new Vector3(0, 0.36, -0.02);
@@ -179,7 +175,7 @@ export function DesktopSpaceStage() {
   const lineRefs = useRef<Record<string, SVGLineElement | null>>({});
   const dotRefs = useRef<Record<string, SVGCircleElement | null>>({});
   const actions = useRef<Record<string, () => void>>({});
-  const [status, setStatus] = useState<"loading" | "assembling" | "ready" | "failed">("loading");
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [inspecting, setInspecting] = useState(false);
 
   useEffect(() => {
@@ -257,50 +253,6 @@ export function DesktopSpaceStage() {
     let typed = reducedMotion ? TYPED_END : 0;
     term.draw(typed, true);
 
-    // --- Pixel assembly: square pixels sampled from the model, snapped to a
-    // voxel grid in flight, stacking bottom-up into the solid desk.
-    let pixels: { points: Points; from: Float32Array; to: Float32Array; delay: Float32Array; start: number } | null = null;
-    const buildPixels = (meshes: Mesh[]) => {
-      const to: number[] = [];
-      const cols: number[] = [];
-      const p = new Vector3();
-      const hsl = { h: 0, s: 0, l: 0 };
-      for (const m of meshes) {
-        const g = m.geometry as BufferGeometry;
-        if (!g.index || g.attributes.position.count < 4 || !m.visible) continue;
-        const sampler = new MeshSurfaceSampler(m).build();
-        const n = Math.max(8, Math.min(140, Math.round(Math.sqrt(g.attributes.position.count) * 3)));
-        const mc = ((m.material as MeshStandardMaterial).color ?? new Color(0x888888)).clone().convertLinearToSRGB();
-        mc.getHSL(hsl);
-        mc.setHSL(hsl.h, hsl.s, Math.max(hsl.l, 0.32)); // near-black parts still read on a dark page
-        for (let i = 0; i < n; i++) {
-          sampler.sample(p);
-          p.applyMatrix4(m.matrixWorld);
-          to.push(p.x, p.y, p.z);
-          const accent = Math.random() < 0.06;
-          cols.push(accent ? 0.3 : mc.r, accent ? 0.98 : mc.g, accent ? 0.66 : mc.b);
-        }
-      }
-      const count = to.length / 3;
-      const from = new Float32Array(count * 3);
-      const delay = new Float32Array(count);
-      for (let i = 0; i < count; i++) {
-        from[i * 3] = to[i * 3] + (Math.random() - 0.5) * 2.4;
-        from[i * 3 + 1] = to[i * 3 + 1] + 0.6 + Math.random() * 1.4;
-        from[i * 3 + 2] = to[i * 3 + 2] + (Math.random() - 0.5) * 2.4;
-        delay[i] = Math.min(0.45, Math.max(0, to[i * 3 + 1] * 0.32) + Math.random() * 0.12);
-      }
-      const geometry = new BufferGeometry();
-      geometry.setAttribute("position", new BufferAttribute(from.slice(), 3));
-      geometry.setAttribute("color", new BufferAttribute(new Float32Array(cols), 3));
-      const material = new PointsMaterial({ size: 4, sizeAttenuation: false, vertexColors: true, toneMapped: false });
-      const points = new Points(geometry, material);
-      points.frustumCulled = false;
-      scene.add(points);
-      disposables.push(geometry, material);
-      return { points, from, to: new Float32Array(to), delay, start: -1 };
-    };
-
     const introPlaying = !!document.querySelector("[data-swarm-loader]") && !(window as IntroWindow).__portfolioIntroSettled;
     let waiting = introPlaying;
     let cardHome = { y: 0, rx: 0, rz: 0 };
@@ -310,7 +262,6 @@ export function DesktopSpaceStage() {
       (gltf) => {
         if (disposed) return;
         const root = gltf.scene;
-        const solids: Mesh[] = [];
         const get = (name: string) => root.getObjectByName(name)!;
         root.traverse((o) => {
           const m = o as Mesh;
@@ -333,7 +284,6 @@ export function DesktopSpaceStage() {
             mat.alphaTest = 0.45;
             mat.side = DoubleSide;
           }
-          solids.push(m);
         });
 
         // glTF boxes carry no UVs, so the live screen and the ID face are
@@ -382,13 +332,9 @@ export function DesktopSpaceStage() {
         cardHome = { y: card.position.y, rx: card.rotation.x, rz: card.rotation.z };
         renderer.shadowMap.needsUpdate = true;
 
-        if (!reducedMotion && !location.hash) {
-          pixels = buildPixels(solids);
-          root.visible = false;
-        } else {
-          setStatus("ready");
-          host.dataset.model = "on";
-        }
+        // The Cycles still underneath crossfades to the live model.
+        setStatus("ready");
+        host.dataset.model = "on";
         requestRender();
       },
       undefined,
@@ -439,44 +385,9 @@ export function DesktopSpaceStage() {
       }
     };
 
-    const stepPixels = (time: number) => {
-      if (!pixels || waiting || !rig) return false;
-      if (pixels.start < 0) {
-        pixels.start = time;
-        setStatus("assembling");
-      }
-      const t = Math.min(1, (time - pixels.start) / PIXEL_MS);
-      const attr = pixels.points.geometry.getAttribute("position") as BufferAttribute;
-      const out = attr.array as Float32Array;
-      const grid = 0.035;
-      for (let i = 0; i < pixels.delay.length; i++) {
-        const u = Math.min(1, Math.max(0, (t - pixels.delay[i]) / 0.5));
-        const e = easeInOut(u);
-        const j = i * 3;
-        for (let k = 0; k < 3; k++) {
-          const v = pixels.from[j + k] + (pixels.to[j + k] - pixels.from[j + k]) * e;
-          out[j + k] = u < 1 ? Math.round(v / grid) * grid * (1 - e) + v * e : v;
-        }
-      }
-      attr.needsUpdate = true;
-      const mat = pixels.points.material as PointsMaterial;
-      if (t > 0.86) {
-        rig.root.visible = true;
-        host.dataset.model = "on";
-        mat.transparent = true;
-        mat.opacity = Math.max(0, 1 - (t - 0.86) / 0.14);
-      }
-      if (t < 1) return true;
-      scene.remove(pixels.points);
-      pixels = null;
-      renderer.shadowMap.needsUpdate = true;
-      setStatus("ready");
-      return true;
-    };
-
     let lastType = 0;
     const stepTerminal = (time: number) => {
-      if (!rig || pixels || typed >= TYPED_END) return false;
+      if (!rig || typed >= TYPED_END) return false;
       if (time - lastType > 55) {
         typed++;
         lastType = time;
@@ -486,7 +397,12 @@ export function DesktopSpaceStage() {
     };
 
     const velocity = new Vector2();
+    let lastStep = 0;
     const stepTweens = (time: number) => {
+      // Inertia is per 60 Hz frame; scale by real elapsed time so 120 Hz
+      // displays spin the card for the same duration.
+      const f = lastStep ? Math.min(4, (time - lastStep) / 16.667) : 1;
+      lastStep = time;
       for (let i = tweens.length - 1; i >= 0; i--) {
         const tw = tweens[i];
         if (tw.start < 0) tw.start = time;
@@ -498,19 +414,19 @@ export function DesktopSpaceStage() {
         }
       }
       if (inspect && rig && !drag && velocity.lengthSq() > 0.000001) {
-        rig.card.rotation.z += velocity.x;
-        rig.card.rotation.x += velocity.y;
-        velocity.multiplyScalar(0.91);
+        rig.card.rotation.z += velocity.x * f;
+        rig.card.rotation.x += velocity.y * f;
+        velocity.multiplyScalar(Math.pow(0.91, f));
         return true;
       }
+      if (!tweens.length) lastStep = 0;
       return tweens.length > 0;
     };
 
     const tick = (time: number) => {
       frame = 0;
       if (!visible) return;
-      let moving = stepPixels(time);
-      moving = stepTweens(time) || moving;
+      let moving = stepTweens(time);
       moving = stepTerminal(time) || moving;
       placeCamera();
       renderer.render(scene, camera);
@@ -617,7 +533,7 @@ export function DesktopSpaceStage() {
     };
     actions.current = {
       monitor: () => {
-        if (!rig || inspect || pixels || host.dataset.mode === "computer") return;
+        if (!rig || inspect || host.dataset.mode === "computer") return;
         host.dataset.mode = "computer";
         const s = rig.screen.getWorldPosition(new Vector3());
         look(new Vector3(0.08, 0.12, 1).normalize(), 950);
@@ -628,7 +544,7 @@ export function DesktopSpaceStage() {
         });
       },
       card: () => {
-        if (!rig || inspect || pixels) return;
+        if (!rig || inspect) return;
         tweens.length = 0;
         inspect = true;
         setInspecting(true);
@@ -656,7 +572,7 @@ export function DesktopSpaceStage() {
 
     const openComputer = () => {
       if (inspect) restore();
-      if (pixels || !visible) scrollToTarget("#about");
+      if (!visible) scrollToTarget("#about");
       else actions.current.monitor();
     };
     window.addEventListener("desktop-open", openComputer);
@@ -682,7 +598,7 @@ export function DesktopSpaceStage() {
       });
     };
     const onDown = (event: PointerEvent) => {
-      if (pixels || host.dataset.mode === "computer" || !rig) return;
+      if (host.dataset.mode === "computer" || !rig) return;
       if (inspect) {
         velocity.set(0, 0);
         drag = { x: event.clientX, y: event.clientY, rz: rig.card.rotation.z, rx: rig.card.rotation.x };
@@ -714,7 +630,7 @@ export function DesktopSpaceStage() {
     const cursorBlink = reducedMotion
       ? 0
       : window.setInterval(() => {
-          if (!visible || inspect || pixels || !rig || typed < TYPED_END) return;
+          if (!visible || inspect || !rig || typed < TYPED_END) return;
           blinkOn = !blinkOn;
           term.draw(typed, blinkOn);
           requestRender();
@@ -749,7 +665,7 @@ export function DesktopSpaceStage() {
             dpr,
           };
         },
-        state: () => ({ pixels: !!pixels, waiting, loaded: !!rig }),
+        state: () => ({ waiting, loaded: !!rig }),
       };
     }
 

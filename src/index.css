@@ -2210,9 +2210,8 @@ html:has([data-swarm-loader]) .px-reveal { animation-play-state: paused; }
 
 /* Workstation poster: the Cycles still holds the frame until the model is live */
 .workstation { position: relative; }
-.workstation-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; transition: opacity 420ms ease; }
+.workstation-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; transition: opacity 700ms cubic-bezier(.2,.7,.2,1); }
 .workstation[data-model="on"] .workstation-poster { opacity: 0; }
-.workstation[data-status="assembling"] .workstation-poster { opacity: 0.12; }
 .desk-stage .workstation { background: none; }
 
 /* Pixel type for small labels everywhere */

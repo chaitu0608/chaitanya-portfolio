@@ -12,8 +12,6 @@ import {
   OrthographicCamera,
   PCFShadowMap,
   PMREMGenerator,
-  Points,
-  PointsMaterial,
   Raycaster,
   type Texture,
   Vector2,
@@ -21,7 +19,6 @@ import {
   WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { MeshSurfaceSampler } from "three/addons/math/MeshSurfaceSampler.js";
 import { Bin } from "./kit";
 import { buildBlueprint } from "./levels/blueprint";
 import { buildLab } from "./levels/lab";
@@ -46,40 +43,11 @@ const FACTORIES: Record<string, () => Level> = {
 };
 
 const PITCH = Math.atan(1 / Math.SQRT2); // true isometric, about 35.26 degrees
-const SWARM_MS = 1700;
-const SAMPLES = 900;
 
-type Swarm = { points: Points; from: Float32Array; to: Float32Array; delay: Float32Array; start: number };
-type Live = { level: Level; swarm: Swarm | null; revealed: boolean; shadowDirty: boolean; dynamicShadows: boolean };
+type Live = { level: Level; shadowDirty: boolean; dynamicShadows: boolean };
 
 const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
 
-function sampleSolids(level: Level, count: number) {
-  const meshes: Mesh[] = [];
-  level.solids.updateMatrixWorld(true);
-  level.solids.traverse((o) => {
-    const m = o as Mesh;
-    if (m.isMesh && (m.geometry as BufferGeometry).attributes.position) meshes.push(m);
-  });
-  const out = new Float32Array(count * 3);
-  if (!meshes.length) return out;
-  const samplers = meshes.map((m) => new MeshSurfaceSampler(m).build());
-  const p = new Vector3();
-  const inst = new Matrix4();
-  for (let i = 0; i < count; i++) {
-    const k = i % meshes.length;
-    const mesh = meshes[k];
-    samplers[k].sample(p);
-    const im = mesh as unknown as InstancedMesh;
-    if (im.isInstancedMesh) {
-      im.getMatrixAt(Math.floor(Math.random() * im.count), inst);
-      p.applyMatrix4(inst);
-    }
-    p.applyMatrix4(mesh.matrixWorld);
-    out.set([p.x, p.y, p.z], i * 3);
-  }
-  return out;
-}
 
 export function PlinthWorld() {
   const tipRef = useRef<HTMLDivElement>(null);
@@ -150,80 +118,9 @@ export function PlinthWorld() {
       const level = factory();
       level.wake?.(request);
       light(level);
-      const entry: Live = { level, swarm: null, revealed: reduced, shadowDirty: true, dynamicShadows: id === "market" };
-      if (!reduced) level.solids.visible = false;
+      const entry: Live = { level, shadowDirty: true, dynamicShadows: id === "market" };
       live.set(id, entry);
       return entry;
-    };
-
-    const startSwarm = (entry: Live, now: number) => {
-      const to = sampleSolids(entry.level, SAMPLES);
-      const n = to.length / 3;
-      const from = new Float32Array(n * 3);
-      const delay = new Float32Array(n);
-      for (let i = 0; i < n; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const r = 1.4 + Math.random() * 1.2;
-        from[i * 3] = Math.cos(a) * r;
-        from[i * 3 + 1] = 1.2 + Math.random() * 1.6;
-        from[i * 3 + 2] = Math.sin(a) * r;
-        delay[i] = Math.random() * 0.35;
-      }
-      // Square pixels: mostly bone white, a few emerald and amber, so the
-      // swarm reads on the dark page before the solids appear.
-      const colors = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) {
-        const roll = Math.random();
-        const c = roll < 0.08 ? [0.3, 0.98, 0.66] : roll < 0.12 ? [0.95, 0.66, 0.3] : [0.86, 0.88, 0.9];
-        colors.set(c, i * 3);
-      }
-      const geometry = new BufferGeometry();
-      geometry.setAttribute("position", new BufferAttribute(from.slice(), 3));
-      geometry.setAttribute("color", new BufferAttribute(colors, 3));
-      const material = new PointsMaterial({
-        size: 3 * dpr,
-        sizeAttenuation: false,
-        vertexColors: true,
-        transparent: true,
-        depthWrite: false,
-        toneMapped: false,
-      });
-      const points = new Points(geometry, material);
-      points.frustumCulled = false;
-      entry.level.scene.add(points);
-      entry.swarm = { points, from, to, delay, start: now };
-    };
-
-    const stepSwarm = (entry: Live, now: number) => {
-      const s = entry.swarm;
-      if (!s) return false;
-      const t = Math.min(1, (now - s.start) / SWARM_MS);
-      const attr = s.points.geometry.getAttribute("position") as BufferAttribute;
-      const out = attr.array as Float32Array;
-      for (let i = 0; i < s.delay.length; i++) {
-        const u = Math.min(1, Math.max(0, (t - s.delay[i]) / 0.62));
-        const k = ease(u);
-        const j = i * 3;
-        // Travel snapped to a voxel grid, settling onto the exact surface.
-        for (let a = 0; a < 3; a++) {
-          const v = s.from[j + a] + (s.to[j + a] - s.from[j + a]) * k;
-          out[j + a] = u < 1 ? Math.round(v / 0.04) * 0.04 * (1 - k) + v * k : v;
-        }
-      }
-      attr.needsUpdate = true;
-      const mat = s.points.material as PointsMaterial;
-      if (t > 0.82 && !entry.revealed) {
-        entry.revealed = true;
-        entry.level.solids.visible = true;
-        entry.shadowDirty = true;
-      }
-      if (t > 0.82) mat.opacity = Math.max(0, 1 - (t - 0.82) / 0.18);
-      if (t < 1) return true;
-      entry.level.scene.remove(s.points);
-      s.points.geometry.dispose();
-      mat.dispose();
-      entry.swarm = null;
-      return false;
     };
 
     // Camera framing for one anchor: orbit by scroll progress, fit the plinth.
@@ -273,7 +170,7 @@ export function PlinthWorld() {
       const visible: { el: HTMLElement; rect: DOMRect; entry: Live }[] = [];
       for (const el of anchors()) {
         const rect = el.getBoundingClientRect();
-        // Build a plinth a screen before it arrives so the swarm starts on time.
+        // Build a plinth a screen before it arrives.
         if (rect.bottom < -vh || rect.top > vh * 2 || rect.width < 4) continue;
         const entry = ensure(el.dataset.plinth ?? "");
         if (!entry) continue;
@@ -283,9 +180,6 @@ export function PlinthWorld() {
       const dt = lastTime ? now - lastTime : 16;
       lastTime = now;
       for (const { rect, entry } of visible) {
-        const p = progressOf(rect);
-        if (!entry.revealed && !entry.swarm && p > 0.06) startSwarm(entry, now);
-        if (stepSwarm(entry, now)) animating = true;
         if (entry.level.update?.(now, dt)) {
           animating = true;
           if (entry.dynamicShadows) entry.shadowDirty = true;
@@ -342,7 +236,7 @@ export function PlinthWorld() {
       const el = (event.target as HTMLElement | null)?.closest<HTMLElement>("[data-plinth]");
       if (!el) return null;
       const entry = live.get(el.dataset.plinth ?? "");
-      if (!entry || !entry.revealed) return null;
+      if (!entry) return null;
       const rect = el.getBoundingClientRect();
       frame(entry, rect, progressOf(rect));
       entry.level.scene.updateMatrixWorld(true);

@@ -21,7 +21,7 @@ import {
 import { AboutSection, SocialLinks } from "@/components/sections/AboutSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/fabricui/avatar";
 import { Button, ButtonLink } from "@/components/fabricui/button";
 import { Badge } from "@/components/fabricui/badge";
@@ -38,6 +38,27 @@ const DesktopSpaceStage = lazy(() =>
 const PlinthWorld = lazy(() =>
   import("@/world/PlinthWorld").then((m) => ({ default: m.PlinthWorld })),
 );
+/** Mounts children once any element matching `selector` comes within about
+ *  one and a half screens, so the chapter WebGL world and its code stay off
+ *  the critical path of the first paint. */
+function WhenNear({ selector, children }: { selector: string; children: ReactNode }) {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (near) return;
+    const targets = document.querySelectorAll(selector);
+    if (!targets.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setNear(true);
+      },
+      { rootMargin: "150% 0px" },
+    );
+    targets.forEach((t) => io.observe(t));
+    return () => io.disconnect();
+  }, [near, selector]);
+  return near ? <>{children}</> : null;
+}
+
 const sections = [
   "about",
   "experience",
@@ -249,9 +270,11 @@ export default function Index() {
         <ContactSection />
       </main>
       <Footer />
-      <Suspense fallback={null}>
-        <PlinthWorld />
-      </Suspense>
+      <WhenNear selector="[data-plinth]">
+        <Suspense fallback={null}>
+          <PlinthWorld />
+        </Suspense>
+      </WhenNear>
       <MusicPill />
       <Toaster />
     </TooltipProvider>
