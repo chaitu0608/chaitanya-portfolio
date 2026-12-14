@@ -316,6 +316,14 @@ export function DesktopSpaceStage() {
           const m = o as Mesh;
           if (!m.isMesh) return;
           const mat = m.material as MeshStandardMaterial;
+          if (mat.name === "floor_ao") {
+            // Baked contact occlusion from Cycles: a multiply-like dark film on the plinth.
+            mat.depthWrite = false;
+            mat.polygonOffset = true;
+            mat.polygonOffsetFactor = -2;
+            m.renderOrder = 1;
+            return;
+          }
           const glows = mat.name === "led_strip" || mat.name === "screen";
           m.castShadow = !glows && mat.name !== "desk_mat";
           m.receiveShadow = !glows;
