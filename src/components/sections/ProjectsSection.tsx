@@ -23,6 +23,10 @@ function Preview({ project }: { project: Project }) {
     project.thumbnail || (owner && repo && githubOgPreview(owner, repo));
   return (
     <div className="preview" data-loaded={loaded}>
+      <div className="window-strip" aria-hidden="true"><i/><i/><i/><span>{project.title}</span></div>
+      <svg className="registration" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M2 6V2H6M94 2H98V6M98 54V58H94M6 58H2V54" fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke"/>
+      </svg>
       {src && !failed && !loaded && (
         <Skeleton shape="block" height="100%" aria-hidden="true" />
       )}
@@ -32,6 +36,7 @@ function Preview({ project }: { project: Project }) {
           loading="lazy"
           onLoad={() => setLoaded(true)}
           alt={project.title + " preview"}
+          decoding="async"
           onError={() => setFailed(true)}
         />
       ) : (

@@ -25,6 +25,10 @@ const filters = groups.map(({ label, ids }) => ({
             label={group.mod + " // " + group.label}
             marker={<small>{group.skills.length}</small>}
           >
+            <svg className="lane" viewBox="0 0 80 20" aria-hidden="true">
+              <path d="M0 10H25L35 3H66L75 10" fill="none" stroke="currentColor"/>
+              <circle cx="75" cy="10" r="3" fill="currentColor"/>
+            </svg>
             <div className="skill-list">
               {group.skills.map((skill) => (
                 <span key={skill} className="skill">

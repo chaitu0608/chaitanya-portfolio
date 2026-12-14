@@ -376,6 +376,7 @@ export class SignatureEngine {
   // a sheet of cloth is drawn across the pad, taking the ink with it, then
   // it gathers itself up and is carried off (as in Hold to delete)
   async #wipe() {
+    if (this.root.closest(".portfolio")) return this.#pixels("dither");
     if (!this.cloth) {
       this.clothCanvas = document.createElement("canvas");
       this.clothCanvas.className = "sig__cloth";

@@ -11,7 +11,7 @@ import { Badge } from "@/components/fabricui/badge";
 import { Button, ButtonLink } from "@/components/fabricui/button";
 import { Field, FieldLabel, Input } from "@/components/fabricui/input";
 import { Textarea } from "@/components/fabricui/textarea";
-import { SecretReveal } from "@/components/fabricui/secret-reveal";
+
 import { Signature } from "@/components/fabricui/signature";
 import { toast } from "@/lib/fabricui/toast";
 import { SpecFrame } from "@/components/ui/SpecFrame";
@@ -131,6 +131,7 @@ function saveDrawing(png: string) {
 }
 
 export function ContactSection() {
+  const [revealed, setRevealed] = useState(false);
   return (
     <section id="contact" className="chapter mx-auto max-w-6xl">
       <header>
@@ -151,9 +152,10 @@ export function ContactSection() {
             </Button>
           </div>
           <div className="direct">
-            <SecretReveal label="Reveal phone number">
-              <span data-veil-cell>{contactInfo.phone}</span>
-            </SecretReveal>
+            <Button variant="ghost" aria-label={revealed ? "Hide phone number" : "Reveal phone number"}
+              aria-pressed={revealed} onClick={() => setRevealed(!revealed)}>
+              {revealed ? contactInfo.phone : "+91 ••••• ••" + contactInfo.phone.slice(-3)}
+            </Button>
             <a href={"https://wa.me/" + contactInfo.phone.replace(/\D/g, "")}>
               WhatsApp ↗
             </a>

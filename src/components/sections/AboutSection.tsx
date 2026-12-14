@@ -1,12 +1,12 @@
-import { SpecFrame } from "@/components/ui/SpecFrame";
-import { Badge } from "@/components/fabricui/badge";
+
+
 import { ButtonLink } from "@/components/fabricui/button";
 import { Tabs } from "@/components/fabricui/tabs";
 import {
-  aboutLines,
+
   aboutMeta,
   contactInfo,
-  personalInfo,
+
 } from "@/data/portfolio";
 import { MEET_URL } from "@/data/links";
 import { getResumePath } from "@/lib/resume";
@@ -40,43 +40,30 @@ export function SocialLinks() {
   );
 }
 
-const story = aboutLines.join("\n").split(/^## /m).filter(Boolean);
 const details = {
-  ROLE: aboutMeta.role,
-  LOC: aboutMeta.location,
-  EDU: aboutMeta.school,
-  STATUS: aboutMeta.status,
-  TAGLINE: personalInfo.tagline,
+  Role: aboutMeta.role,
+  Location: aboutMeta.location,
+  Education: aboutMeta.school,
+  Availability: aboutMeta.status,
 };
 
 function Profile() {
   return (
     <dl className="profile">
       {Object.entries(details).map(([key, value]) => (
-        <div key={key}>
-          <dt>{key}</dt>
-          <dd>{value}</dd>
-        </div>
+        <div key={key}><dt>{key}</dt><dd>{value}</dd></div>
       ))}
-      <div>
-        <dt>AVAILABILITY</dt>
-        <dd>
-          <Badge variant="success" dot>
-            open to internships &amp; collabs
-          </Badge>
-        </dd>
-      </div>
     </dl>
   );
 }
 
 const items = [
-  { value: "spec", label: "spec.env", content: <Profile /> },
+  { value: "spec", label: "Profile", content: <Profile /> },
   {
-    value: "channels",
-    label: "channels",
+    value: "Links",
+    label: "Links",
     content: (
-      <div className="channels">
+      <div className="Links">
         {channels.map(
           ([label, url]) =>
             url && (
@@ -98,38 +85,26 @@ export function AboutSection() {
         <small>mumbai · kjsce '27</small>
       </header>
       <div className="about-grid">
-        <div className="space-y-4">
-          {story.map((block, i) => {
-            const [heading, ...lines] = block.trim().split("\n");
-            return (
-              <SpecFrame
-                key={heading}
-                label={"01." + "ABC"[i] + " // " + heading}
-              >
-                {lines
-                  .join("\n")
-                  .replace(/^(> .+)$/gm, "\n$1\n")
-                  .split(/\n{2,}/)
-                  .map((line) =>
-                    line.startsWith("> ") ? (
-                      <blockquote key={line}>{line}</blockquote>
-                    ) : line.startsWith("//") ? (
-                      <aside key={line}>{line}</aside>
-                    ) : (
-                      <p key={line}>
-                        {line
-                          .split("*")
-                          .map((text, i) =>
-                            i % 2 ? <strong key={i}>{text}</strong> : text,
-                          )}
-                      </p>
-                    ),
-                  )}
-              </SpecFrame>
-            );
-          })}
+        <div className="story">
+          <h3>Between the keyboard<br />and the <em>fruit market.</em></h3>
+          <p>I’m Chaitanya, a computer engineering student at KJ Somaiya in Mumbai.
+            I like building tools that answer a question I can test. With Verifyr,
+            that question was whether an agent could use an Android app and check
+            its results against the web version.</p>
+          <p>At home, I help with our family’s fruit business. A crate of
+            strawberries has a short shelf life. Buying the right quantity,
+            tracking waste and getting it to a buyer on time all affect our margin.</p>
+          <p>At KJSCE CodeCell, I found another way to learn. I started explaining
+            what I knew in front of a room full of people.</p>
+          <a href="#beyond">See the photos ↘</a>
         </div>
-        <Tabs items={items} label="Profile" />
+        <div className="profile-panel">
+          <figure>
+            <img loading="lazy" src="/studio/portrait.jpg" alt="Chaitanya at ETHGlobal New Delhi" />
+            <figcaption>ETHGlobal<br />New Delhi</figcaption>
+          </figure>
+          <Tabs items={items} label="Profile" />
+        </div>
       </div>
     </section>
   );

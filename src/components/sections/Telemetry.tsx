@@ -22,7 +22,6 @@ export function ProgressSpine({
   ids: string[];
   active: string;
 }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
   const nib = useRef<SVGSVGElement>(null);
   const line = useRef<SVGPathElement>(null);
   const track = useRef<SVGPathElement>(null);
@@ -30,20 +29,12 @@ export function ProgressSpine({
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const path = line.current!;
     const pen = nib.current!;
-    const sky = canvas.current!;
     const points = ids.map((id) => document.getElementById(id)!);
     let frame = 0;
     let range = 1;
     let width = 0;
     let height = 0;
     let stops: number[] = [];
-    let viewportWidth = 0,
-      viewportHeight = 0;
-    let field:
-      | ReturnType<typeof import("./starfield").createStarfield>
-      | undefined;
-    let disposed = false;
-
     function measure() {
       width = document.documentElement.clientWidth;
       height = innerHeight;
@@ -51,12 +42,6 @@ export function ProgressSpine({
       stops = points.map(
         (el) => el.getBoundingClientRect().top + window.scrollY,
       );
-      if (field && (width !== viewportWidth || height !== viewportHeight)) {
-        field.resize(width, height);
-        viewportWidth = width;
-        viewportHeight = height;
-      }
-      if (motion.matches) field?.draw(0);
       queue();
     }
     function paint() {
@@ -65,7 +50,6 @@ export function ProgressSpine({
       const progress = y / range;
       const reduced = motion.matches;
       if (reduced) return;
-      field?.draw(progress);
       // The route lives in page coordinates. It bends at each chapter and
       // unwinds along the same path on the way back up.
       const gutter =
@@ -102,29 +86,16 @@ export function ProgressSpine({
     window.addEventListener("scroll", queue, { passive: true });
     motion.addEventListener("change", measure);
     measure();
-    import("./starfield").then(({ createStarfield }) => {
-      if (disposed) return;
-      field = createStarfield(sky);
-      measure();
-    });
     return () => {
-      disposed = true;
       observer.disconnect();
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", queue);
       motion.removeEventListener("change", measure);
       cancelAnimationFrame(frame);
-      field?.dispose();
     };
   }, [ids]);
   return (
     <>
-      <canvas
-        className="night-sky"
-        ref={canvas}
-        aria-hidden="true"
-        data-swarm-exclude=""
-      />
       <div className="pen-track" aria-hidden="true" data-chapter={active}>
         <svg width="100%" height="100%" fill="none" stroke="currentColor">
           <path ref={track} opacity=".23" />

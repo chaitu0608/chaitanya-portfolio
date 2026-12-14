@@ -118,7 +118,7 @@ export class ClothDrop {
     this.foldFrame = this.foldFrame.bind(this);
     // Keep the GPU available for the ID and the scroll scene. Repeated
     // panels use the engine's DOM path instead of one WebGL context each.
-    const staticPanel = root.matches(".dlg, .tabpanel, .acc__item");
+    const staticPanel = root.matches(".dlg, .tabpanel, .acc__item") || root.closest(".portfolio") !== null;
     this.gl = staticPanel ? null : canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, depth: true });
     if (this.gl) this.#initGL();
   }

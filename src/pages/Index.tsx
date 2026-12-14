@@ -1,4 +1,6 @@
 import { SwarmIntro } from "@/components/SwarmIntro";
+import { useLenisScroll } from "@/hooks/useLenisScroll";
+import { scrollToTarget } from "@/lib/scroll/lenis";
 import { useChapterMotion } from "@/hooks/useChapterMotion";
 
 import { useSectionSpy } from "@/components/log/useSectionSpy";
@@ -26,8 +28,10 @@ import { TooltipProvider } from "@/components/fabricui/tooltip";
 import { FORTUNES } from "@/components/log/fortunes";
 import { getResumePath } from "@/lib/resume";
 
-const IdCard = lazy(() =>
-  import("@/components/fabricui/id-card").then((m) => ({ default: m.IdCard })),
+const DesktopSpaceStage = lazy(() =>
+  import("@/components/three/DesktopSpaceStage").then((m) => ({
+    default: m.DesktopSpaceStage,
+  })),
 );
 const sections = [
   "about",
@@ -47,7 +51,7 @@ const groups = [
 const ids = groups[0].items.map((item) => item.id);
 function Navbar({ active }: { active: string }) {
   return (
-    <header className="site-header">
+    <header className="site-header" data-entry={active === "hero"}>
       <nav aria-label="Portfolio">
         <a
           href="#hero"
@@ -61,8 +65,19 @@ function Navbar({ active }: { active: string }) {
               alt=""
             />
           </Avatar>
-          <span className="hidden md:inline">chaitu0608</span>
+          <span className="brand-name">chaitu0608</span>
         </a>
+        {active === "hero" ? (
+          <Button variant="ghost" onClick={() => {
+            if (document.querySelector(".workstation")) window.dispatchEvent(new Event("desktop-open"));
+            else scrollToTarget("#about");
+          }}>Index</Button>
+        ) : (
+          <Button variant="ghost" onClick={() => {
+            window.dispatchEvent(new Event("desktop-return"));
+            scrollToTarget(0);
+          }}>↩ Desk</Button>
+        )}
         <div className="nav-links">
           {sections.map(({ id, label }) => (
             <a
@@ -84,7 +99,7 @@ function Navbar({ active }: { active: string }) {
         <ButtonLink href={getResumePath()} compact>
           <FileText /> Résumé
         </ButtonLink>
-        <ButtonLink href="#contact" primary compact>
+        <ButtonLink href="#contact" className="nav-contact" primary compact>
           Contact <span aria-hidden="true">↗</span>
         </ButtonLink>
       </nav>
@@ -106,8 +121,7 @@ function Hero() {
             <em>Dhamdhere</em>
           </h1>
           <p className="intro">
-            I study computer engineering at KJSCE and build developer tools and
-            AI products. Outside code, I help my family trade fruit in Mumbai.
+            I build developer tools and AI products in Mumbai. Away from the keyboard, I help my family trade mangoes and strawberries.
           </p>
           <div className="flex gap-3">
             <ButtonLink primary href="#projects">
@@ -119,30 +133,9 @@ function Hero() {
           </div>
           <SocialLinks />
         </div>
-        <div className="pass">
-          <div aria-hidden="true" className="imprint" data-swarm-exclude="">
-            <svg viewBox="0 0 480 550" fill="none">
-              {Array.from({ length: 32 }, (_, i) => (
-                <path
-                  key={i}
-                  stroke="currentColor"
-                  transform={`translate(240 275) rotate(${i * 0.85}) scale(${1 - i * 0.024}) translate(-240 -275)`}
-                  d="M329 54C458 88 506 340 365 458C261 545 75 532 33 396C-13 248 131 277 165 162C186 91 230 29 329 54Z"
-                />
-              ))}
-            </svg>
-          </div>
-          <Suspense fallback={null}>
-            <IdCard
-              name="Chaitanya Dhamdhere"
-              role="Software Engineer · Builder"
-              org="KJSCE · Mumbai"
-              year="2026"
-              member="CD / 0608"
-              access="Portfolio"
-              zoom={false}
-              entrance={false}
-            />
+        <div className="pass desk-stage">
+          <Suspense fallback={<p className="desk-fallback">chaitu0608 // mounting 3D workspace</p>}>
+            <DesktopSpaceStage />
           </Suspense>
           <div className="pass-index" data-swarm-block="">
             <Fingerprint size={16} /> CD / 0608 <i aria-hidden="true" /> MUM
@@ -205,6 +198,7 @@ function Footer() {
 
 export default function Index() {
   useChapterMotion();
+  useLenisScroll(true);
   const active = useSectionSpy(ids);
   return (
     <TooltipProvider className="fui portfolio font-mono">

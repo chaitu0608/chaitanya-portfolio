@@ -585,6 +585,7 @@ export class CardStack {
 
   #gl() {
     if (this.gl !== undefined) return this.gl;
+    if (this.canvas.closest(".portfolio")) return null;
     this.gl = this.canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, depth: true }) || null;
     if (this.gl) {
       try { this.#initGL(); } catch { this.gl = null; }

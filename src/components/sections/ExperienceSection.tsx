@@ -4,6 +4,13 @@ import { Accordion, AccordionItem } from "@/components/fabricui/accordion";
 import { Scrubber } from "@/components/fabricui/scrubber";
 import { experiences, education } from "@/data/portfolio";
 
+const scenes: Record<string, string> = {
+  RxGPT: "rx",
+  "Jio Platforms Limited": "towers",
+  "KJSCE CodeCell": "codecell",
+  "Fresh@Home": "market",
+};
+
 const timeline = [
   ...experiences.map((r) => ({
     id: r.company,
@@ -25,9 +32,17 @@ export function ExperienceSection() {
   const [active, setActive] = useState(0);
   const [expanded, setExpanded] = useState(true);
   const current = timeline[active];
+  const scene = scenes[current.id] ?? "campus";
   function select(index: number) {
     setExpanded(index >= 0);
-    if (index >= 0) setActive(index);
+    if (index >= 0) {
+      setActive(index);
+      if (matchMedia("(max-width:800px)").matches) {
+        document.querySelector("#experience .rail")?.scrollIntoView({
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        });
+      }
+    }
   }
   return (
     <section id="experience" className="chapter mx-auto max-w-6xl">
@@ -40,13 +55,22 @@ export function ExperienceSection() {
       <div className="timeline">
         <SpecFrame
           className="rail"
-          label="02 // selected"
+          label={experiences[active]?.title ?? "Education"}
           marker={
             <small>
               0{active + 1}/0{timeline.length}
             </small>
           }
         >
+          <div className="diorama" key={scene}>
+            <img src={`/studio/${scene}.webp`} width="960" height="730" loading="lazy" alt={current.title + " miniature"} />
+            {scene === "rx" && <svg viewBox="0 0 960 730" className="pulse" aria-hidden="true">
+              <path d="M357 160l35 17 10 -9 9 15 21 10 12 -45 14 78 10 -19 15 8 16 -5 18 21 53 27"/>
+            </svg>}
+            {scene === "towers" && <svg viewBox="0 0 960 730" className="survey" aria-hidden="true">
+              <path d="M124 418V102l144 -71 136 65v316M522 558V244l144 -71 136 65v316M99 111l327 157m72 0 324 158M394 229l125 56m-125 -26 125 56"/>
+            </svg>}
+          </div>
           <Scrubber
             items={timeline}
             orientation="horizontal"
