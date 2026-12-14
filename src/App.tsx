@@ -3,13 +3,11 @@ import { ThemeSonner } from "@/components/ThemeSonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { useLenisScroll } from "@/hooks/useLenisScroll";
 
 const Index = lazy(() => import("./pages/Index"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const App = () => {
-  useLenisScroll(true);
 
   return (
     <ErrorBoundary>

@@ -18,6 +18,7 @@
     "hooks": "@/hooks"
   },
   "registries": {
+    "@fabrickit": "https://fabrickit.org/r/{name}.json",
     "@aceternity": "https://ui.aceternity.com/registry/{name}.json"
   }
 }

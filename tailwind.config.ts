@@ -15,7 +15,7 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				'sans': ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'system-ui', 'sans-serif'],
+				'sans': ['Geist', 'system-ui', 'sans-serif'],
 				'display': ['Poppins', '-apple-system', 'system-ui', 'sans-serif'],
 				'mono': ['JetBrains Mono', 'ui-monospace', 'monospace'],
 				'sketch': ['Caveat', 'Segoe Print', 'Bradley Hand', 'cursive'],
