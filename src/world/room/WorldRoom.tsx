@@ -34,21 +34,35 @@ function initialLights(): Lights {
 // Dev only: ?rail=2.5 pins the camera, for framing shots.
 const PINNED = import.meta.env.DEV ? new URLSearchParams(location.search).get("rail") : null;
 
+/**
+ * Where on the rail the camera stands for the current scroll position.
+ *
+ * Each chapter owns its stop: the camera arrives as the chapter's top reaches
+ * the top of the screen and holds still while you read it. It walks to the
+ * next stop only during the last screen-height of the chapter, as the next one
+ * rises into view. So a chapter is always read from its own spot, never from
+ * halfway between two.
+ */
 function railFromScroll(): number {
   if (PINNED) return Number(PINNED);
-  const mid = scrollY + innerHeight * 0.5;
-  let prev: { top: number; t: number } | null = null;
+  const y = scrollY;
+  const vh = innerHeight;
+  const tops: { top: number; t: number }[] = [];
   for (const a of ANCHORS) {
     const el = document.getElementById(a.id);
-    if (!el) continue;
-    const top = el.getBoundingClientRect().top + scrollY;
-    if (prev && mid < top) {
-      const u = (mid - prev.top) / Math.max(1, top - prev.top);
-      return prev.t + (a.t - prev.t) * Math.min(1, Math.max(0, u));
-    }
-    prev = { top, t: a.t };
+    if (el) tops.push({ top: el.getBoundingClientRect().top + y, t: a.t });
   }
-  return prev ? prev.t : 0;
+  if (!tops.length || y <= tops[0].top) return tops[0]?.t ?? 0;
+  for (let i = 0; i < tops.length - 1; i++) {
+    const a = tops[i];
+    const b = tops[i + 1];
+    if (y >= b.top) continue;
+    const walk = Math.max(a.top, b.top - vh); // the walk starts here
+    if (y <= walk) return a.t;
+    const u = (y - walk) / Math.max(1, b.top - walk);
+    return a.t + (b.t - a.t) * u;
+  }
+  return tops[tops.length - 1].t;
 }
 
 /** The latest flagship list from the Projects chapter, kept for a late stage. */

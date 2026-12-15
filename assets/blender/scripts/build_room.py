@@ -715,9 +715,27 @@ for o in list(coll.objects):
         bpy.context.view_layer.objects.active = o
         for m in list(o.modifiers):
             bpy.ops.object.modifier_apply(modifier=m.name)
-groups = {"shell": [], "props": []}
+# The desk bakes too, except the parts the page keeps live: the glowing
+# strips and bulb, the overlay targets (monitor, sketch, ID card) and the
+# see-through chair mesh. Its plinth and fake floor shadow go.
+DESK_LIVE = {"chair_back_mesh", "screen", "sketch_paper", "id_card", "id_photo", "id_line_0", "id_line_1", "id_line_2",
+             "led_strip", "light_bar_led", "lamp_bulb", "strip_led"}
+for o in occluders:
+    if o.type == "MESH" and o.parent:
+        mw = o.matrix_world.copy()
+        o.parent = None
+        o.matrix_world = mw
+for o in list(occluders):
+    if o.type != "MESH" or o.name in ("plinth", "floor_ao") or o.hide_render:
+        occluders.remove(o)
+        bpy.data.objects.remove(o, do_unlink=True)
+bpy.context.view_layer.update()
+groups = {"shell": [], "props": [], "desk": []}
 for o in coll.objects:
-    if o.type != "MESH" or o in occluders or o.name.startswith(KEEP):
+    if o.type != "MESH" or o.name.startswith(KEEP) or o.name in DESK_LIVE:
+        continue
+    if o in occluders:
+        groups["desk"].append(o)
         continue
     groups["shell" if o.name.startswith(SHELL) else "props"].append(o)
 
@@ -785,11 +803,9 @@ for g, j in joined.items():
     j.data.materials.append(mat(f"baked_{g}", "#ffffff", 1.0))
     for p in j.data.polygons:
         p.material_index = 0
-for o in occluders:
-    bpy.data.objects.remove(o, do_unlink=True)
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "room_baked.blend"))
 bpy.ops.object.select_all(action="DESELECT")
 for o in coll.objects:
     o.select_set(o.type == "MESH")
-bpy.ops.export_scene.gltf(filepath=str(OUT / "room.glb"), export_format="GLB", use_selection=True, export_apply=True, export_yup=True, export_texcoords=True, export_normals=False, export_materials="EXPORT")
+bpy.ops.export_scene.gltf(filepath=str(OUT / "room.glb"), export_format="GLB", use_selection=True, export_apply=True, export_yup=True, export_texcoords=True, export_normals=True, export_materials="EXPORT")
 print("DONE", OUT)

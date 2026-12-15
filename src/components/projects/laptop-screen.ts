@@ -18,8 +18,23 @@ const DIM = "#7f7a72";
 const images = new Map<string, Promise<HTMLImageElement | null>>();
 
 /** Loads a CORS-clean image once; null if it fails or would taint the canvas. */
+/**
+ * Screens draw the shot into a canvas, which needs the host to allow
+ * cross-origin reads. Same-origin files and these hosts do; others (a
+ * site's own Open Graph route, say) keep the painted screen instead.
+ */
+const CORS_HOSTS = ["res.cloudinary.com", "opengraph.githubassets.com"];
+function canvasSafe(src: string) {
+  try {
+    const u = new URL(src, location.href);
+    return u.origin === location.origin || CORS_HOSTS.includes(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
 export function loadShot(src: string | undefined): Promise<HTMLImageElement | null> {
-  if (!src) return Promise.resolve(null);
+  if (!src || !canvasSafe(src)) return Promise.resolve(null);
   let p = images.get(src);
   if (!p) {
     p = new Promise((resolve) => {
