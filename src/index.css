@@ -2182,7 +2182,7 @@ html[data-plinth-world="on"] [data-plinth] {
 .hero-id { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 26px; font-size: 12px; color: var(--fabric-text-mid); }
 .hero-id__name { font: 600 13px/1 Geist, system-ui, sans-serif; color: var(--fabric-text); letter-spacing: 0.01em; }
 .hero-id__chip { font-family: var(--px); font-size: 9px; letter-spacing: 0.08em; gap: 5px; }
-.hero-id__meta { font-family: var(--px); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fabric-text-dim); }
+.hero-id__meta { flex-basis: 100%; margin-top: 6px; font: 400 14px/1.4 Geist, system-ui, sans-serif; color: var(--fabric-text-dim); }
 .portfolio .hero-copy h1 { font-size: clamp(40px, 5.4vw, 78px); line-height: 0.98; letter-spacing: -0.035em; max-width: 13ch; text-wrap: balance; }
 .portfolio .hero-copy h1 em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; color: var(--ink-signal); letter-spacing: -0.01em; }
 
@@ -2552,17 +2552,18 @@ html[data-lights="on"] .room-canvas {
   display: none;
 }
 
-/* The torch: a warm dot with a ring that opens over things you can use. */
-.torch {
+/* The cursor: a precise dot and a thin trailing ring, inverted against
+   whatever is under it. It fills over links and names objects in the room. */
+.cursor {
   position: fixed;
-  left: 0;
-  top: 0;
+  inset: 0;
   z-index: 2147483000;
   pointer-events: none;
   display: none;
+  mix-blend-mode: difference;
 }
 @media (pointer: fine) {
-  html[data-lights="off"] .torch {
+  html[data-lights="off"] .cursor {
     display: block;
   }
   html[data-lights="off"],
@@ -2575,53 +2576,70 @@ html[data-lights="on"] .room-canvas {
     cursor: text;
   }
 }
-.torch__dot,
-.torch__ring {
+.cursor__dot,
+.cursor__ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.cursor__dot::before,
+.cursor__ring::before {
+  content: "";
   position: absolute;
   left: 0;
   top: 0;
   border-radius: 50%;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
   transition:
-    width 220ms cubic-bezier(0.2, 0.9, 0.3, 1.3),
-    height 220ms cubic-bezier(0.2, 0.9, 0.3, 1.3),
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
     opacity 200ms ease,
-    background 200ms ease,
-    border-color 200ms ease;
+    scale 140ms ease;
 }
-.torch__dot {
-  width: 8px;
-  height: 8px;
-  background: #ffd9a6;
-  box-shadow:
-    0 0 10px 2px rgb(255 190 120 / 0.85),
-    0 0 40px 10px rgb(255 160 90 / 0.25);
+.cursor__dot::before {
+  width: 6px;
+  height: 6px;
+  background: #fff;
 }
-.torch__ring {
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgb(255 214 160 / 0.35);
+.cursor__ring::before {
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgb(255 255 255 / 0.55);
 }
-.torch[data-state="ui"] .torch__ring {
-  width: 52px;
-  height: 52px;
-  border-color: rgb(255 140 105 / 0.9);
-  background: rgb(255 140 105 / 0.08);
+.cursor[data-state="ui"] .cursor__ring::before {
+  width: 46px;
+  height: 46px;
+  background: #fff;
+  border-color: transparent;
 }
-.torch[data-state="object"] .torch__ring {
-  width: 64px;
-  height: 64px;
-  border-style: dashed;
-  border-color: rgb(255 214 160 / 0.9);
+.cursor[data-state="ui"] .cursor__dot::before {
+  opacity: 0;
 }
-.torch[data-down] .torch__ring {
-  width: 22px;
-  height: 22px;
-  border-color: rgb(255 214 160 / 1);
+.cursor[data-state="object"] .cursor__ring::before {
+  width: 54px;
+  height: 54px;
+  border-color: #fff;
 }
-.torch[data-down] .torch__dot {
-  width: 14px;
-  height: 14px;
+.cursor[data-down] .cursor__ring::before,
+.cursor[data-down] .cursor__dot::before {
+  scale: 0.8;
+}
+.cursor__label {
+  position: absolute;
+  left: 34px;
+  top: -6px;
+  font: 500 10px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.cursor[data-state="object"] .cursor__label {
+  opacity: 1;
 }
 
 /* The wall switch: a real rocker on a plate, not a box. */
@@ -2692,4 +2710,99 @@ html[data-lights="off"] .lap__stage {
 }
 html[data-lights="off"] .lap__pin {
   grid-template-columns: minmax(0, 460px);
+}
+
+/* Hero calls to action: words with a pen line, not buttons. The lead's line
+   is drawn already and redraws on hover; the second's draws on hover. */
+.hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 14px 40px;
+  margin: 4px 0 26px;
+}
+.ink-link {
+  position: relative;
+  display: inline-block;
+  padding: 6px 0 12px;
+  color: var(--fabric-text-mid, #b9b2a6);
+  font: 500 17px/1 Geist, system-ui, sans-serif;
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+.ink-link--lead {
+  color: #f3ece0;
+}
+.ink-link__line {
+  position: absolute;
+  left: -2px;
+  right: -4px;
+  bottom: 0;
+  width: calc(100% + 6px);
+  height: 10px;
+  overflow: visible;
+}
+.ink-link__line path {
+  fill: none;
+  stroke: var(--ink-signal, #ff5b3a);
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  transition: stroke-dashoffset 620ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.ink-link--lead .ink-link__line path {
+  stroke-dashoffset: 0;
+}
+.ink-link:hover,
+.ink-link:focus-visible {
+  color: #fff;
+}
+.ink-link:hover .ink-link__line path,
+.ink-link:focus-visible .ink-link__line path {
+  stroke-dashoffset: 0;
+}
+.ink-link--lead:hover .ink-link__line path {
+  animation: ink-redraw 700ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.ink-link:focus-visible {
+  outline: 2px solid var(--fabric-success);
+  outline-offset: 4px;
+}
+@keyframes ink-redraw {
+  0% { stroke-dashoffset: 0; }
+  45% { stroke-dashoffset: -240; }
+  46% { stroke-dashoffset: 240; }
+  100% { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-link__line path { transition: none; animation: none !important; }
+}
+
+/* Header actions read as words too: no frames. */
+.site-header .fui-btn,
+.site-header .cmd-trigger {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.site-header .fui-btn:hover,
+.site-header .cmd-trigger:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+
+/* Hero socials: plain words in the body face, spaced, no dot separators. */
+.hero-copy .social {
+  gap: 0 22px;
+  font: 400 14px/1.6 Geist, system-ui, sans-serif;
+}
+.hero-copy .social a + a::before {
+  content: none;
+}
+.hero-copy .social a {
+  color: var(--fabric-text-dim);
+}
+.hero-copy .social a:hover {
+  color: #f3ece0;
 }

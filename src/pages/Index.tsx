@@ -15,8 +15,6 @@ import {
   Music2,
   X,
   Fingerprint,
-  ArrowDown,
-  ArrowUpRight,
   FileText,
 } from "lucide-react";
 import { AboutSection, SocialLinks } from "@/components/sections/AboutSection";
@@ -157,7 +155,7 @@ function Hero() {
               <Fingerprint size={12} /> CD/0608
             </Badge>
             <span className="hero-id__meta">
-              <MumbaiClock /> · Mumbai · KJSCE &apos;27
+              In Mumbai, where it&apos;s <MumbaiClock />. Engineering at KJSCE, class of 2027.
             </span>
           </div>
           <h1>
@@ -168,13 +166,20 @@ function Hero() {
           <p className="intro">
             I build developer tools and AI products in Mumbai. Away from the keyboard, I help my family trade mangoes and strawberries.
           </p>
-          <div className="flex gap-3">
-            <ButtonLink primary href="#about">
-              Start with me <ArrowDown />
-            </ButtonLink>
-            <ButtonLink href="#contact">
-              Get in touch <ArrowUpRight />
-            </ButtonLink>
+          {/* Type, not boxes: a lead line with a drawn underline, and a quiet second. */}
+          <div className="hero-cta">
+            <a className="ink-link ink-link--lead" href="#about">
+              <span>Start with me</span>
+              <svg className="ink-link__line" viewBox="0 0 220 12" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 8 C 40 3, 90 11, 130 6 S 196 4, 218 7" />
+              </svg>
+            </a>
+            <a className="ink-link" href="#contact">
+              <span>Get in touch</span>
+              <svg className="ink-link__line" viewBox="0 0 220 12" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 7 C 50 9, 110 3, 160 7 S 205 8, 218 6" />
+              </svg>
+            </a>
           </div>
           <SocialLinks />
         </div>

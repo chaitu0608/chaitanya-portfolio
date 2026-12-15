@@ -63,7 +63,7 @@ def mat(name, color, rough=0.6, metal=0.0, emit=None, strength=0.0, vcol=False):
 
 M = {
     "plank": mat("floor_planks", "#ffffff", 0.55, vcol=True),
-    "wall": mat("wall_plaster", "#2a2a30", 0.92),
+    "wall": mat("wall_plaster", "#4a4842", 0.92),
     "trim": mat("trim", "#1a1a1e", 0.6),
     "cork": mat("cork", "#8a6a45", 0.95),
     "frame": mat("frame_oak", "#5a3b22", 0.5),
@@ -221,7 +221,7 @@ BAKE_RES = int(argv[3]) if len(argv) > 3 else 4096
 M.update({
     "ceiling": mat("ceiling", "#24242a", 0.95),
     "beam": mat("beam_oak", "#3a2618", 0.7),
-    "panel": mat("wainscot", "#23252c", 0.7),
+    "panel": mat("wainscot", "#2e3038", 0.6),
     "black_metal": mat("black_metal", "#121214", 0.45, metal=0.7),
     "bulb": mat("bulb", "#fff1dc", 0.3, emit="#ffd9a8", strength=28.0),
     "shade_in": mat("shade_inside", "#e8dcc6", 0.5),
@@ -249,7 +249,7 @@ M.update({
     "fabric_dk": mat("fabric_dark", "#22252b", 0.95),
     "tote": mat("tote_canvas", "#cbbf9f", 0.95),
     "mat_coir": mat("doormat", "#6b5232", 1.0),
-    "rug_border": mat("rug_border", "#c9b48a", 0.98),
+    "rug_border": mat("rug_border", "#56403f", 0.98),
     "poster_a": mat("poster_coral", "#e86a4a", 0.8),
     "poster_b": mat("poster_navy", "#1f2a4a", 0.8),
     "poster_c": mat("poster_butter", "#f0d27a", 0.8),
@@ -412,7 +412,20 @@ def poster(name, x, z, w, h, blocks):
 
 
 poster("poster_bench", 5.2, 1.72, 0.5, 0.68, [(0, 0.1, 0.32, 0.32, "poster_a"), (-0.06, -0.16, 0.2, 0.12, "poster_b"), (0.1, -0.2, 0.1, 0.06, "poster_c")])
-poster("poster_desk", -0.95, 1.75, 0.42, 0.56, [(0, 0.08, 0.3, 0.24, "poster_b"), (0.05, -0.15, 0.22, 0.08, "poster_a")])
+# A floating oak shelf above the desk: books, a trailing plant, a film camera.
+DS_Z = 1.82
+box("desk_shelf", (1.0, 0.2, 0.035), (-0.35, Y1 - 0.1, DS_Z), M["shelf"], bev=0.004)
+xb = -0.82
+for k in range(9):
+    w = 0.024 + 0.012 * ((k * 7) % 3)
+    h = 0.18 + 0.025 * ((k * 5) % 4)
+    box(f"desk_shelf_book_{k}", (w, 0.15, h), (xb + w / 2, Y1 - 0.1, DS_Z + 0.0175 + h / 2), BOOKS[(k * 3 + 2) % 10], bev=0.0015)
+    xb += w + 0.002
+box("desk_shelf_book_flat", (0.2, 0.15, 0.03), (-0.43, Y1 - 0.1, DS_Z + 0.0325), BOOKS[5], bev=0.002)
+lathe("desk_shelf_pot", [(0, 0), (0.05, 0), (0.06, 0.1), (0.0, 0.095)], (0.0, Y1 - 0.1, DS_Z + 0.0175), M["ceramic"])
+for k in range(10):
+    ang = k * 2.39
+    box(f"desk_shelf_blade_{k}", (0.026, 0.004, 0.2 + 0.06 * (k % 3)), (0.0 + 0.018 * math.cos(ang), Y1 - 0.1 + 0.018 * math.sin(ang), DS_Z + 0.2), M["leaf" if k % 3 else "leaf_lt"], rot=(0.2 * math.sin(ang), 0.2 * math.cos(ang), ang))
 
 # ── shelves: books, router, trophy, camera, board, speaker ──────────────
 SHY = Y1 - 0.14
@@ -578,7 +591,7 @@ scene.cycles.use_denoising = True
 scene.cycles.sample_clamp_indirect = 4.0
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
-scene.view_settings.exposure = 0.0
+scene.view_settings.exposure = 0.8
 world = bpy.data.worlds.new("w")
 scene.world = world
 world.use_nodes = True
@@ -603,7 +616,12 @@ def light(name, kind, loc, energy, color, size=0.3, target=None, radius=0.05):
 
 
 WARM = (1.0, 0.72, 0.45)
-light("moon", "AREA", (WIN_X + 0.4, Y1 + 1.6, 3.2), 900, (0.55, 0.66, 1.0), 1.8, (WIN_X - 0.6, -0.6, 0))
+# Clear glass, so the moon comes through and throws the window onto the floor.
+_g = next(n for n in M["glass"].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+_g.inputs["Transmission Weight"].default_value = 1.0
+_g.inputs["Roughness"].default_value = 0.02
+_g.inputs["Base Color"].default_value = (1, 1, 1, 1)
+light("moon", "AREA", (WIN_X + 0.3, Y1 + 0.55, 2.6), 700, (0.55, 0.66, 1.0), 1.8, (WIN_X - 0.6, -0.6, 0)).visible_camera = False
 for i, (loc, w) in enumerate(BULBS):
     light(f"bulb_light_{i}", "POINT", loc, w, WARM, radius=0.04)
 for nm, px, pz, w in (("pinboard", PB_X, 2.2, 0.9), ("shelf", 7.8, 2.32, 1.1)):
@@ -624,11 +642,35 @@ if DESK_GLB.exists():
     for o in occluders:
         if o.type == "MESH" and (o.name.startswith("plinth") or any(s.material and s.material.name == "plinth" for s in o.material_slots)):
             o.hide_render = True
-    light("desk_lamp_pool", "SPOT", (-0.42, 1.36, 1.22), 30, WARM, radius=0.03, target=(-0.35, 1.1, 0.7))
-    light("monitor_glow", "AREA", (0.05, 1.32, 1.05), 6, (0.75, 0.82, 1.0), 0.5, (0.05, 0.4, 0.9))
+    bpy.context.view_layer.update()
+    byname = {o.name: o for o in occluders}
+
+    def world_center(o):
+        cs = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        return sum(cs, Vector()) / 8
+
+    lamp = byname.get("lamp_bulb")
+    if lamp:
+        at = world_center(lamp)
+        light("desk_lamp_pool", "SPOT", at + Vector((0, 0, -0.015)), 22, WARM, radius=0.02, target=at + Vector((0, -0.1, -1)))
+        L = bpy.data.objects["desk_lamp_pool"].data
+        L.spot_size, L.spot_blend = math.radians(120), 0.6
+    scr = byname.get("screen")
+    if scr:
+        at = world_center(scr)
+        # The monitor's own glow: a soft cool panel just in front of the glass.
+        light("monitor_glow", "AREA", at + Vector((0, -0.03, 0)), 9, (0.72, 0.8, 1.0), 0.5, at + Vector((0, -1, -0.15)))
+        bpy.data.objects["monitor_glow"].data.shape = "RECTANGLE"
+        bpy.data.objects["monitor_glow"].data.size_y = 0.3
+        for slot in scr.material_slots:
+            b = next(n for n in slot.material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            b.inputs["Emission Color"].default_value = (0.25, 0.3, 0.45, 1)
+            b.inputs["Emission Strength"].default_value = 1.5
+    print("DESK LIGHTS", bool(lamp), bool(scr))
 
 cam_d = bpy.data.cameras.new("c")
-cam_d.lens = 26
+cam_d.sensor_fit = "VERTICAL"
+cam_d.angle_y = math.radians(40)  # the site's camera
 cam = bpy.data.objects.new("c", cam_d)
 coll.objects.link(cam)
 scene.camera = cam
@@ -643,14 +685,14 @@ def aim(loc, tgt):
 SHOTS = {
     "desk": ((0.9, -1.9, 1.55), (-0.9, 1.3, 0.8)),
     "pinboard": ((3.35, -1.75, 1.6), (1.75, 2.0, 1.4)),
-    "bench": ((5.95, -1.7, 1.75), (4.3, 1.45, 0.85)),
+    "bench": ((5.55, -0.6, 1.3), (4.35, 1.45, 0.9)),
     "shelf": ((8.45, -1.75, 1.55), (6.9, 1.9, 1.35)),
     "window": ((10.75, -1.6, 1.45), (9.35, 2.0, 1.55)),
     "door": ((12.6, -1.7, 1.4), (11.5, 2.0, 1.15)),
 }
 
 if MODE == "review":
-    scene.render.resolution_x, scene.render.resolution_y = 1200, 750
+    scene.render.resolution_x, scene.render.resolution_y = 1152, 720
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "room.blend"))
     want = argv[4].split(",") if len(argv) > 4 else list(SHOTS)
     for tag in want:

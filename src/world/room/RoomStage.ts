@@ -19,6 +19,7 @@ import {
   SpotLight,
   SRGBColorSpace,
   Texture,
+  TextureLoader,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -27,6 +28,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { idFace, sketchFace, terminal, TYPED_END } from "@/components/three/desk-faces";
 import type { Project } from "@/types";
+import { bakedMaterial, torchUniforms } from "./baked";
 import { Bench } from "./bench";
 import { NOTES, noteTexture, skylineTexture } from "./textures";
 
@@ -37,6 +39,8 @@ import { NOTES, noteTexture, skylineTexture } from "./textures";
 
 const ROOM_URL = "/studio/room/room.glb";
 const DESK_URL = "/studio/desk/desk.glb";
+/** Cycles lightmaps for the joined room meshes (see build_room.py, bake mode). */
+const ATLAS = { baked_shell: "/studio/room/bake_shell.webp", baked_props: "/studio/room/bake_props.webp" } as const;
 
 /** Camera pose for each stop, in three.js metres (y up, back wall at z = -2). */
 export const STOPS: { pos: [number, number, number]; look: [number, number, number] }[] = [
@@ -138,8 +142,24 @@ export class RoomStage {
 
   private async load() {
     const loader = new GLTFLoader();
-    const [room, desk] = await Promise.all([loader.loadAsync(ROOM_URL), loader.loadAsync(DESK_URL)]);
+    const tl = new TextureLoader();
+    const atlas = async (url: string): Promise<Texture | null> => {
+      const t = await tl.loadAsync(url).catch(() => null);
+      if (!t) return null; // not baked yet: the room keeps its own materials
+      t.flipY = false; // glTF UVs
+      t.colorSpace = SRGBColorSpace;
+      t.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+      this.textures.push(t);
+      return t;
+    };
+    const [room, desk, shell, props] = await Promise.all([
+      loader.loadAsync(ROOM_URL),
+      loader.loadAsync(DESK_URL),
+      atlas(ATLAS.baked_shell),
+      atlas(ATLAS.baked_props),
+    ]);
     if (this.disposed) return;
+    const baked: Record<string, Texture | null> = { baked_shell: shell, baked_props: props };
 
     room.scene.traverse((o) => {
       const m = o as Mesh;
@@ -147,6 +167,14 @@ export class RoomStage {
       m.receiveShadow = true;
       m.castShadow = !/^(floor|wall|sky|window_glass|rug)/.test(o.name);
       const mat = m.material as MeshStandardMaterial;
+      // Baked surfaces: Cycles already lit and shadowed them.
+      const atlasTex = baked[mat.name];
+      if (atlasTex) {
+        m.material = bakedMaterial(atlasTex);
+        m.receiveShadow = false;
+        m.castShadow = false;
+        return;
+      }
       if (mat.name === "night_sky") {
         // Boxes from Blender carry no UVs: show the skyline on a plane instead.
         const sky = skylineTexture();
@@ -308,10 +336,12 @@ export class RoomStage {
     return false;
   }
 
-  /** True when the pointer is over something clickable. */
-  hovering(): boolean {
+  /** What the pointer is over in the room, as a one-word verb, or null. */
+  hovering(): string | null {
     this.raycaster.setFromCamera(this.ndc, this.camera);
-    return this.raycaster.intersectObjects(this.pickables, false).length > 0;
+    const hit = this.raycaster.intersectObjects(this.pickables, false)[0];
+    if (!hit) return null;
+    return /light_switch/.test(hit.object.name) ? "lights" : "lamp";
   }
 
   setVisible(v: boolean) {
@@ -394,6 +424,9 @@ export class RoomStage {
     this.torch.position.copy(this.camera.position).add(new Vector3(0.12, -0.15, 0).applyQuaternion(this.camera.quaternion));
     this.torch.target.position.copy(this.aim);
     this.torch.target.updateMatrixWorld();
+    torchUniforms.uTorchPos.value.copy(this.torch.position);
+    torchUniforms.uTorchDir.value.copy(this.aim).sub(this.torch.position).normalize();
+    torchUniforms.uTorchStrength.value = 1;
 
     this.renderer.render(this.scene, this.camera);
 

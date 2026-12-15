@@ -108,17 +108,29 @@ export function WorldRoom() {
       stageRef.current?.resize();
       onScroll();
     };
+    // The dot sits exactly on the pointer; the ring trails a beat behind it.
+    let rx = px;
+    let ry = py;
+    const dot = cursor?.querySelector<HTMLElement>(".cursor__dot");
+    const ring = cursor?.querySelector<HTMLElement>(".cursor__ring");
+    const label = cursor?.querySelector<HTMLElement>(".cursor__label");
     const paint = () => {
       frame = 0;
-      if (cursor) cursor.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+      rx += (px - rx) * 0.22;
+      ry += (py - ry) * 0.22;
+      if (dot) dot.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+      if (ring) ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+      if (Math.abs(px - rx) + Math.abs(py - ry) > 0.3) frame = requestAnimationFrame(paint);
       const stage = stageRef.current;
       if (!stage) return;
       stage.setPointer((px / innerWidth) * 2 - 1, (py / innerHeight) * 2 - 1);
-      // Raycasting for hover is cheap but not free: every few moves is enough.
-      if (cursor && ++hoverTick % 3 === 0) {
+      // Raycasting for hover is cheap but not free: every few frames is enough.
+      if (cursor && ++hoverTick % 4 === 0) {
         const t = document.elementFromPoint(px, py);
         const ui = t?.closest("a, button, input, textarea, select, [role=button], label");
-        cursor.dataset.state = ui ? "ui" : stage.hovering() ? "object" : "";
+        const verb = ui ? null : stage.hovering();
+        cursor.dataset.state = ui ? "ui" : verb ? "object" : "";
+        if (label) label.textContent = verb ?? "";
       }
     };
     const onMove = (e: PointerEvent) => {
@@ -165,9 +177,11 @@ export function WorldRoom() {
     <>
       <canvas ref={canvasRef} className="room-canvas" data-ready={ready || undefined} aria-hidden="true" />
       <div className="room-scrim" aria-hidden="true" />
-      <div ref={cursorRef} className="torch" aria-hidden="true">
-        <span className="torch__dot" />
-        <span className="torch__ring" />
+      <div ref={cursorRef} className="cursor" aria-hidden="true">
+        <span className="cursor__ring">
+          <span className="cursor__label" />
+        </span>
+        <span className="cursor__dot" />
       </div>
       <button
         type="button"
