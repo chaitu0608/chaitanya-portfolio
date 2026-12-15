@@ -188,6 +188,9 @@ export function PlinthWorld() {
           if (entry.dynamicShadows) entry.shadowDirty = true;
         }
       }
+      // An empty full-screen layer still costs a composite every scroll frame.
+      const show = visible.length ? "" : "hidden";
+      if (canvasEl.style.visibility !== show) canvasEl.style.visibility = show;
       renderer.setScissorTest(false);
       renderer.clear();
       renderer.setScissorTest(true);

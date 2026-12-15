@@ -147,11 +147,19 @@ function lengthAt(path: Path, y: number) {
   return path.cum[lo];
 }
 
-function stroke(ctx: CanvasRenderingContext2D, path: Path, from: number, to: number) {
+function stroke(ctx: CanvasRenderingContext2D, path: Path, from: number, to: number, top = -Infinity, bottom = Infinity) {
   ctx.beginPath();
   let started = false;
   for (let i = 0; i < path.poly.length; i++) {
     if (path.cum[i] < from) continue;
+    // Only the stretch on screen is drawn: off-screen runs break the line.
+    const y = path.poly[i].y;
+    const prevY = i > 0 ? path.poly[i - 1].y : y;
+    if ((y < top && prevY < top) || (y > bottom && prevY > bottom)) {
+      started = false;
+      if (path.cum[i] > to) break;
+      continue;
+    }
     if (path.cum[i] > to) {
       // Finish exactly at `to` on the current segment.
       const a = path.poly[i - 1];
@@ -185,7 +193,7 @@ export function ScrollPen() {
     let rebuild = 0;
 
     const size = () => {
-      const r = Math.min(2, devicePixelRatio || 1);
+      const r = Math.min(1.5, devicePixelRatio || 1); // a full-screen overlay: 1.5x is plenty for a 2px line
       canvas.width = Math.round(innerWidth * r);
       canvas.height = Math.round(innerHeight * r);
     };
@@ -204,7 +212,7 @@ export function ScrollPen() {
       // The settled ink, then a brighter fresh stroke behind the nib.
       ctx.strokeStyle = INK_DIM;
       ctx.lineWidth = 1.6;
-      stroke(ctx, path, 0, drawn);
+      stroke(ctx, path, 0, drawn, scrollY - 40, scrollY + innerHeight + 40);
       ctx.strokeStyle = INK;
       ctx.lineWidth = 2.6;
       stroke(ctx, path, Math.max(0, drawn - 170), drawn);

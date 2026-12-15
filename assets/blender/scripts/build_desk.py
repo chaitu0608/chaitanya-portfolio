@@ -105,17 +105,21 @@ M = {
     "book_a": mat("book_cobalt", srgb("#2741c4"), 0.6),
     "book_b": mat("book_cream", srgb("#ece4d1"), 0.7),
     "pages": mat("pages", srgb("#f4f0e6"), 0.9),
+    "bar_led": mat("bar_led", (1, 0.85, 0.7), 0.4, emit=(1.0, 0.82, 0.62), strength=30),
+    "polish": mat("polished_alu", srgb("#d6d8dc"), 0.12, metal=1.0),
+    "seat": mat("chair_seat", srgb("#1a1b20"), 0.85, sheen=0.12),
+    "lumbar": mat("chair_lumbar", srgb("#ff5b3a"), 0.6),
 }
 
 # Woven mesh for the chair back: a texture with real holes (alpha).
 def lattice_image(n=256):
     img = bpy.data.images.new("chair_mesh_weave", n, n, alpha=True)
     y, x = np.mgrid[0:n, 0:n] / n
-    a = np.abs(((x + y) * 18) % 1 - 0.5) < 0.16
-    b = np.abs(((x - y) * 18) % 1 - 0.5) < 0.16
+    a = np.abs(((x + y) * 30) % 1 - 0.5) < 0.2
+    b = np.abs(((x - y) * 30) % 1 - 0.5) < 0.2
     alpha = np.where(a | b, 1.0, 0.0)
     px = np.zeros((n, n, 4), np.float32)
-    px[..., :3] = (0.02, 0.045, 0.32)  # cobalt weave, matching the seat
+    px[..., :3] = (0.022, 0.024, 0.03)  # graphite weave
     px[..., 3] = alpha
     img.pixels.foreach_set(px.ravel())
     img.pack()
@@ -438,17 +442,22 @@ box("book_0_pages", (0.163, 0.112, 0.02), (0.005, 0, 0.013), M["pages"], parent=
 box("book_1", (0.15, 0.105, 0.022), (0.005, 0.004, 0.037), M["book_b"], bev=0.002, rot=(0, 0, math.radians(9)), parent=books)
 box("book_1_pages", (0.143, 0.097, 0.017), (0.009, 0.004, 0.037), M["pages"], rot=(0, 0, math.radians(9)), parent=books)
 
-# Monitor
+# Monitor: a thin 27-inch panel on a flat aluminium foot, a light bar on top.
 mon = empty("monitor", (0.08, 0.17, T), desk)
-box("monitor_base", (0.24, 0.17, 0.008), (0, 0.0, 0.004), M["alu"], bev=0.004, seg=4, parent=mon)
-box("monitor_neck", (0.055, 0.012, 0.32), (0, 0.02, 0.17), M["alu"], bev=0.004, seg=3, parent=mon, rot=(math.radians(-6), 0, 0))
-box("monitor_hinge", (0.07, 0.03, 0.04), (0, 0.025, 0.31), M["alu"], bev=0.006, seg=3, parent=mon)
+box("monitor_base", (0.23, 0.16, 0.006), (0, 0.01, 0.003), M["alu"], bev=0.0025, seg=3, parent=mon)
+box("monitor_neck", (0.06, 0.009, 0.36), (0, 0.06, 0.18), M["alu"], bev=0.003, seg=3, parent=mon, rot=(math.radians(-8), 0, 0))
+box("monitor_hinge", (0.08, 0.02, 0.03), (0, 0.035, 0.33), M["alu"], bev=0.006, seg=3, parent=mon)
 PW, PH = 0.62, 0.36
-panel_c = Vector((0, -0.004, 0.33))
-box("monitor_back", (PW, 0.026, PH), panel_c + Vector((0, 0.014, 0)), M["bezel"], bev=0.008, seg=4, parent=mon)
-box("monitor_bulge", (0.3, 0.03, 0.2), panel_c + Vector((0, 0.03, -0.02)), M["bezel"], bev=0.02, seg=4, parent=mon)
-box("monitor_bezel", (PW, 0.006, PH), panel_c, M["bezel"], bev=0.003, seg=2, parent=mon)
-scr = box("screen", (PW - 0.018, 0.001, PH - 0.03), panel_c + Vector((0, -0.0032, 0.006)), M["screen"], parent=mon)
+panel_c = Vector((0, -0.004, 0.35))
+box("monitor_back", (PW, 0.012, PH), panel_c + Vector((0, 0.008, 0)), M["alu"], bev=0.006, seg=4, parent=mon)
+box("monitor_bezel", (PW - 0.004, 0.004, PH - 0.004), panel_c, M["bezel"], bev=0.002, seg=2, parent=mon)
+scr = box("screen", (PW - 0.016, 0.001, PH - 0.016), panel_c + Vector((0, -0.0022, 0.0)), M["screen"], parent=mon)
+cyl("monitor_cam", 0.0022, 0.001, panel_c + Vector((0, -0.0025, PH / 2 - 0.004)), M["bezel"], seg=12, rot=(math.radians(90), 0, 0), parent=mon)
+# Light bar clipped over the top edge, glowing down onto the keys.
+lb = empty("light_bar", panel_c + Vector((0, -0.004, PH / 2 + 0.014)), mon)
+cyl("light_bar_body", 0.0095, 0.44, (0, 0, 0), M["black"], seg=24, rot=(0, math.pi / 2, 0), bev=0.002, parent=lb)
+box("light_bar_led", (0.42, 0.006, 0.002), (0, -0.004, -0.0085), M["bar_led"], parent=lb)
+box("light_bar_clip", (0.04, 0.03, 0.03), (0, 0.016, -0.008), M["black"], bev=0.004, parent=lb)
 
 # Power cable: out of the monitor back, down the neck, through a grommet
 cyl("desk_grommet", 0.022, 0.004, (0.08, 0.17 + 0.12, T + 0.001), M["alu"], seg=24, parent=desk)
@@ -483,60 +492,224 @@ lan.rotation_euler = (0, 0, 0)
 lan_tw = lan.data
 lan_tw.twist_mode = "Z_UP"
 
+# ------------------------------------------------------------------ desk detail
+# Small things from a long hackathon night: a lamp, a sketch of the idea, a
+# phone, a bottle, a takeaway coffee, event wristbands, sticky notes, a power
+# strip and two balled-up drafts. All of it sits under "props", which the
+# bake folds into one mesh per material.
+P = {
+    "lamp": mat("lamp_body", srgb("#1b1c20"), 0.38, metal=0.6),
+    "lamp_in": mat("lamp_inner", srgb("#f3e7cf"), 0.5, emit=srgb("#ffcf8a"), strength=1.5),
+    "bulb": mat("lamp_bulb", (1, 0.8, 0.55), 0.3, emit=(1.0, 0.72, 0.42), strength=40),
+    "paper": mat("sketch_paper", srgb("#f1ece0"), 0.92),
+    "pen": mat("pen", srgb("#2741c4"), 0.35, coat=0.4),
+    "phone": mat("phone", srgb("#16171b"), 0.25, coat=0.6),
+    "lens": mat("phone_lens", srgb("#050507"), 0.05, coat=1.0),
+    "steel": mat("bottle_steel", srgb("#b9bcc2"), 0.28, metal=1.0),
+    "band": mat("bottle_band", srgb("#ffc94d"), 0.55),
+    "kraft": mat("kraft", srgb("#b98a5a"), 0.85),
+    "sleeve": mat("cup_sleeve", srgb("#5a3a24"), 0.9),
+    "lid": mat("cup_lid", srgb("#f3f1ec"), 0.4),
+    "wrist_a": mat("wristband_violet", srgb("#6b3fd0"), 0.55, sheen=0.2),
+    "wrist_b": mat("wristband_cream", srgb("#efe9dc"), 0.6, sheen=0.2),
+    "note_a": mat("note_butter", srgb("#ffc94d"), 0.85),
+    "note_b": mat("note_coral", srgb("#ff7a5c"), 0.85),
+    "strip": mat("power_strip", srgb("#ecebe7"), 0.5),
+    "socket": mat("socket", srgb("#2a2b2f"), 0.7),
+    "red": mat("power_led", (1, 0.1, 0.05), 0.4, emit=(1, 0.08, 0.04), strength=12),
+    "crumple": mat("crumpled", srgb("#f4f1ea"), 0.95),
+}
+grain(P["steel"], 90, -0.05, 0.06, stretch=(1, 1, 60))
+props = empty("props", (0, 0, 0), desk)
+
+# Modern LED task lamp, back left: a weighted disc, a slim mast and a flat
+# head that reaches out over the sketch, lit from a strip on its underside.
+lamp = empty("lamp", (-0.36, 0.24, T), props)
+cyl("lamp_base", 0.075, 0.014, (0, 0, 0.007), P["lamp"], seg=48, bev=0.005, parent=lamp)
+cyl("lamp_base_ring", 0.0755, 0.002, (0, 0, 0.0005), P["steel"], seg=48, parent=lamp)
+cyl("lamp_mast", 0.0065, 0.4, (0, 0, 0.214), P["lamp"], seg=20, parent=lamp)
+cyl("lamp_dial", 0.012, 0.012, (0, 0, 0.02), P["steel"], seg=24, bev=0.002, parent=lamp)
+cyl("lamp_elbow", 0.012, 0.03, (0, 0, 0.415), P["steel"], seg=24, rot=(0, math.pi / 2, 0), bev=0.002, parent=lamp)
+head = empty("lamp_head", (0, 0, 0.415), lamp)
+head.rotation_euler = (math.radians(-6), 0, 0)  # dips slightly toward the front
+box("lamp_arm", (0.018, 0.3, 0.012), (0, -0.15, 0), P["lamp"], bev=0.005, seg=3, parent=head)
+box("lamp_bulb", (0.012, 0.25, 0.002), (0, -0.165, -0.0068), P["bulb"], bev=0.0008, seg=1, parent=head)
+box("lamp_touch", (0.008, 0.02, 0.001), (0, -0.04, 0.0065), P["steel"], parent=head)
+# Poster-only warm pool under the head (the page adds its own spot light).
+bpy.context.view_layer.update()
+bulb_w = bpy.data.objects["lamp_bulb"].matrix_world.translation.copy()
+sp = bpy.data.lights.new("lamp_spot", "AREA")
+sp.energy, sp.color, sp.size = 22, (1.0, 0.74, 0.48), 0.2
+spo = bpy.data.objects.new("lamp_spot", sp)
+coll.objects.link(spo)
+spo.location = bulb_w + Vector((0, 0, -0.012))
+spo.rotation_euler = (0, 0, 0)  # area lights face -Z: straight down
+
+# The sketch: a sheet on the mat with a pen across it. The page draws the
+# ink live onto a plane over "sketch_paper".
+sk = empty("sketch", (-0.42, -0.2, T + 0.003), props)
+sk.rotation_euler = (0, 0, math.radians(7))
+box("sketch_paper", (0.21, 0.148, 0.0006), (0, 0, 0.0003), P["paper"], parent=sk)
+cyl("pen_body", 0.0048, 0.13, (0.03, -0.02, 0.0055), P["pen"], seg=16, rot=(0, math.pi / 2, math.radians(-24)), bev=0.001, parent=sk)
+cyl("pen_tip", 0.0048, 0.014, (0.03 + 0.072 * math.cos(math.radians(-24)), -0.02 + 0.072 * math.sin(math.radians(-24)), 0.0055), P["steel"], seg=16, r2=0.0008, rot=(0, math.pi / 2, math.radians(-24)), parent=sk)
+
+# Phone, face up, right of the mouse.
+ph = empty("phone", (0.37, 0.0, T), props)
+ph.rotation_euler = (0, 0, math.radians(-14))
+box("phone_body", (0.072, 0.15, 0.008), (0, 0, 0.004), P["phone"], bev=0.006, seg=4, parent=ph)
+box("phone_bump", (0.03, 0.03, 0.0016), (-0.016, 0.052, -0.0008), P["phone"], bev=0.004, seg=3, parent=ph)
+cyl("phone_cam", 0.004, 0.0004, (0, 0.068, 0.0081), P["lens"], seg=16, parent=ph)
+
+# Steel bottle with a butter band, back right of the monitor.
+bt = empty("bottle", (0.44, 0.3, T), props)
+cyl("bottle_body", 0.035, 0.22, (0, 0, 0.11), P["steel"], seg=40, bev=0.006, parent=bt)
+cyl("bottle_band", 0.0356, 0.05, (0, 0, 0.12), P["band"], seg=40, parent=bt)
+cyl("bottle_neck", 0.026, 0.02, (0, 0, 0.228), P["steel"], seg=32, r2=0.022, parent=bt)
+cyl("bottle_cap", 0.024, 0.032, (0, 0, 0.252), P["lamp"], seg=32, bev=0.004, parent=bt)
+tube_curve("bottle_loop", [(-0.012, 0, 0.266), (-0.01, 0, 0.282), (0.01, 0, 0.282), (0.012, 0, 0.266)], 0.003, P["lamp"], parent=bt)
+
+# Takeaway coffee, front right.
+cup = empty("cup", (0.63, -0.04, T), props)
+cyl("cup_body", 0.029, 0.1, (0, 0, 0.05), P["kraft"], seg=40, r2=0.037, parent=cup)
+cyl("cup_sleeve", 0.0335, 0.04, (0, 0, 0.05), P["sleeve"], seg=40, r2=0.0355, parent=cup)
+cyl("cup_lid", 0.039, 0.012, (0, 0, 0.104), P["lid"], seg=40, r2=0.034, bev=0.002, parent=cup)
+cyl("cup_sip", 0.006, 0.004, (0.022, 0, 0.111), P["lamp"], seg=12, parent=cup)
+
+
+def band(name, loc, rz, material, parent):
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.036, minor_radius=0.0045, major_segments=48, minor_segments=8)
+    o = bpy.context.active_object
+    o.name = name
+    for c in o.users_collection:
+        c.objects.unlink(o)
+    coll.objects.link(o)
+    o.scale = (1.0, 0.82, 0.55)
+    o.location = loc
+    o.rotation_euler = (0, 0, rz)
+    o.data.materials.append(material)
+    for poly in o.data.polygons:
+        poly.use_smooth = True
+    o.parent = parent
+    return o
+
+
+band("wristband_0", (0.24, -0.27, T + 0.003), 0.3, P["wrist_a"], props)
+band("wristband_1", (0.29, -0.25, T + 0.006), -0.4, P["wrist_b"], props)
+
+# Sticky notes beside the monitor base.
+box("note_0", (0.062, 0.062, 0.0012), (0.25, 0.09, T + 0.0006), P["note_a"], rot=(0, 0, math.radians(11)), parent=props)
+box("note_1", (0.062, 0.062, 0.0012), (0.28, 0.06, T + 0.0018), P["note_b"], rot=(0, 0, math.radians(-7)), parent=props)
+
+# Power strip with a charger, back edge.
+ps = empty("power", (-0.12, 0.29, T), props)
+box("strip_body", (0.3, 0.052, 0.034), (0, 0, 0.017), P["strip"], bev=0.006, seg=3, parent=ps)
+for i in range(4):
+    cyl(f"strip_socket_{i}", 0.014, 0.002, (-0.1 + i * 0.065, 0, 0.0341), P["socket"], seg=24, parent=ps)
+cyl("strip_led", 0.003, 0.002, (0.138, 0, 0.0342), P["red"], seg=12, parent=ps)
+box("charger", (0.04, 0.04, 0.03), (-0.1, 0, 0.049), P["strip"], bev=0.006, seg=3, parent=ps)
+tube_curve("charger_cable", smooth_path([(-0.1, -0.012, 0.064), (-0.1, -0.06, 0.07), (-0.14, -0.12, 0.004), (-0.24, -0.16, 0.003), (-0.27, -0.24, 0.003)], 8), 0.0026, P["strip"], parent=ps)
+tube_curve("strip_cable", smooth_path([(-0.15, 0, 0.012), (-0.18, 0.02, 0.006), (-0.2, 0.05, 0.003), (-0.22, 0.08, -0.05)], 8), 0.003, P["strip"], parent=ps)
+
+# Two balled-up drafts near the mug.
+_r.seed(112)
+for i, (x, y, r) in enumerate(((-0.5, 0.04, 0.024), (-0.46, 0.09, 0.02))):
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r)
+    for v in bm.verts:
+        v.co *= 0.72 + 0.4 * _r.random()
+    o = obj_from_bm(f"crumple_{i}", bm, P["crumple"], props)
+    o.location = (x, y, T + r * 0.8)
+    for poly in o.data.polygons:
+        poly.use_smooth = False
+
 # ------------------------------------------------------------------ chair
+# A modern task chair: polished five-star base, twin-wheel casters, waterfall
+# seat, a tall graphite mesh back with headrest and a coral lumbar pad.
 chair = empty("chair", (-0.2, -0.42, 0))
 chair.rotation_euler = (0, 0, math.radians(-12))
-# Base: five spokes + casters
-cyl("chair_hub", 0.045, 0.05, (0, 0, 0.09), M["black"], seg=24, bev=0.006, parent=chair)
+cyl("chair_hub", 0.05, 0.045, (0, 0, 0.1), M["polish"], seg=32, r2=0.038, bev=0.006, parent=chair)
 for i in range(5):
     a = math.radians(90 + i * 72)
-    tip = Vector((math.cos(a) * 0.31, math.sin(a) * 0.31, 0.072))
-    bar(f"chair_spoke_{i}", (0, 0, 0.09), tip, 0.04, 0.03, M["black"], bev=0.008, parent=chair)
-    cyl(f"chair_fork_{i}", 0.012, 0.03, tip + Vector((0, 0, -0.02)), M["black"], seg=12, parent=chair)
-    w = cyl(f"chair_caster_{i}", 0.026, 0.024, tip + Vector((0, 0, -0.044)), M["rubber"], seg=24, bev=0.004,
-            rot=(0, math.radians(90), a), parent=chair)
-# Gas lift
-cyl("chair_sleeve", 0.03, 0.16, (0, 0, 0.19), M["black"], seg=24, r2=0.026, bev=0.003, parent=chair)
-cyl("chair_piston", 0.019, 0.16, (0, 0, 0.33), M["chrome"], seg=24, parent=chair)
-box("chair_mechanism", (0.2, 0.22, 0.045), (0, 0, 0.42), M["black"], bev=0.01, parent=chair)
-# Seat cushion with woven top
-box("chair_seat_frame", (0.5, 0.48, 0.05), (0, 0.02, 0.465), M["black"], bev=0.022, seg=4, parent=chair)
-box("chair_seat", (0.46, 0.44, 0.02), (0, 0.02, 0.495), M["fabric"], bev=0.009, seg=3, parent=chair)
-# Spine
-spine = smooth_path([(0, -0.12, 0.44), (0, -0.25, 0.47), (0, -0.29, 0.56), (0, -0.28, 0.64)], 8)
-tube_curve("chair_spine", spine, 0.028, M["black"], parent=chair)
-
-# Curved woven back with a tubular frame
-R = 0.42
-def back_point(u, v):
-    tilt = math.radians(12)
-    y = -0.27 + R * (1 - math.cos(u / R)) - v * math.sin(tilt)
-    return Vector((R * math.sin(u / R), y, 0.58 + v * math.cos(tilt)))
-BW, BH = 0.23, 0.5
+    d = Vector((math.cos(a), math.sin(a), 0))
+    tip = d * 0.33 + Vector((0, 0, 0.074))
+    # Tapered spoke: wide at the hub, slim and slightly raised at the tip.
+    bm = bmesh.new()
+    prof = [(0.0, 0.026, 0.03), (0.33, 0.014, 0.018)]
+    vs = []
+    for t, hw, hh in prof:
+        c = d * (0.03 + t) + Vector((0, 0, 0.1 - (0.1 - 0.074) * t / 0.33))
+        side = Vector((-d.y, d.x, 0)) * hw
+        vs.append([bm.verts.new(c + side + Vector((0, 0, hh / 2))), bm.verts.new(c - side + Vector((0, 0, hh / 2))),
+                   bm.verts.new(c - side - Vector((0, 0, hh / 2))), bm.verts.new(c + side - Vector((0, 0, hh / 2)))])
+    for k in range(4):
+        bm.faces.new((vs[0][k], vs[0][(k + 1) % 4], vs[1][(k + 1) % 4], vs[1][k]))
+    bm.faces.new(vs[1])
+    sp_ = obj_from_bm(f"chair_spoke_{i}", bm, M["polish"], chair)
+    bevel(sp_, 0.004, 2, 30)
+    cyl(f"chair_fork_{i}", 0.011, 0.026, tip + Vector((0, 0, -0.018)), M["black"], seg=12, parent=chair)
+    for side in (-1, 1):
+        off = Vector((-d.y, d.x, 0)) * 0.011 * side
+        cyl(f"chair_caster_{i}_{side}", 0.028, 0.012, tip + off + Vector((0, 0, -0.046)), M["rubber"], seg=28, bev=0.004,
+            rot=(0, math.radians(90), a + math.pi / 2), parent=chair)
+cyl("chair_sleeve", 0.026, 0.14, (0, 0, 0.2), M["black"], seg=28, r2=0.024, bev=0.003, parent=chair)
+cyl("chair_piston", 0.017, 0.15, (0, 0, 0.33), M["chrome"], seg=24, parent=chair)
+box("chair_mechanism", (0.22, 0.26, 0.04), (0, 0, 0.42), M["black"], bev=0.012, parent=chair)
+cyl("chair_lever", 0.005, 0.12, (0.13, 0.06, 0.41), M["black"], seg=12, rot=(0, math.radians(90), 0), parent=chair)
+# Waterfall seat: a cushion whose front edge rolls down.
 bm = bmesh.new()
-res_u, res_v = 24, 20
-grid = [[bm.verts.new(back_point(-BW + 2 * BW * i / res_u, BH * j / res_v)) for i in range(res_u + 1)] for j in range(res_v + 1)]
+bmesh.ops.create_cube(bm, size=1.0)
+bmesh.ops.scale(bm, vec=Vector((0.5, 0.5, 0.07)), verts=bm.verts)
+bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=6, use_grid_fill=True)
+for v in bm.verts:
+    if v.co.y < -0.15:  # front 0.1 m curls down
+        k = (-0.15 - v.co.y) / 0.1
+        v.co.z -= 0.035 * k * k
+    v.co.z += 0.012 * (1 - (2 * v.co.x) ** 2) * (v.co.z > 0)  # crowned top
+seat = obj_from_bm("chair_seat", bm, M["seat"], chair)
+seat.location = (0, 0.02, 0.475)
+bevel(seat, 0.025, 4, 30)
+sub = seat.modifiers.new("smooth", "SUBSURF")
+sub.levels = 1
+sub.render_levels = 1
+box("chair_seat_shell", (0.44, 0.44, 0.02), (0, 0.02, 0.442), M["black"], bev=0.008, parent=chair)
+# Spine: one curved blade from under the seat up behind the back.
+spine = smooth_path([(0, -0.08, 0.43), (0, -0.24, 0.46), (0, -0.3, 0.56), (0, -0.3, 0.68)], 8)
+tube_curve("chair_spine", spine, 0.022, M["polish"], parent=chair)
+
+# Tall curved mesh back with a tubular frame.
+R = 0.4
+def back_point(u, v):
+    tilt = math.radians(11)
+    y = -0.29 + R * (1 - math.cos(u / R)) - v * math.sin(tilt) + 0.03 * math.sin(math.pi * v / BH)
+    return Vector((R * math.sin(u / R), y, 0.56 + v * math.cos(tilt)))
+BW, BH = 0.235, 0.6
+bm = bmesh.new()
+res_u, res_v = 28, 28
+grid = [[bm.verts.new(back_point(-BW * (1 - 0.12 * (j / res_v) ** 2) + 2 * BW * (1 - 0.12 * (j / res_v) ** 2) * i / res_u, BH * j / res_v)) for i in range(res_u + 1)] for j in range(res_v + 1)]
 uv_layer = bm.loops.layers.uv.new()
 for j in range(res_v):
     for i in range(res_u):
         f = bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]))
         for loop_, (a, b) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
-            loop_[uv_layer].uv = (a / res_u * 2.2, b / res_v * 2.4)
+            loop_[uv_layer].uv = (a / res_u * 2.2, b / res_v * 2.8)
+outline = [tuple(grid[j][0].co) for j in range(res_v + 1)] + [tuple(grid[res_v][i].co) for i in range(1, res_u + 1)] + \
+          [tuple(grid[j][res_u].co) for j in range(res_v - 1, -1, -1)] + [tuple(grid[0][i].co) for i in range(res_u - 1, 0, -1)]
 back = obj_from_bm("chair_back_mesh", bm, M["weave"], chair)
-# Frame outline (rounded rectangle in u,v space)
-outline = []
-rr = 0.06
-for cu, cv, a0 in ((BW - rr, rr, -90), (BW - rr, BH - rr, 0), (-BW + rr, BH - rr, 90), (-BW + rr, rr, 180)):
-    for k in range(9):
-        a = math.radians(a0 + k * 90 / 8)
-        outline.append(back_point(cu + rr * math.cos(a), cv + rr * math.sin(a)))
-tube_curve("chair_back_frame", [tuple(p) for p in outline], 0.014, M["black"], parent=chair, closed=True)
-tube_curve("chair_lumbar", [tuple(back_point(-BW + 0.02 + 2 * (BW - 0.02) * k / 12, 0.16)) for k in range(13)], 0.011, M["black"], parent=chair)
-
-# Arms
+tube_curve("chair_back_frame", outline, 0.012, M["black"], parent=chair, closed=True)
+# Lumbar pad, coral, on a short rail.
+lp = [tuple(back_point(-0.14 + 0.28 * k / 10, 0.14) + Vector((0, 0.012, 0))) for k in range(11)]
+tube_curve("chair_lumbar", lp, 0.014, M["lumbar"], parent=chair)
+# Headrest on two stems.
+hr_c = back_point(0, BH + 0.08)
 for s in (-1, 1):
-    tube_curve(f"chair_arm_post_{s}", smooth_path([(s * 0.13, 0.0, 0.44), (s * 0.25, -0.02, 0.45), (s * 0.27, -0.03, 0.55), (s * 0.265, -0.02, 0.64)], 8), 0.017, M["black"], parent=chair)
-    box(f"chair_arm_pad_{s}", (0.075, 0.25, 0.026), (s * 0.265, 0.0, 0.655), M["rubber"], bev=0.011, seg=4, parent=chair)
+    bar(f"chair_hr_stem_{s}", back_point(s * 0.06, BH - 0.02) + Vector((0, 0.01, 0)), hr_c + Vector((s * 0.06, 0.012, -0.03)), 0.012, 0.008, M["black"], parent=chair)
+hr = box("chair_headrest", (0.26, 0.04, 0.1), hr_c, M["seat"], bev=0.018, seg=4, rot=(math.radians(-11), 0, 0), parent=chair)
+
+# Height-adjustable arms with soft pads.
+for s in (-1, 1):
+    tube_curve(f"chair_arm_bracket_{s}", smooth_path([(s * 0.1, 0.02, 0.43), (s * 0.24, 0.0, 0.44), (s * 0.255, -0.01, 0.5)], 8), 0.014, M["black"], parent=chair)
+    box(f"chair_arm_post_{s}", (0.03, 0.045, 0.16), (s * 0.255, -0.01, 0.57), M["black"], bev=0.008, parent=chair)
+    box(f"chair_arm_pad_{s}", (0.08, 0.24, 0.028), (s * 0.255, 0.01, 0.66), M["seat"], bev=0.013, seg=4, parent=chair)
 
 # ------------------------------------------------------------------ lights + camera (poster only)
 world = bpy.data.worlds.new("studio")

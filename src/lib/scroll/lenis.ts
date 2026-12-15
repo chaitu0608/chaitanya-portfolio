@@ -29,7 +29,10 @@ export function initLenis(): Lenis | null {
     lerp: 0.14,
     duration: SCROLL_DURATION,
     easing: SCROLL_EASING,
-    smoothWheel: true,
+    // Wheel and trackpad scroll natively: the browser scrolls on the
+    // compositor at the display's refresh rate with no added latency. Lenis
+    // still animates anchor and section jumps.
+    smoothWheel: false,
     wheelMultiplier: 0.95,
     touchMultiplier: 1,
     syncTouch: coarse,

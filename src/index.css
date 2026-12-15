@@ -154,8 +154,9 @@ footer {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgb(0 0 0 / 0.76);
-  backdrop-filter: blur(22px) saturate(150%);
+  /* Opaque instead of a backdrop blur: a fixed blurred bar re-filters the
+     page under it on every scroll frame. */
+  background: rgb(8 8 10 / 0.94);
 }
 .site-header nav {
   display: flex;
@@ -2254,7 +2255,7 @@ html:has([data-swarm-loader]) .px-reveal { animation-play-state: paused; }
 }
 
 /* Dev dock: chapters, links and the shortcuts sheet */
-.dock { position: fixed; left: 0; right: 0; margin-inline: auto; width: fit-content; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 45; display: flex; align-items: center; gap: 2px; padding: 5px; border: 1px solid var(--fabric-line-hi); border-radius: 14px; background: rgb(10 12 13 / 0.78); backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 10px 40px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.04); }
+.dock { position: fixed; left: 0; right: 0; margin-inline: auto; width: fit-content; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 45; display: flex; align-items: center; gap: 2px; padding: 5px; border: 1px solid var(--fabric-line-hi); border-radius: 14px; background: rgb(10 12 13 / 0.94); box-shadow: 0 10px 40px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.04); }
 .dock__stops { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .dock__stop { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: var(--fabric-text-mid); transition: color 160ms, background-color 160ms, transform 220ms cubic-bezier(.2,.8,.2,1); }
 .dock__stop:hover { color: var(--fabric-text); background: rgb(255 255 255 / 0.06); transform: translateY(-2px); }

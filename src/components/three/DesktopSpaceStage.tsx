@@ -18,6 +18,7 @@ import {
   PlaneGeometry,
   PMREMGenerator,
   PointLight,
+  SpotLight,
   Raycaster,
   Scene,
   SRGBColorSpace,
@@ -164,6 +165,92 @@ function terminal() {
 }
 
 /** Front face of the ID card. The photo is a marked placeholder until /studio/desk/id-photo.jpg exists. */
+/** The idea sketch on the sheet beside the keyboard, in pen. */
+function sketchFace() {
+  const c = document.createElement("canvas");
+  c.width = 768;
+  c.height = 540;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#f1ece0";
+  g.fillRect(0, 0, c.width, c.height);
+  // Faint ruled lines.
+  g.strokeStyle = "rgba(91,114,255,0.16)";
+  g.lineWidth = 2;
+  for (let y = 70; y < c.height; y += 36) {
+    g.beginPath();
+    g.moveTo(0, y);
+    g.lineTo(c.width, y);
+    g.stroke();
+  }
+  const hand = "'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive";
+  g.fillStyle = g.strokeStyle = "#1c2a6b";
+  g.lineWidth = 3.5;
+  g.lineCap = g.lineJoin = "round";
+  g.font = `700 50px ${hand}`;
+  g.fillText("Hack idea?", 40, 74);
+  const boxAt = (x: number, y: number, w: number, label: string) => {
+    g.beginPath();
+    g.roundRect(x, y, w, 62, 16);
+    g.stroke();
+    g.font = `600 32px ${hand}`;
+    g.fillText(label, x + 18, y + 42);
+  };
+  const arrow = (x1: number, y1: number, x2: number, y2: number) => {
+    g.beginPath();
+    g.moveTo(x1, y1);
+    g.quadraticCurveTo((x1 + x2) / 2, y1 - 18, x2, y2);
+    g.stroke();
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    g.beginPath();
+    g.moveTo(x2, y2);
+    g.lineTo(x2 - 16 * Math.cos(a - 0.5), y2 - 16 * Math.sin(a - 0.5));
+    g.moveTo(x2, y2);
+    g.lineTo(x2 - 16 * Math.cos(a + 0.5), y2 - 16 * Math.sin(a + 0.5));
+    g.stroke();
+  };
+  boxAt(40, 130, 160, "wallet");
+  arrow(205, 160, 285, 160);
+  boxAt(290, 130, 150, "agent");
+  arrow(445, 160, 525, 160);
+  g.font = `600 32px ${hand}`;
+  g.fillText("onchain?", 532, 172);
+  g.fillStyle = "#ff5b3a";
+  g.font = `700 34px ${hand}`;
+  [["MVP", true], ["demo", true], ["submit !", false]].forEach(([t, done], i) => {
+    const y = 290 + i * 62;
+    g.strokeStyle = "#1c2a6b";
+    g.strokeRect(48, y - 30, 32, 32);
+    if (done) {
+      g.strokeStyle = "#ff5b3a";
+      g.beginPath();
+      g.moveTo(52, y - 14);
+      g.lineTo(62, y - 2);
+      g.lineTo(84, y - 36);
+      g.stroke();
+    }
+    g.fillStyle = "#1c2a6b";
+    g.fillText(t as string, 100, y);
+  });
+  // A little gateway doodle, bottom right.
+  g.strokeStyle = "#1c2a6b";
+  g.beginPath();
+  g.moveTo(520, 470);
+  g.lineTo(520, 360);
+  g.quadraticCurveTo(600, 300, 680, 360);
+  g.lineTo(680, 470);
+  g.moveTo(560, 470);
+  g.lineTo(560, 390);
+  g.quadraticCurveTo(600, 360, 640, 390);
+  g.lineTo(640, 470);
+  g.moveTo(500, 470);
+  g.lineTo(700, 470);
+  g.stroke();
+  const tex = new CanvasTexture(c);
+  tex.colorSpace = SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
 function idFace(photo?: HTMLImageElement) {
   const c = document.createElement("canvas");
   c.width = 704;
@@ -340,7 +427,7 @@ export function DesktopSpaceStage() {
             m.renderOrder = 1;
             return;
           }
-          const glows = mat.name === "led_strip" || mat.name === "screen";
+          const glows = ["led_strip", "screen", "lamp_bulb", "bar_led", "power_led", "lamp_inner"].includes(mat.name);
           m.castShadow = !glows && mat.name !== "desk_mat";
           m.receiveShadow = !glows;
           if (mat.name === "chair_mesh") {
@@ -391,8 +478,36 @@ export function DesktopSpaceStage() {
         };
         photo.src = "/studio/desk/id-photo.jpg";
 
+        // The sketch: ink drawn live on a plane over the sheet.
+        const sheet = root.getObjectByName("sketch_paper") as Mesh | undefined;
+        if (sheet) {
+          sheet.geometry.computeBoundingBox();
+          const sbx = sheet.geometry.boundingBox!;
+          const inkMat = new MeshStandardMaterial({ map: sketchFace(), roughness: 0.9 });
+          const ink = new Mesh(new PlaneGeometry(sbx.max.x - sbx.min.x, sbx.max.z - sbx.min.z), inkMat);
+          ink.rotation.x = -Math.PI / 2;
+          ink.position.set((sbx.max.x + sbx.min.x) / 2, sbx.max.y + 0.0003, (sbx.max.z + sbx.min.z) / 2);
+          ink.receiveShadow = true;
+          sheet.add(ink);
+          disposables.push(inkMat.map!, ink.geometry, inkMat);
+        }
+
         scene.add(root);
         root.updateMatrixWorld(true);
+
+        // Warm pools under the task lamp and the monitor light bar. No shadow
+        // maps: the key light already casts the scene's one shadow.
+        const pool = (name: string, color: number, intensity: number, angle: number, dist: number) => {
+          const src = root.getObjectByName(name);
+          if (!src) return;
+          const at = src.getWorldPosition(new Vector3());
+          const light = new SpotLight(color, intensity, dist, angle, 0.75, 1.6);
+          light.position.copy(at).add(new Vector3(0, -0.01, 0));
+          light.target.position.copy(at).add(new Vector3(0, -1, 0.12));
+          scene.add(light, light.target);
+        };
+        pool("lamp_bulb", 0xffb978, 2.6, 0.8, 0.62);
+        pool("light_bar_led", 0xffe2c4, 1.2, 0.9, 0.6);
         rig = { root, screen, card, lanyard: get("lanyard"), chair: get("chair"), keys: get("keyboard_keys"), monitor: get("monitor") };
         cardHome = { y: card.position.y, rx: card.rotation.x, rz: card.rotation.z };
         renderer.shadowMap.needsUpdate = true;
