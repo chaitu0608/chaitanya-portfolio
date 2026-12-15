@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { onIdle } from "@/lib/idle";
+import type { Project } from "@/types";
 import type { RoomStage } from "./RoomStage";
 
 // The site as a world: a fixed night room behind every chapter. Scrolling
@@ -50,6 +51,13 @@ function railFromScroll(): number {
   return prev ? prev.t : 0;
 }
 
+/** The latest flagship list from the Projects chapter, kept for a late stage. */
+type BenchDetail = { projects: Project[]; active: number };
+let lastBench: BenchDetail | null = null;
+addEventListener("room:bench", (e) => {
+  lastBench = (e as CustomEvent<BenchDetail>).detail;
+});
+
 export function WorldRoom() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -75,6 +83,7 @@ export function WorldRoom() {
       stageRef.current = stage;
       if (import.meta.env.DEV) (window as unknown as { __room: RoomStage }).__room = stage;
       stage.setRail(railFromScroll(), true);
+      if (lastBench) stage.setBench(lastBench.projects, lastBench.active);
       await stage.ready;
       if (!cancelled) setReady(true);
     }, 1500);
@@ -129,6 +138,11 @@ export function WorldRoom() {
     };
     const onUp = () => cursor?.removeAttribute("data-down");
 
+    const onBench = (e: Event) => {
+      const d = (e as CustomEvent<BenchDetail>).detail;
+      stageRef.current?.setBench(d.projects, d.active);
+    };
+    addEventListener("room:bench", onBench);
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onResize);
     addEventListener("pointermove", onMove, { passive: true });
@@ -137,6 +151,7 @@ export function WorldRoom() {
     onScroll();
     return () => {
       cancelAnimationFrame(frame);
+      removeEventListener("room:bench", onBench);
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", onResize);
       removeEventListener("pointermove", onMove);

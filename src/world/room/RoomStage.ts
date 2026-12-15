@@ -26,6 +26,8 @@ import {
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { idFace, sketchFace, terminal, TYPED_END } from "@/components/three/desk-faces";
+import type { Project } from "@/types";
+import { Bench } from "./bench";
 import { NOTES, noteTexture, skylineTexture } from "./textures";
 
 // The night room: one renderer for the whole site. A long loft built in
@@ -40,7 +42,7 @@ const DESK_URL = "/studio/desk/desk.glb";
 export const STOPS: { pos: [number, number, number]; look: [number, number, number] }[] = [
   { pos: [0.9, 1.55, 1.9], look: [-0.9, 0.8, -1.3] }, // 0 desk
   { pos: [3.35, 1.6, 1.75], look: [1.75, 1.4, -2.0] }, // 1 pinboard
-  { pos: [5.95, 1.75, 1.7], look: [4.3, 0.85, -1.45] }, // 2 bench
+  { pos: [5.55, 1.3, 0.6], look: [4.35, 0.9, -1.45] }, // 2 bench
   { pos: [8.45, 1.55, 1.75], look: [6.9, 1.35, -1.9] }, // 3 shelf
   { pos: [10.75, 1.45, 1.6], look: [9.35, 1.55, -2.0] }, // 4 window
   { pos: [12.6, 1.4, 1.7], look: [11.5, 1.15, -2.0] }, // 5 door
@@ -82,6 +84,7 @@ export class RoomStage {
   private slow = 0;
   private dpr = Math.min(1.5, devicePixelRatio);
   private textures: Texture[] = [];
+  private bench = new Bench(this.scene, () => this.request());
   /** Called when the visitor clicks the wall switch in the room. */
   onSwitch: (() => void) | null = null;
   readonly ready: Promise<void>;
@@ -221,6 +224,7 @@ export class RoomStage {
       this.scene.add(mesh);
     }
 
+    await this.bench.load(loader);
     await this.renderer.compileAsync(this.scene, this.camera);
     this.startTyping();
     this.request();
@@ -266,6 +270,11 @@ export class RoomStage {
       this.typeTimer = window.setTimeout(tick, 60);
     };
     this.typeTimer = window.setTimeout(tick, 600);
+  }
+
+  /** The flagship projects for the bench, and which one is being read. */
+  setBench(projects: Project[], active: number) {
+    this.bench.set(projects, active);
   }
 
   /** Scroll position along the rail, 0 … STOPS.length - 1. */
@@ -359,7 +368,11 @@ export class RoomStage {
     c.px = damp(c.px, t.px, 7, dt);
     c.py = damp(c.py, t.py, 7, dt);
 
+    const benchMoving = this.bench.step(dt, c.t);
     this.pose(c.t, this.pos, this.look);
+    const glide = this.bench.cameraShift();
+    this.pos.x += glide;
+    this.look.x += glide;
     // A little head-turn toward the pointer.
     this.look.x += c.px * 0.35;
     this.look.y -= c.py * 0.18;
@@ -395,6 +408,7 @@ export class RoomStage {
     }
 
     const moving =
+      benchMoving ||
       Math.abs(c.t - t.t) > 0.0005 ||
       Math.abs(c.px - t.px) > 0.0008 ||
       Math.abs(c.py - t.py) > 0.0008 ||
@@ -417,6 +431,7 @@ export class RoomStage {
       }
     });
     for (const t of this.textures) t.dispose();
+    this.bench.dispose();
     this.scene.environment?.dispose();
     this.renderer.dispose();
   }

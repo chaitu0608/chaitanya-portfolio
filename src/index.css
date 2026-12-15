@@ -2686,3 +2686,10 @@ html[data-lights="on"] .room-canvas {
 html[data-lights="off"] .scroll-pen {
   display: none;
 }
+/* In the room the bench holds the laptops: the list stands alone on the left. */
+html[data-lights="off"] .lap__stage {
+  display: none;
+}
+html[data-lights="off"] .lap__pin {
+  grid-template-columns: minmax(0, 460px);
+}
