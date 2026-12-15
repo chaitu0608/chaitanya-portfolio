@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/fabricui/skeleton";
 import { Segmented } from "@/components/fabricui/tabs";
-import { LayoutGrid, Gamepad2, ArrowUpRight, BookOpen } from "lucide-react";
-import { ProjectShelf } from "@/components/projects/ProjectShelf";
+import { LayoutGrid, Laptop, ArrowUpRight, BookOpen } from "lucide-react";
+import { ProjectLaptop } from "@/components/projects/ProjectLaptop";
 import { kindOf } from "@/components/projects/kinds";
 import { SpecFrame } from "@/components/ui/SpecFrame";
 import { useState, type CSSProperties } from "react";
@@ -196,10 +196,10 @@ function Archive() {
 
 const views = [
   {
-    value: "shelf",
+    value: "laptop",
     label: (
       <>
-        <Gamepad2 size={15} /> Shelf
+        <Laptop size={15} /> Laptop
       </>
     ),
   },
@@ -213,7 +213,7 @@ const views = [
   },
 ];
 export function ProjectsSection() {
-  const [view, setView] = useState("shelf");
+  const [view, setView] = useState("laptop");
   return (
     <section id="projects" className="chapter mx-auto max-w-6xl">
       <header>
@@ -228,8 +228,8 @@ export function ProjectsSection() {
           {featuredProjects.length} flagship · {archiveProjects.length} archived
         </small>
       </header>
-      {view === "shelf" ? (
-        <ProjectShelf
+      {view === "laptop" ? (
+        <ProjectLaptop
           projects={featuredProjects}
           metric={(p) => signals[p.title]?.metric}
           actions={(p) => (
