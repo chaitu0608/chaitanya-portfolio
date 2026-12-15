@@ -32,7 +32,7 @@ function FruitShot({ slug, caption }: { slug: string; caption: string }) {
   const [ok, setOk] = useState(true);
   return (
     <figure className="px-slot fruit-shot" data-filled={ok || undefined}>
-      {ok ? <img src={`/studio/fruit/${slug}.jpg`} alt={caption} loading="lazy" onError={() => setOk(false)} /> : <span className="px-slot__mark" aria-hidden="true" />}
+      {ok ? <img src={`/studio/fruit/${slug}.jpg`} alt={caption} loading="lazy" decoding="async" onError={() => setOk(false)} /> : <span className="px-slot__mark" aria-hidden="true" />}
       <figcaption>{caption}</figcaption>
     </figure>
   );
@@ -84,7 +84,7 @@ export function BeyondSection() {
         <button type="button" className="diorama" key={story.image} data-plinth={story.image}
           aria-label={"Next story after " + story.title}
           onClick={() => setIndex((index + 1) % stories.length)}>
-          <img loading="lazy" src={`/studio/${story.image}.webp`} width="960" height="730" alt={story.title} />
+          <img loading="lazy" decoding="async" src={`/studio/${story.image}.webp`} width="960" height="730" alt={story.title} />
         </button>
         <div className="beyond-story">
           <div className="scene-selector" role="group" aria-label="Stories">

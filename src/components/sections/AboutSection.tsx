@@ -100,7 +100,7 @@ export function AboutSection() {
         </div>
         <div className="profile-panel">
           <figure>
-            <img loading="lazy" src="/studio/portrait.jpg" alt="Chaitanya at ETHGlobal New Delhi" />
+            <img loading="lazy" decoding="async" src="/studio/portrait.jpg" alt="Chaitanya at ETHGlobal New Delhi" />
             <figcaption>ETHGlobal<br />New Delhi</figcaption>
           </figure>
           <Tabs items={items} label="Profile" />

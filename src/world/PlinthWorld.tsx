@@ -19,6 +19,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { onIdle } from "@/lib/idle";
 import { Bin } from "./kit";
 import { buildBlueprint } from "./levels/blueprint";
 import { buildLab } from "./levels/lab";
@@ -67,7 +68,9 @@ export function PlinthWorld() {
     }
     const root = document.documentElement;
     root.dataset.plinthWorld = "on";
-    let dpr = Math.min(2, window.devicePixelRatio);
+    // A full-screen layer: 1.5x is visually indistinguishable on these
+    // isometric scenes and fills about half the pixels of 2x.
+    let dpr = Math.min(1.5, window.devicePixelRatio);
     renderer.setPixelRatio(dpr);
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = ACESFilmicToneMapping;
@@ -226,8 +229,30 @@ export function PlinthWorld() {
     window.addEventListener("resize", onResize);
     window.addEventListener("scroll", request, { passive: true });
     // Chapters change which plinth an anchor shows (tabs, scrubbers).
+    // Watch only the chapters that hold anchors, not every DOM change on the page.
     const mutations = new MutationObserver(request);
-    mutations.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-plinth"] });
+    const hosts = new Set(anchors().map((el) => el.closest("section") ?? document.body));
+    for (const host of hosts) {
+      mutations.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-plinth"] });
+    }
+
+    // Build and compile every level in idle time, one per slot, so no level
+    // is built or has its shaders compiled in the frame it scrolls into view.
+    const idle = (fn: () => void) => onIdle(fn, 3000);
+    let cancelled = false;
+    const queue = Object.keys(FACTORIES);
+    const warm = () => {
+      if (cancelled) return;
+      const id = queue.shift();
+      if (!id) return;
+      const entry = ensure(id);
+      if (!entry) return void idle(warm);
+      renderer
+        .compileAsync(entry.level.scene, camera)
+        .catch(() => undefined)
+        .finally(() => idle(warm));
+    };
+    idle(warm);
 
     // --- Picking ---------------------------------------------------------------------
     const raycaster = new Raycaster();
@@ -290,6 +315,7 @@ export function PlinthWorld() {
     }
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", request);

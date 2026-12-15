@@ -26,7 +26,7 @@ export function initLenis(): Lenis | null {
 
   const lenis = new Lenis({
     autoRaf: true,
-    lerp: coarse ? 0.12 : 0.1,
+    lerp: 0.14,
     duration: SCROLL_DURATION,
     easing: SCROLL_EASING,
     smoothWheel: true,

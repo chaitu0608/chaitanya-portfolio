@@ -30,6 +30,7 @@ import { CommandMenu } from "@/components/fabricui/command";
 import { TooltipProvider } from "@/components/fabricui/tooltip";
 import { FORTUNES } from "@/components/log/fortunes";
 import { getResumePath } from "@/lib/resume";
+import { onIdle } from "@/lib/idle";
 
 const DesktopSpaceStage = lazy(() =>
   import("@/components/three/DesktopSpaceStage").then((m) => ({
@@ -48,6 +49,9 @@ function WhenNear({ selector, children }: { selector: string; children: ReactNod
     if (near) return;
     const targets = document.querySelectorAll(selector);
     if (!targets.length) return;
+    // Mount in the first idle moment after load, so the WebGL setup never
+    // lands in the middle of a scroll; proximity is only the fallback.
+    const cancelIdle = onIdle(() => setNear(true), 4000);
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) setNear(true);
@@ -55,7 +59,10 @@ function WhenNear({ selector, children }: { selector: string; children: ReactNod
       { rootMargin: "150% 0px" },
     );
     targets.forEach((t) => io.observe(t));
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      cancelIdle();
+    };
   }, [near, selector]);
   return near ? <>{children}</> : null;
 }
