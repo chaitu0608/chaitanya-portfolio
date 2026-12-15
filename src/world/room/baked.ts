@@ -32,6 +32,7 @@ uniform float uTorchStrength;`,
       .replace(
         "#include <map_fragment>",
         `#include <map_fragment>
+diffuseColor.rgb *= 1.3; // the atlas is saved a touch dark to keep highlights
 {
   vec3 L = vTorchWorld - uTorchPos;
   float d = length(L);

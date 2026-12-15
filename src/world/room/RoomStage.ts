@@ -11,6 +11,7 @@ import {
   MeshStandardMaterial,
   type Object3D,
   PCFShadowMap,
+  PointLight,
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
@@ -104,7 +105,7 @@ export class RoomStage {
 
     const night = new Color("#07070b");
     this.scene.background = night;
-    this.scene.fog = new Fog(night, 6, 16);
+    this.scene.fog = new Fog(night, 9, 22);
     const pmrem = new PMREMGenerator(this.renderer);
     const room = new RoomEnvironment();
     this.scene.environment = pmrem.fromScene(room, 0.04).texture;
@@ -113,11 +114,20 @@ export class RoomStage {
     pmrem.dispose();
 
     // Night: a faint blue fill, moonlight through the window, the torch.
-    this.scene.add(new HemisphereLight(0x8090c0, 0x1a120c, 0.32));
+    this.scene.add(new HemisphereLight(0x9aa4c8, 0x2a1c12, 0.55));
     const moon = new DirectionalLight(0x9fb4ff, 0.55);
     moon.position.set(10.2, 3.5, -4);
     moon.target.position.set(7, 0, 0);
     this.scene.add(moon, moon.target);
+    // The pendant over the desk: matches the baked one, so the live desk
+    // gets the same warm overhead light the room was baked with.
+    const pendant = new PointLight(0xffc48a, 9, 4.5, 1.6);
+    pendant.position.set(0.05, 2.12, -1.05);
+    pendant.castShadow = true;
+    pendant.shadow.mapSize.set(1024, 1024);
+    pendant.shadow.bias = -0.0005;
+    pendant.shadow.radius = 4;
+    this.scene.add(pendant);
 
     this.torch.castShadow = true;
     this.torch.shadow.mapSize.set(1024, 1024);
@@ -232,7 +242,7 @@ export class RoomStage {
     if (bulb) {
       d.updateMatrixWorld(true);
       const at = bulb.getWorldPosition(new Vector3());
-      const lamp = new SpotLight(0xffb978, 3.4, 1.6, 0.85, 0.7, 1.5);
+      const lamp = new SpotLight(0xffb978, 7, 1.8, 0.9, 0.7, 1.5);
       lamp.position.copy(at).add(new Vector3(0, -0.01, 0));
       lamp.target.position.copy(at).add(new Vector3(0, -1, 0.15));
       this.scene.add(lamp, lamp.target);
@@ -329,7 +339,7 @@ export class RoomStage {
       return true;
     }
     if (this.deskLamp) {
-      this.deskLamp.intensity = this.deskLamp.intensity > 0 ? 0 : 3.4;
+      this.deskLamp.intensity = this.deskLamp.intensity > 0 ? 0 : 7;
       this.request();
       return true;
     }
@@ -411,7 +421,7 @@ export class RoomStage {
 
     // Practicals swell as the camera reaches their stop.
     this.stopLights.forEach((l, i) => {
-      l.intensity = 4.5 * Math.max(0, 1 - Math.abs(c.t - i) * 1.4);
+      l.intensity = (i === 0 ? 14 : 4.5) * Math.max(0, 1 - Math.abs(c.t - i) * 1.4);
     });
 
     // The torch: held just below and right of the eye, aimed where the

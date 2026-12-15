@@ -5,7 +5,7 @@ import { CanvasTexture, SRGBColorSpace } from "three";
 
 /** Notes chalked on the back wall. Positions are three.js metres (wall at z = -2). */
 export const NOTES: { text: string; at: [number, number, number]; w: number; tilt: number }[] = [
-  { text: "ship it, then polish it", at: [-0.9, 2.15, -1.985], w: 0.9, tilt: 0.04 },
+  { text: "ship it, then polish it", at: [-1.05, 1.62, -1.985], w: 0.75, tilt: 0.04 },
   { text: "every role, one pin", at: [3.65, 2.3, -1.985], w: 0.7, tilt: -0.05 },
   { text: "three laptops, three bets", at: [6.4, 1.75, -1.985], w: 0.85, tilt: 0.03 },
   { text: "tools I reach for", at: [8.85, 2.3, -1.985], w: 0.65, tilt: -0.03 },

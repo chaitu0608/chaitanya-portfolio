@@ -2521,8 +2521,8 @@ main .chapter .gig__poster .gig__presents { font: 700 10px/1 var(--px); letter-s
   opacity: 0;
   transition: opacity 600ms ease;
   background:
-    linear-gradient(90deg, rgb(6 6 9 / 0.86) 0%, rgb(6 6 9 / 0.55) 34%, transparent 62%),
-    radial-gradient(120% 90% at 70% 40%, transparent 50%, rgb(0 0 0 / 0.55));
+    linear-gradient(90deg, rgb(6 6 9 / 0.8) 0%, rgb(6 6 9 / 0.4) 30%, transparent 50%),
+    radial-gradient(130% 100% at 68% 42%, transparent 62%, rgb(0 0 0 / 0.3));
 }
 /* The body must stay clear: its background would paint over the canvas. */
 html[data-lights="off"] {
@@ -2805,4 +2805,9 @@ html[data-lights="off"] .lap__pin {
 }
 .hero-copy .social a:hover {
   color: #f3ece0;
+}
+/* The room is the surface now: no page grid drawn over it. */
+html[data-lights="off"] main,
+html[data-lights="off"] #hero {
+  background-image: none;
 }
