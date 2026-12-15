@@ -1,0 +1,171 @@
+import { useEffect, useRef, useState } from "react";
+import { onIdle } from "@/lib/idle";
+import type { RoomStage } from "./RoomStage";
+
+// The site as a world: a fixed night room behind every chapter. Scrolling
+// walks the camera from stop to stop, the cursor is a torch, and the wall
+// switch (here and in the room) turns the lights on: a flat, readable page.
+
+/** Where each chapter sits on the camera rail (see STOPS in RoomStage). */
+const ANCHORS: { id: string; t: number }[] = [
+  { id: "hero", t: 0 },
+  { id: "about", t: 0.45 },
+  { id: "experience", t: 1 },
+  { id: "projects", t: 2 },
+  { id: "skills", t: 3 },
+  { id: "beyond", t: 4 },
+  { id: "contact", t: 5 },
+];
+
+type Lights = "on" | "off";
+const KEY = "room-lights";
+
+function initialLights(): Lights {
+  const saved = localStorage.getItem(KEY);
+  if (saved === "on" || saved === "off") return saved;
+  const flat =
+    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    matchMedia("(pointer: coarse)").matches ||
+    innerWidth < 860;
+  return flat ? "on" : "off";
+}
+
+// Dev only: ?rail=2.5 pins the camera, for framing shots.
+const PINNED = import.meta.env.DEV ? new URLSearchParams(location.search).get("rail") : null;
+
+function railFromScroll(): number {
+  if (PINNED) return Number(PINNED);
+  const mid = scrollY + innerHeight * 0.5;
+  let prev: { top: number; t: number } | null = null;
+  for (const a of ANCHORS) {
+    const el = document.getElementById(a.id);
+    if (!el) continue;
+    const top = el.getBoundingClientRect().top + scrollY;
+    if (prev && mid < top) {
+      const u = (mid - prev.top) / Math.max(1, top - prev.top);
+      return prev.t + (a.t - prev.t) * Math.min(1, Math.max(0, u));
+    }
+    prev = { top, t: a.t };
+  }
+  return prev ? prev.t : 0;
+}
+
+export function WorldRoom() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const cursorRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<RoomStage | null>(null);
+  const [lights, setLights] = useState<Lights>(initialLights);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.dataset.lights = lights;
+    localStorage.setItem(KEY, lights);
+    stageRef.current?.setVisible(lights === "off");
+  }, [lights]);
+
+  // Build the room once the page is idle, only while the lights are off.
+  useEffect(() => {
+    if (lights === "on" || stageRef.current) return;
+    let cancelled = false;
+    const cancel = onIdle(async () => {
+      const { RoomStage } = await import("./RoomStage");
+      if (cancelled || !canvasRef.current) return;
+      const stage = new RoomStage(canvasRef.current);
+      stage.onSwitch = () => setLights("on");
+      stageRef.current = stage;
+      if (import.meta.env.DEV) (window as unknown as { __room: RoomStage }).__room = stage;
+      stage.setRail(railFromScroll(), true);
+      await stage.ready;
+      if (!cancelled) setReady(true);
+    }, 1500);
+    return () => {
+      cancelled = true;
+      cancel();
+    };
+  }, [lights]);
+
+  useEffect(() => () => stageRef.current?.dispose(), []);
+
+  // Scroll walks the rail; the pointer aims the torch and the cursor.
+  useEffect(() => {
+    let frame = 0;
+    let px = innerWidth / 2;
+    let py = innerHeight / 2;
+    let hoverTick = 0;
+    const cursor = cursorRef.current;
+
+    const onScroll = () => stageRef.current?.setRail(railFromScroll());
+    const onResize = () => {
+      stageRef.current?.resize();
+      onScroll();
+    };
+    const paint = () => {
+      frame = 0;
+      if (cursor) cursor.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+      const stage = stageRef.current;
+      if (!stage) return;
+      stage.setPointer((px / innerWidth) * 2 - 1, (py / innerHeight) * 2 - 1);
+      // Raycasting for hover is cheap but not free: every few moves is enough.
+      if (cursor && ++hoverTick % 3 === 0) {
+        const t = document.elementFromPoint(px, py);
+        const ui = t?.closest("a, button, input, textarea, select, [role=button], label");
+        cursor.dataset.state = ui ? "ui" : stage.hovering() ? "object" : "";
+      }
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      px = e.clientX;
+      py = e.clientY;
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    const onDown = (e: PointerEvent) => {
+      cursor?.setAttribute("data-down", "");
+      const t = e.target as Element | null;
+      if (t?.closest("a, button, input, textarea, select, [role=button], label, dialog, .dlg")) return;
+      if (document.documentElement.dataset.lights !== "off") return;
+      if (stageRef.current?.click() && cursor) {
+        cursor.dataset.flash = String(Date.now());
+      }
+    };
+    const onUp = () => cursor?.removeAttribute("data-down");
+
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onResize);
+    addEventListener("pointermove", onMove, { passive: true });
+    addEventListener("pointerdown", onDown);
+    addEventListener("pointerup", onUp);
+    onScroll();
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onResize);
+      removeEventListener("pointermove", onMove);
+      removeEventListener("pointerdown", onDown);
+      removeEventListener("pointerup", onUp);
+    };
+  }, [ready]);
+
+  const on = lights === "on";
+  return (
+    <>
+      <canvas ref={canvasRef} className="room-canvas" data-ready={ready || undefined} aria-hidden="true" />
+      <div className="room-scrim" aria-hidden="true" />
+      <div ref={cursorRef} className="torch" aria-hidden="true">
+        <span className="torch__dot" />
+        <span className="torch__ring" />
+      </div>
+      <button
+        type="button"
+        className="wall-switch"
+        aria-pressed={on}
+        aria-label={on ? "Turn the lights off: walk the room" : "Turn the lights on: plain page"}
+        onClick={() => setLights(on ? "off" : "on")}
+      >
+        <span className="wall-switch__plate">
+          <span className="wall-switch__rocker" />
+        </span>
+        <span className="wall-switch__label">{on ? "lights on" : "lights off"}</span>
+      </button>
+    </>
+  );
+}

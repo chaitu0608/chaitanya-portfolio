@@ -20,7 +20,7 @@ with a single 3D room at night that the camera travels through as you scroll.
 | 1 | Pinboard wall | Polaroids and index cards pinned and joined by red string; each card is a role | Experience |
 | 2 | Laptop bench | 3 pro-style laptops on a long bench; the camera glides along and each lid opens to its project. The ID badge on the bench flips to the photo on hover, and the lid skins show the photo on hover | Projects |
 | 3 | Shelf | Objects for skills: books by language, a router, a Raspberry Pi, trophies | Skills |
-| 4 | Window | Mumbai skyline at night (Jio towers, KJSCE), fruit crates on the sill, CodeCell polaroids | Beyond |
+| 4 | Window | Mumbai skyline at night under a moon; the sill holds small personal objects (no fruit market) | Beyond |
 | 5 | Door | A phone on the hook and a sticky note: contact | Contact |
 
 Between stops the camera moves on a spline. The room lights stay low. The
