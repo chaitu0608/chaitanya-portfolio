@@ -40,7 +40,7 @@ function FruitShot({ slug, caption }: { slug: string; caption: string }) {
 
 function FruitLedger() {
   return (
-    <div className="fruit-ledger" aria-labelledby="fruit-title">
+    <div className="fruit-ledger" aria-labelledby="fruit-title" data-place="apmc">
       <div className="fruit-ledger__head">
         <p className="fruit-ledger__kicker">family business · chaitanya fruit agency</p>
         <h3 id="fruit-title">Winter berries, <em>summer mangoes.</em></h3>
@@ -73,7 +73,7 @@ export function BeyondSection() {
   const [index, setIndex] = useState(0);
   const story = stories[index];
   return (
-    <section id="beyond" className="chapter mx-auto max-w-6xl">
+    <section id="beyond" className="chapter mx-auto max-w-6xl" data-place="kjsce">
       <header>
         <h2>05 // beyond code</h2>
         <small>friends · community · family business</small>

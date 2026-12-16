@@ -44,10 +44,10 @@ export function LogNav() {
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("lenis-scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("lenis-scroll", onScroll);
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 

@@ -1,7 +1,6 @@
 import { Skeleton } from "@/components/fabricui/skeleton";
 import { Segmented } from "@/components/fabricui/tabs";
 import { LayoutGrid, Laptop, ArrowUpRight, BookOpen } from "lucide-react";
-import { ProjectLaptop } from "@/components/projects/ProjectLaptop";
 import { kindOf } from "@/components/projects/kinds";
 import { SpecFrame } from "@/components/ui/SpecFrame";
 import { useState, type CSSProperties } from "react";
@@ -213,33 +212,14 @@ const views = [
   },
 ];
 export function ProjectsSection() {
-  const [view, setView] = useState("laptop");
   return (
-    <section id="projects" className="chapter mx-auto max-w-6xl">
+    <section id="projects" className="chapter mx-auto max-w-6xl" data-place="home">
       <header>
         <h2>03 // projects</h2>
-        <Segmented
-          options={views}
-          value={view}
-          onValueChange={setView}
-          aria-label="Project layout"
-        />
         <small>
           {featuredProjects.length} flagship · {archiveProjects.length} archived
         </small>
       </header>
-      {view === "laptop" ? (
-        <ProjectLaptop
-          projects={featuredProjects}
-          metric={(p) => signals[p.title]?.metric}
-          actions={(p) => (
-            <>
-              <Links project={p} />
-              <CaseStudy project={p} />
-            </>
-          )}
-        />
-      ) : (
       <div className="builds">
         {featuredProjects.map((project, i) => {
           const signal = signals[project.title];
@@ -285,7 +265,6 @@ export function ProjectsSection() {
           );
         })}
       </div>
-      )}
       <Archive />
     </section>
   );

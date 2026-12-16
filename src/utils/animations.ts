@@ -2,7 +2,7 @@ import {
   SCROLL_DURATION,
   SCROLL_OFFSET,
   scrollToTarget,
-} from "@/lib/scroll/lenis";
+} from "@/lib/scroll/scroll";
 
 export const scrollToSection = (href: string) => {
   scrollToTarget(href, { offset: SCROLL_OFFSET, duration: SCROLL_DURATION });

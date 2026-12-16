@@ -2593,3 +2593,187 @@ main .chapter .gig__poster .gig__presents { font: 700 10px/1 var(--px); letter-s
 .hero-copy .social a:hover {
   color: #f3ece0;
 }
+
+/* ── The Mumbai world: one canvas behind every chapter ───────────────── */
+.world-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100lvh;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+}
+html[data-world="on"] body,
+html[data-world="on"] .portfolio { background: #0d0c1c; }
+html[data-world="on"] .portfolio { background: transparent; }
+.portfolio > main,
+.portfolio > footer { position: relative; z-index: 1; }
+.world-labels { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.world-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.2rem 0.55rem;
+  font: 500 0.72rem/1.2 var(--font-sans, system-ui);
+  letter-spacing: 0.01em;
+  color: #fff6e4;
+  background: rgb(20 18 40 / 0.55);
+  border: 1px solid rgb(255 214 150 / 0.35);
+  border-radius: 999px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.4s;
+  backdrop-filter: blur(6px);
+}
+.world-drive {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 30;
+  padding: 0.55rem 0.9rem;
+  font: 500 0.8rem/1 var(--font-sans, system-ui);
+  color: #1b1530;
+  background: #ffd23f;
+  border-radius: 999px;
+  box-shadow: 0 6px 24px rgb(255 190 60 / 0.25);
+  cursor: pointer;
+}
+.world-drive:hover { background: #ffe07a; }
+.world-drive:focus-visible,
+.world-hud button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+html[data-driving="on"] { overflow: hidden; }
+html[data-driving="on"] .portfolio > main,
+html[data-driving="on"] .portfolio > footer,
+html[data-driving="on"] .site-header,
+html[data-driving="on"] .dev-dock,
+html[data-driving="on"] .music { opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+.world-hud { position: fixed; inset: 0; z-index: 40; pointer-events: none; color: #fff6e4; font: 500 0.82rem/1.4 var(--font-sans, system-ui); }
+.world-hud > * { pointer-events: auto; }
+.world-hud__hint { position: absolute; left: 50%; top: 1.25rem; transform: translateX(-50%); padding: 0.45rem 0.85rem; background: rgb(20 18 40 / 0.6); border-radius: 999px; backdrop-filter: blur(8px); }
+.world-hud__near { position: absolute; left: 50%; bottom: 6rem; transform: translateX(-50%); padding: 0.6rem 1rem; color: #1b1530; background: #ffd23f; border-radius: 999px; cursor: pointer; }
+.world-hud__exit { position: absolute; right: 1.25rem; top: 1.25rem; padding: 0.45rem 0.85rem; background: rgb(20 18 40 / 0.6); border: 1px solid rgb(255 255 255 / 0.25); border-radius: 999px; cursor: pointer; }
+.world-hud__pad { position: absolute; right: 1.25rem; bottom: 1.25rem; display: grid; grid-template-columns: repeat(3, 3rem); grid-template-rows: repeat(2, 3rem); gap: 0.35rem; }
+.world-hud__pad button { background: rgb(20 18 40 / 0.6); border: 1px solid rgb(255 255 255 / 0.2); border-radius: 0.75rem; color: #fff6e4; touch-action: none; }
+.world-hud__pad button:nth-child(1) { grid-area: 2 / 1; }
+.world-hud__pad button:nth-child(2) { grid-area: 1 / 2; }
+.world-hud__pad button:nth-child(3) { grid-area: 2 / 2; }
+.world-hud__pad button:nth-child(4) { grid-area: 2 / 3; }
+@media (pointer: fine) { .world-hud__pad { display: none; } }
+
+/* ── Mumbai dusk ──────────────────────────────────────────────────────────
+   Night ink, sodium streetlight orange, signal yellow for the one action,
+   paper white text. Each chapter opens as a title card over its place,
+   then the text slides up on a sheet of night glass. */
+:root {
+  --night: #0d0c1c;
+  --dusk: #3c3f78;
+  --sodium: #ff9a3c;
+  --beacon: #ffd23f;
+  --paper: #f4eee2;
+  --mist: #b9b2c9;
+  --glass: rgb(15 13 33 / 0.62);
+  --px: "JetBrains Mono", ui-monospace, monospace;
+  --ink-signal: var(--sodium);
+  --ink-butter: var(--beacon);
+}
+html[data-world="on"] .portfolio {
+  --fabric-text: var(--paper);
+  --fabric-text-mid: #d7d0e2;
+  --fabric-text-dim: var(--mist);
+  --fabric-line: rgb(255 255 255 / 0.1);
+  color: var(--paper);
+}
+html[data-world="on"] #hero { background: none; }
+/* a night scrim down the left, where the words live */
+html[data-world="on"] .portfolio > main::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(10 9 24 / 0.82) 0%, rgb(10 9 24 / 0.55) 34%, rgb(10 9 24 / 0) 62%),
+    linear-gradient(0deg, rgb(10 9 24 / 0.5), transparent 30%);
+}
+html[data-world="on"] .site-header::before { background: linear-gradient(rgb(10 9 24 / 0.7), transparent); backdrop-filter: none; }
+
+/* chapter = arrival title card, then a glass sheet */
+html[data-world="on"] .chapter { padding-top: 62vh; padding-bottom: 18vh; }
+html[data-world="on"] .chapter > header {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  margin-bottom: 40vh;
+  padding: 0;
+  border: 0;
+}
+html[data-world="on"] .portfolio main .chapter > header { border: 0; padding: 0; }
+html[data-world="on"] .chapter > header h2 {
+  font: 600 clamp(40px, 7vw, 96px)/0.92 Geist, sans-serif;
+  letter-spacing: -0.045em;
+  color: var(--paper);
+  text-shadow: 0 2px 30px rgb(0 0 0 / 0.45);
+}
+html[data-world="on"] .portfolio main .chapter > header::before {
+  order: -1;
+  width: auto;
+  height: auto;
+  display: block;
+  background: none;
+  align-self: start;
+  font: 500 13px/1.4 var(--px);
+  letter-spacing: 0.02em;
+  color: var(--sodium);
+}
+html[data-world="on"] .chapter > header small { color: var(--mist); }
+html[data-world="on"] .portfolio main [data-place="city"] > header::before { content: "Mumbai, from above, 6:52 pm"; }
+html[data-world="on"] .portfolio main [data-place="jio"] > header::before { content: "Reliance Corporate Park, Ghansoli, 7:10 pm"; }
+html[data-world="on"] .portfolio main [data-place="kjsce"] > header::before { content: "KJSCE, Vidyavihar. Room 112, 11:40 pm"; }
+html[data-world="on"] .portfolio main [data-place="apmc"] > header::before { content: "APMC market, Vashi, 5:30 am"; }
+html[data-world="on"] .portfolio main [data-place="home"] > header::before { content: "Home, the desk by the window, 1:15 am"; }
+
+/* the sheet the words sit on: night glass, no boxes inside it */
+html[data-world="on"] .chapter > :not(header) {
+  position: relative;
+}
+html[data-world="on"] .chapter > :not(header):not(.gig):not(.reel)::before {
+  content: "";
+  position: absolute;
+  inset: -28px -32px;
+  z-index: -1;
+  border-radius: 20px;
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+html[data-world="on"] .chapter > :not(header) + :not(header) { margin-top: 72px; }
+html[data-world="on"] .portfolio .chapter a { color: var(--paper); text-decoration-color: rgb(255 154 60 / 0.6); }
+html[data-world="on"] .portfolio .chapter a:hover { color: var(--sodium); }
+html[data-world="on"] .portfolio .hero-copy h1 em,
+html[data-world="on"] .portfolio .story em,
+html[data-world="on"] .portfolio .chapter h3 em { color: var(--sodium); }
+html[data-world="on"] .hero-copy { text-shadow: 0 1px 18px rgb(0 0 0 / 0.5); }
+
+/* Room 112 is a small room: a small poster, a short run */
+.gig { height: calc(var(--count) * 24vh + 100vh); }
+.gig__pin { grid-template-columns: minmax(190px, 230px) 1fr; }
+.gig__poster { padding: 16px 15px 13px; }
+.gig__poster h3 { font-size: 38px; }
+.gig__poster h3 span { font-size: 64px; -webkit-text-stroke-width: 1.5px; }
+.gig__setlist { font-size: 13px; }
+.stub { width: clamp(180px, 17vw, 230px); }
+/* the photo reel, smaller and quicker */
+.reel { height: calc(var(--count) * 42vh + 30vh); }
+.reel__card { width: clamp(170px, 19vw, 270px); }
+
+@media (max-width: 800px) {
+  html[data-world="on"] .chapter { padding-top: 48vh; }
+  html[data-world="on"] .chapter > header { margin-bottom: 30vh; }
+  html[data-world="on"] .portfolio > main::before {
+    background: linear-gradient(0deg, rgb(10 9 24 / 0.85), rgb(10 9 24 / 0.35) 60%, rgb(10 9 24 / 0.15));
+  }
+  html[data-world="on"] .chapter > :not(header):not(.gig):not(.reel)::before { inset: -18px -14px; }
+}

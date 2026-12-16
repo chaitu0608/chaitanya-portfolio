@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Dialog } from "@/components/fabricui/dialog";
 import { Button } from "@/components/fabricui/button";
-import { scrollToTarget } from "@/lib/scroll/lenis";
+import { scrollToTarget } from "@/lib/scroll/scroll";
 import { RESUME_PATH } from "@/data/links";
 
 // A small dock pinned to the bottom of the page: jump between chapters,

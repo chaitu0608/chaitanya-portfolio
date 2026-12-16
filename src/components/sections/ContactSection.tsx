@@ -133,7 +133,7 @@ function saveDrawing(png: string) {
 export function ContactSection() {
   const [revealed, setRevealed] = useState(false);
   return (
-    <section id="contact" className="chapter mx-auto max-w-6xl">
+    <section id="contact" className="chapter mx-auto max-w-6xl" data-place="city">
       <header>
         <h2>06 // contact</h2>
         <Badge variant="success" dot>

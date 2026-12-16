@@ -1,15 +1,9 @@
 import { SpecFrame } from "@/components/ui/SpecFrame";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { COMPANY_PLACE } from "@/world/mumbai/places";
 import { Accordion, AccordionItem } from "@/components/fabricui/accordion";
 import { Scrubber } from "@/components/fabricui/scrubber";
 import { experiences, education } from "@/data/portfolio";
-
-const scenes: Record<string, string> = {
-  RxGPT: "rx",
-  "Jio Platforms Limited": "towers",
-  "KJSCE CodeCell": "codecell",
-  "Fresh@Home": "market",
-};
 
 const timeline = [
   ...experiences.map((r) => ({
@@ -32,7 +26,10 @@ export function ExperienceSection() {
   const [active, setActive] = useState(0);
   const [expanded, setExpanded] = useState(true);
   const current = timeline[active];
-  const scene = scenes[current.id] ?? "campus";
+  const place = COMPANY_PLACE[current.id] ?? "kjsce";
+  useEffect(() => {
+    dispatchEvent(new Event("world:refresh"));
+  }, [place]);
   function select(index: number) {
     setExpanded(index >= 0);
     if (index >= 0) {
@@ -45,7 +42,7 @@ export function ExperienceSection() {
     }
   }
   return (
-    <section id="experience" className="chapter mx-auto max-w-6xl">
+    <section id="experience" className="chapter mx-auto max-w-6xl" data-place={place}>
       <header>
         <h2>02 // experience</h2>
         <small>
@@ -62,13 +59,6 @@ export function ExperienceSection() {
             </small>
           }
         >
-          {/* Jio shows the Blender render (towers-v2) rather than the live wireframe plinth. */}
-          <div className="diorama" key={scene} data-plinth={scene === "towers" ? undefined : scene}>
-            <img src={`/studio/${scene === "towers" ? "towers-v2" : scene}.webp`} width="960" height="730" loading="lazy" decoding="async" alt={current.title + " miniature"} />
-            {scene === "rx" && <svg viewBox="0 0 960 730" className="pulse" aria-hidden="true">
-              <path d="M357 160l35 17 10 -9 9 15 21 10 12 -45 14 78 10 -19 15 8 16 -5 18 21 53 27"/>
-            </svg>}
-          </div>
           <Scrubber
             items={timeline}
             orientation="horizontal"

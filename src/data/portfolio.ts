@@ -9,26 +9,26 @@ import { MEET_URL, RESUME_PATH } from "@/data/links";
 /** Cloudinary-hosted static assets (migrated from public/) */
 export const cloudinaryAssets = {
   og: "https://www.cdhamdhere.xyz/og.png",
-  jio: "https://res.cloudinary.com/dlejfav7z/image/upload/v1780658902/jio_w3g71c.png",
+  jio: "https://res.cloudinary.com/dlejfav7z/image/upload/f_auto,q_auto,w_1000,c_limit/v1780658902/jio_w3g71c.png",
   rxgpt:
-    "https://res.cloudinary.com/dlejfav7z/image/upload/v1782286508/T09CL6WUBNU-U09CL6WUC1E-cf6b1918ac92-512_zvbvns.jpg",
+    "https://res.cloudinary.com/dlejfav7z/image/upload/f_auto,q_auto,w_1000,c_limit/v1782286508/T09CL6WUBNU-U09CL6WUC1E-cf6b1918ac92-512_zvbvns.jpg",
   codecell:
-    "https://res.cloudinary.com/dlejfav7z/image/upload/v1780658847/codecell_vipmzf.png",
+    "https://res.cloudinary.com/dlejfav7z/image/upload/f_auto,q_auto,w_1000,c_limit/v1780658847/codecell_vipmzf.png",
   padhle:
-    "https://res.cloudinary.com/dlejfav7z/image/upload/v1780658989/padhle_c9ruf7.png",
+    "https://res.cloudinary.com/dlejfav7z/image/upload/f_auto,q_auto,w_1000,c_limit/v1780658989/padhle_c9ruf7.png",
   starQuest:
-    "https://res.cloudinary.com/dlejfav7z/image/upload/v1780659033/StarQuest_myyvff.jpg",
+    "https://res.cloudinary.com/dlejfav7z/image/upload/f_auto,q_auto,w_1000,c_limit/v1780659033/StarQuest_myyvff.jpg",
   trustwipe:
-    "https://res.cloudinary.com/dlejfav7z/image/upload/v1780659095/trustwipe_jnfpug.jpg",
+    "https://res.cloudinary.com/dlejfav7z/image/upload/f_auto,q_auto,w_1000,c_limit/v1780659095/trustwipe_jnfpug.jpg",
   tutelage:
-    "https://res.cloudinary.com/dlejfav7z/image/upload/v1780659130/tutelage_ddgcra.png",
+    "https://res.cloudinary.com/dlejfav7z/image/upload/f_auto,q_auto,w_1000,c_limit/v1780659130/tutelage_ddgcra.png",
   vertexSimulator:
-    "https://res.cloudinary.com/dlejfav7z/image/upload/v1780659152/Vertex-Simulator_qmgeh3.png",
+    "https://res.cloudinary.com/dlejfav7z/image/upload/f_auto,q_auto,w_1000,c_limit/v1780659152/Vertex-Simulator_qmgeh3.png",
   shieldeye:
-    "https://res.cloudinary.com/dlejfav7z/image/upload/v1780659718/shieldeye_pxr70b.png",
+    "https://res.cloudinary.com/dlejfav7z/image/upload/f_auto,q_auto,w_1000,c_limit/v1780659718/shieldeye_pxr70b.png",
   zkMultiCloud:
-    "https://res.cloudinary.com/dlejfav7z/image/upload/v1780666318/Screenshot_2026-06-05_at_7.01.23_PM_zxo7rg.png",
-  verifyr: "/verifyr-preview.png",
+    "https://res.cloudinary.com/dlejfav7z/image/upload/f_auto,q_auto,w_1000,c_limit/v1780666318/Screenshot_2026-06-05_at_7.01.23_PM_zxo7rg.png",
+  verifyr: "/verifyr-preview.webp",
 } as const;
 
 /** GitHub social preview for projects without a custom thumbnail */

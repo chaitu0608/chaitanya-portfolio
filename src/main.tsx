@@ -1,7 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { inject } from "@vercel/analytics";
 import App from "./App.tsx";
-import "lenis/dist/lenis.css";
 import "./index.css";
 
 inject();

@@ -26,3 +26,4 @@ dist-ssr
 *.sln
 *.sw?
 page-check/
+assets/blender/_cache/

@@ -51,7 +51,7 @@ const filters = groups.map(({ label, ids }) => ({
 
 export function SkillsSection() {
   return (
-    <section id="skills" className="chapter mx-auto max-w-6xl">
+    <section id="skills" className="chapter mx-auto max-w-6xl" data-place="home">
       <header>
         <h2>04 // skills</h2>
         <small>

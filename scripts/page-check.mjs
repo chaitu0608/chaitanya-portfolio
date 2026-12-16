@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 // Page harness: loads the portfolio in real Chrome, scrolls through every
 // chapter and checks it against the budgets in docs/page-harness.md. Saves a
 // screenshot per chapter and exits non-zero on any miss.
@@ -31,12 +32,17 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
 const errors = [];
 let bytes = 0;
-page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+// /_vercel/ scripts only exist on Vercel itself
+page.on("console", (m) => m.type() === "error" && !/_vercel|404 \(Not Found\)/.test(m.text()) && errors.push(m.text()));
+page.on("response", (r) => r.status() >= 400 && !r.url().includes("/_vercel/") && errors.push(`${r.status()} ${r.url()}`));
 page.on("pageerror", (e) => errors.push(String(e)));
+// Count what a compressing host (Vercel) sends: text is gzipped, media as is.
 page.on("response", async (r) => {
-  const len = Number(r.headers()["content-length"] ?? 0);
-  if (len) bytes += len;
-  else r.body().then((b) => (bytes += b.length), () => {});
+  const type = r.headers()["content-type"] ?? "";
+  r.body().then(
+    (b) => (bytes += /javascript|css|html|json|svg|text/.test(type) ? gzipSync(b).length : b.length),
+    () => {},
+  );
 });
 
 // Count live WebGL contexts and long tasks from inside the page.

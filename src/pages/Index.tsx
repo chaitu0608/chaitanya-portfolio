@@ -1,8 +1,5 @@
-import { SwarmIntro } from "@/components/SwarmIntro";
-import { ScrollPen } from "@/components/ScrollPen";
 import { DevDock } from "@/components/DevDock";
-import { useLenisScroll } from "@/hooks/useLenisScroll";
-import { scrollToTarget } from "@/lib/scroll/lenis";
+import { scrollToTarget } from "@/lib/scroll/scroll";
 import { useChapterMotion } from "@/hooks/useChapterMotion";
 
 import { useSectionSpy } from "@/components/log/useSectionSpy";
@@ -20,7 +17,7 @@ import {
 import { AboutSection, SocialLinks } from "@/components/sections/AboutSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Avatar } from "@/components/fabricui/avatar";
 import { Button, ButtonLink } from "@/components/fabricui/button";
 import { Badge } from "@/components/fabricui/badge";
@@ -28,42 +25,10 @@ import { CommandMenu } from "@/components/fabricui/command";
 import { TooltipProvider } from "@/components/fabricui/tooltip";
 import { FORTUNES } from "@/components/log/fortunes";
 import { getResumePath } from "@/lib/resume";
-import { onIdle } from "@/lib/idle";
 
-const DesktopSpaceStage = lazy(() =>
-  import("@/components/three/DesktopSpaceStage").then((m) => ({
-    default: m.DesktopSpaceStage,
-  })),
+const MumbaiWorld = lazy(() =>
+  import("@/world/mumbai/MumbaiWorld").then((m) => ({ default: m.MumbaiWorld })),
 );
-const PlinthWorld = lazy(() =>
-  import("@/world/PlinthWorld").then((m) => ({ default: m.PlinthWorld })),
-);
-/** Mounts children once any element matching `selector` comes within about
- *  one and a half screens, so the chapter WebGL world and its code stay off
- *  the critical path of the first paint. */
-function WhenNear({ selector, children }: { selector: string; children: ReactNode }) {
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    if (near) return;
-    const targets = document.querySelectorAll(selector);
-    if (!targets.length) return;
-    // Mount in the first idle moment after load, so the WebGL setup never
-    // lands in the middle of a scroll; proximity is only the fallback.
-    const cancelIdle = onIdle(() => setNear(true), 4000);
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) setNear(true);
-      },
-      { rootMargin: "150% 0px" },
-    );
-    targets.forEach((t) => io.observe(t));
-    return () => {
-      io.disconnect();
-      cancelIdle();
-    };
-  }, [near, selector]);
-  return near ? <>{children}</> : null;
-}
 
 const sections = [
   "about",
@@ -99,16 +64,8 @@ function Navbar({ active }: { active: string }) {
           </Avatar>
           <span className="brand-name">chaitu0608</span>
         </a>
-        {active === "hero" ? (
-          <Button variant="ghost" onClick={() => {
-            if (document.querySelector(".workstation")) window.dispatchEvent(new Event("desktop-open"));
-            else scrollToTarget("#about");
-          }}>Index</Button>
-        ) : (
-          <Button variant="ghost" onClick={() => {
-            window.dispatchEvent(new Event("desktop-return"));
-            scrollToTarget(0);
-          }}>↩ Desk</Button>
+        {active !== "hero" && (
+          <Button variant="ghost" onClick={() => scrollToTarget(0)}>↑ Sea link</Button>
         )}
         <div className="nav-links">
           {sections.map(({ id, label }) => (
@@ -141,7 +98,7 @@ function Navbar({ active }: { active: string }) {
 
 function Hero() {
   return (
-    <section id="hero" className="relative isolate">
+    <section id="hero" className="relative isolate" data-place="sealink">
       <div className="hero-grid mx-auto max-w-6xl">
         <div className="hero-copy">
           {/* Who, kept small: the line is the headline, not the name. */}
@@ -182,18 +139,9 @@ function Hero() {
           </div>
           <SocialLinks />
         </div>
-        <div className="pass desk-stage">
-          <Suspense fallback={<img className="workstation-poster" src="/studio/desk/desk-poster.webp" alt="" />}>
-            <DesktopSpaceStage />
-          </Suspense>
-        </div>
       </div>
-      {/* Placeholder strip: photo and "now" slots, filled when photos arrive. */}
+      {/* Where I am now, in one line under the headline. */}
       <div className="hero-foot mx-auto max-w-6xl" aria-label="At a glance">
-        <figure className="px-slot" data-slot="photo">
-          <span className="px-slot__mark" aria-hidden="true" />
-          <figcaption>photo · coming soon</figcaption>
-        </figure>
         <dl className="hero-foot__facts">
           <div>
             <dt>now</dt>
@@ -266,12 +214,9 @@ function Footer() {
 
 export default function Index() {
   useChapterMotion();
-  useLenisScroll(true);
   const active = useSectionSpy(ids);
   return (
     <TooltipProvider className="fui portfolio font-mono">
-      <SwarmIntro />
-      <ScrollPen />
       <Navbar active={active} />
       <main data-chapter={active}>
         <Hero />
@@ -283,11 +228,9 @@ export default function Index() {
         <ContactSection />
       </main>
       <Footer />
-      <WhenNear selector="[data-plinth]">
-        <Suspense fallback={null}>
-          <PlinthWorld />
-        </Suspense>
-      </WhenNear>
+      <Suspense fallback={null}>
+        <MumbaiWorld />
+      </Suspense>
       <DevDock active={active} />
       <MusicPill />
       <Toaster />
