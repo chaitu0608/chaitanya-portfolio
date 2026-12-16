@@ -2646,7 +2646,7 @@ html[data-driving="on"] { overflow: hidden; }
 html[data-driving="on"] .portfolio > main,
 html[data-driving="on"] .portfolio > footer,
 html[data-driving="on"] .site-header,
-html[data-driving="on"] .dev-dock,
+html[data-driving="on"] .dock,
 html[data-driving="on"] .music { opacity: 0; pointer-events: none; transition: opacity 0.4s; }
 .world-hud { position: fixed; inset: 0; z-index: 40; pointer-events: none; color: #fff6e4; font: 500 0.82rem/1.4 var(--font-sans, system-ui); }
 .world-hud > * { pointer-events: auto; }
@@ -2776,4 +2776,8 @@ html[data-world="on"] .hero-copy { text-shadow: 0 1px 18px rgb(0 0 0 / 0.5); }
     background: linear-gradient(0deg, rgb(10 9 24 / 0.85), rgb(10 9 24 / 0.35) 60%, rgb(10 9 24 / 0.15));
   }
   html[data-world="on"] .chapter > :not(header):not(.gig):not(.reel)::before { inset: -18px -14px; }
+}
+@media (max-width: 800px) {
+  .world-drive { bottom: calc(1.25rem + 64px); left: 50%; transform: translateX(-50%); }
+  .world-labels { display: none; }
 }

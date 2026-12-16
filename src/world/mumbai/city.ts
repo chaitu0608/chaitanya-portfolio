@@ -35,6 +35,9 @@ export function onLand(x: number, z: number) {
   return inPoly([x, z], ISLAND) || inPoly([x, z], NAVI);
 }
 
+/** Drive mode: towers near the camera or the rickshaw step aside. */
+export const DRIVE = { on: { value: 0 }, focus: { value: new THREE.Vector3() } };
+
 // small deterministic random
 let seed = 7;
 const rnd = () => {
@@ -272,6 +275,8 @@ function towers() {
   const mat = new THREE.MeshStandardMaterial({ color: "#5b5866", roughness: 0.75, metalness: 0.1 });
   const rand = new Float32Array(items.length);
   mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uDrive = DRIVE.on;
+    sh.uniforms.uFocus = DRIVE.focus;
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nattribute float aRand;\nvarying float vRand;\nvarying vec3 vWp;\nvarying vec3 vWn;")
       .replace(
@@ -279,7 +284,12 @@ function towers() {
         "#include <worldpos_vertex>\nvRand = aRand;\nvWp = (modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\nvWn = normalize(mat3(modelMatrix*instanceMatrix)*objectNormal);",
       );
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying float vRand;\nvarying vec3 vWp;\nvarying vec3 vWn;\n${HASH}`)
+      .replace("#include <common>", `#include <common>\nvarying float vRand;\nvarying vec3 vWp;\nvarying vec3 vWn;\nuniform float uDrive;\nuniform vec3 uFocus;\n${HASH}`)
+      .replace(
+        "#include <clipping_planes_fragment>",
+        `#include <clipping_planes_fragment>
+        if (uDrive > 0.5 && (distance(vWp.xz, cameraPosition.xz) < 2.6 || distance(vWp.xz, uFocus.xz) < 1.6)) discard;`,
+      )
       .replace(
         "#include <emissivemap_fragment>",
         /* glsl */ `#include <emissivemap_fragment>

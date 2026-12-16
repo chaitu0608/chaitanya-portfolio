@@ -13,7 +13,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 import { HorizontalTiltShiftShader } from "three/addons/shaders/HorizontalTiltShiftShader.js";
 import { VerticalTiltShiftShader } from "three/addons/shaders/VerticalTiltShiftShader.js";
-import { buildCity, onLand, type City } from "./city";
+import { buildCity, DRIVE, onLand, type City } from "./city";
 import { PLACES, type PlaceId } from "./places";
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -121,7 +121,7 @@ export class MumbaiEngine {
     this.rickshaw.visible = false;
     this.headlight = new THREE.PointLight("#ffd9a0", 0, 6, 2);
     this.rickshaw.add(this.headlight);
-    this.headlight.position.set(0.5, 0.3, 0);
+    this.headlight.position.set(0.9, 0.35, 0);
     this.city.scene.add(this.rickshaw);
 
     this.composer = new EffectComposer(this.renderer);
@@ -204,11 +204,14 @@ export class MumbaiEngine {
     if (on === d.on) return;
     d.on = on;
     this.rickshaw.visible = on;
-    this.headlight.intensity = on ? 3 : 0;
+    this.headlight.intensity = on ? 1.5 : 0;
+    DRIVE.on.value = on ? 1 : 0;
     if (on) {
-      // start on the road by the sea link, facing north
-      d.pos.set(-70, 0.12, 52);
+      // start on the Worli seaface, the sea link ahead on the left
+      const [sx, sz] = [-85.5, 60];
+      d.pos.set(sx, 0.12, sz);
       d.yaw = Math.PI / 2;
+      this.camera.position.set(sx - 4, 3, sz + 3);
       d.speed = 0;
     } else {
       this.setPlace(this.place, this.opts.reducedMotion ? 0 : 1.4);
@@ -316,6 +319,8 @@ export class MumbaiEngine {
       const height = this.camera.position.y;
       const tilt = THREE.MathUtils.clamp((height - 4) / 30, 0, 1);
       this.tiltH.enabled = this.tiltV.enabled = tilt > 0.05;
+      // street level wants less glow than the view from above
+      this.bloom.strength = 0.3 + 0.35 * THREE.MathUtils.clamp((height - 2) / 20, 0, 1);
       this.tiltH.uniforms.h.value = (tilt * 2.2) / this.renderer.domElement.width;
       this.tiltV.uniforms.v.value = (tilt * 2.2) / this.renderer.domElement.height;
       const nearPlace = this.place;
@@ -383,13 +388,15 @@ export class MumbaiEngine {
     d.pos.y = this.onBridge(d.pos.x, d.pos.z) && !onLand(d.pos.x, d.pos.z) ? 0.62 : 0.12;
     this.rickshaw.position.lerp(d.pos, 1 - Math.exp(-dt * 20));
     this.rickshaw.rotation.y = d.yaw;
+    DRIVE.focus.value.copy(this.rickshaw.position);
     this.rickshaw.rotation.z = -steer * 0.06 * Math.min(1, Math.abs(d.speed) / max);
     // chase camera
     const back = new THREE.Vector3(-Math.cos(d.yaw), 0, Math.sin(d.yaw));
-    const want = d.pos.clone().addScaledVector(back, 3.4).add(new THREE.Vector3(0, 1.6, 0));
+    const want = d.pos.clone().addScaledVector(back, 5.2).add(new THREE.Vector3(0, 2.4, 0));
     this.camera.position.lerp(want, 1 - Math.exp(-dt * 4));
     this.eye.copy(this.camera.position);
-    this.look.copy(d.pos).add(new THREE.Vector3(0, 0.4, 0));
+    // look a little ahead of the rickshaw, so the road opens up
+    this.look.copy(d.pos).addScaledVector(back, -2.5).add(new THREE.Vector3(0, 0.3, 0));
     this.camera.lookAt(this.look);
     // tell the page which place is close
     let near: PlaceId | null = null;
@@ -431,34 +438,68 @@ export class MumbaiEngine {
   }
 }
 
-/** A toy-scale auto-rickshaw: black body, yellow hood, three wheels. */
+/** A toy-scale auto-rickshaw: green tub, yellow rounded canopy, narrow
+ *  nose with one headlamp, open sides, three wheels. */
 function makeRickshaw() {
   const g = new THREE.Group();
-  const black = new THREE.MeshStandardMaterial({ color: "#151515", roughness: 0.5, metalness: 0.3 });
-  const yellow = new THREE.MeshStandardMaterial({ color: "#f2c230", roughness: 0.45 });
-  const green = new THREE.MeshStandardMaterial({ color: "#1f6b3a", roughness: 0.5 });
+  const black = new THREE.MeshStandardMaterial({ color: "#1a1a1a", roughness: 0.5, metalness: 0.3 });
+  const yellow = new THREE.MeshStandardMaterial({ color: "#f2c230", roughness: 0.4, emissive: new THREE.Color("#3a2a05"), emissiveIntensity: 1, side: THREE.DoubleSide });
+  const green = new THREE.MeshStandardMaterial({ color: "#2f8a4c", roughness: 0.4, emissive: new THREE.Color("#0c2a16"), emissiveIntensity: 1 });
   const tyre = new THREE.MeshStandardMaterial({ color: "#0b0b0b", roughness: 0.9 });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.2, 0.36), green);
-  body.position.y = 0.18;
-  g.add(body);
-  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.3, 0.2), green);
-  nose.position.set(0.36, 0.26, 0);
+  // tub: wide at the back seat, tapering to the nose
+  const tubShape = new THREE.Shape();
+  tubShape.moveTo(-0.32, -0.19);
+  tubShape.lineTo(0.12, -0.19);
+  tubShape.lineTo(0.42, -0.08);
+  tubShape.lineTo(0.42, 0.08);
+  tubShape.lineTo(0.12, 0.19);
+  tubShape.lineTo(-0.32, 0.19);
+  tubShape.closePath();
+  const tub = new THREE.Mesh(new THREE.ExtrudeGeometry(tubShape, { depth: 0.16, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2 }), green);
+  tub.rotation.x = -Math.PI / 2;
+  tub.position.y = 0.1;
+  g.add(tub);
+  // nose panel up to the windscreen
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.17), green);
+  nose.position.set(0.4, 0.36, 0);
   g.add(nose);
-  const hood = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.06, 0.4), yellow);
-  hood.position.set(-0.02, 0.56, 0);
-  g.add(hood);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.28, 0.38), black);
-  back.position.set(-0.3, 0.41, 0);
-  g.add(back);
-  for (const [x, z] of [[0.38, 0], [-0.24, 0.17], [-0.24, -0.17]]) {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.05, 14), tyre);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.15), new THREE.MeshStandardMaterial({ color: "#0c1220", roughness: 0.05, metalness: 0.6 }));
+  screen.position.set(0.37, 0.53, 0);
+  screen.rotation.y = Math.PI / 2;
+  g.add(screen);
+  // rounded canopy: half a cylinder running front to back
+  const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.72, 20, 1, true, 0, Math.PI), yellow);
+  canopy.rotation.z = Math.PI / 2;
+  canopy.position.set(0.03, 0.56, 0);
+  g.add(canopy);
+  const backPanel = new THREE.Mesh(new THREE.CircleGeometry(0.21, 20, 0, Math.PI), black);
+  backPanel.rotation.y = -Math.PI / 2;
+  backPanel.position.set(-0.33, 0.56, 0);
+  g.add(backPanel);
+  // posts holding the canopy
+  for (const [x, z] of [[0.36, 0.09], [0.36, -0.09], [-0.31, 0.19], [-0.31, -0.19]]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.32, 6), black);
+    post.position.set(x, 0.42, z);
+    g.add(post);
+  }
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.34), black);
+  seat.position.set(-0.2, 0.3, 0);
+  g.add(seat);
+  for (const [x, z] of [[0.36, 0], [-0.22, 0.2], [-0.22, -0.2]]) {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.05, 16), tyre);
     w.rotation.x = Math.PI / 2;
     w.position.set(x, 0.08, z);
     g.add(w);
   }
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 3.4, 2.4), toneMapped: false }));
-  lamp.position.set(0.44, 0.34, 0);
+  lamp.position.set(0.44, 0.38, 0);
   g.add(lamp);
+  const tail = new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 0.4, 0.3), toneMapped: false });
+  for (const z of [0.14, -0.14]) {
+    const t = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.04, 0.05), tail);
+    t.position.set(-0.34, 0.2, z);
+    g.add(t);
+  }
   g.scale.setScalar(1.4);
   return g;
 }
