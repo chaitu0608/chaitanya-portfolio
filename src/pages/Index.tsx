@@ -20,7 +20,6 @@ import {
 import { AboutSection, SocialLinks } from "@/components/sections/AboutSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
-import { WorldRoom } from "@/world/room/WorldRoom";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/fabricui/avatar";
 import { Button, ButtonLink } from "@/components/fabricui/button";
@@ -272,7 +271,6 @@ export default function Index() {
   return (
     <TooltipProvider className="fui portfolio font-mono">
       <SwarmIntro />
-      <WorldRoom />
       <ScrollPen />
       <Navbar active={active} />
       <main data-chapter={active}>

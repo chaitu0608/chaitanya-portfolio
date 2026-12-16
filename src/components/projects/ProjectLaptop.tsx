@@ -95,8 +95,6 @@ export function ProjectLaptop({ projects, metric, actions }: Props) {
     screenRef.current = screen;
     const start = () => {
       if (cancelled || stageRef.current) return;
-      // In the night room the bench shows the laptops: no second canvas.
-      if (document.documentElement.dataset.lights === "off") return;
       import("./laptop-stage")
         .then(({ LaptopStage }) => {
           if (cancelled) return;
@@ -121,17 +119,11 @@ export function ProjectLaptop({ projects, metric, actions }: Props) {
       { rootMargin: "200% 0px" },
     );
     io.observe(el);
-    // Turning the room lights on brings this laptop back as the picture.
-    const lights = new MutationObserver(() => {
-      if (document.documentElement.dataset.lights === "on") cancelIdle = onIdle(start, 600);
-    });
-    lights.observe(document.documentElement, { attributes: true, attributeFilter: ["data-lights"] });
     const onResize = () => stageRef.current?.resize();
     addEventListener("resize", onResize);
     return () => {
       cancelled = true;
       io.disconnect();
-      lights.disconnect();
       cancelIdle();
       removeEventListener("resize", onResize);
       stageRef.current?.dispose();
@@ -151,8 +143,6 @@ export function ProjectLaptop({ projects, metric, actions }: Props) {
   useEffect(() => {
     const p = projects[active];
     if (!p) return;
-    // Tell the room's bench (world mode) which project is being read.
-    dispatchEvent(new CustomEvent("room:bench", { detail: { projects, active } }));
     screenRef.current?.show(p, first.current);
     first.current = false;
     stageRef.current?.set({ tint: kindOf(p.type).shell });
