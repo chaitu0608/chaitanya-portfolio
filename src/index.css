@@ -5,6 +5,7 @@
 :root,
 [data-theme="dark"] {
   --signal: #48ffbd;
+  --starlight: #9ccbff;
   --coral: #ff675e;
   --orchid: #e095ff;
   --glass: linear-gradient(112deg, rgb(255 255 255 / 0.066), transparent 50%),
@@ -226,9 +227,9 @@ footer,
 }
 .hero-copy h1 {
   font-family: Geist, system-ui, sans-serif;
-  font-size: clamp(54px, 7.6vw, 108px);
-  line-height: 0.96;
-  letter-spacing: -0.075em;
+  font-size: clamp(34px, 3.9vw, 56px);
+  line-height: 1.02;
+  letter-spacing: -0.05em;
   font-weight: 600;
 }
 .intro {
@@ -296,7 +297,7 @@ footer p {
     padding: 18px 0 60px;
   }
   .hero-copy h1 {
-    font-size: clamp(44px, 15.5vw, 86px);
+    font-size: clamp(30px, 8.6vw, 46px);
   }
   .pass {
     grid-row: 1;
@@ -1137,7 +1138,7 @@ body {
   display: block;
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.035em;
   color: var(--signal);
 }
 
@@ -1606,8 +1607,7 @@ main {
   }
 }
 
-.night-sky,
-.pen-track {
+.night-sky {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -1616,21 +1616,6 @@ main {
 }
 .night-sky {
   z-index: 0;
-}
-.pen-track {
-  color: var(--signal);
-  z-index: 35;
-}
-.pen-track svg:nth-child(2) {
-  position: absolute;
-  top: 0;
-  left: 0;
-}
-.pen-track small {
-  position: absolute;
-  top: 88px;
-  right: 14px;
-  font-size: 11px;
 }
 [data-chapter="experience"],
 [data-chapter="projects"] {
@@ -1677,19 +1662,8 @@ footer {
   position: relative;
 }
 @media (max-width: 800px) {
-  .pen-track small {
-    display: none;
-  }
-  .pen-track {
-    opacity: 0.72;
-  }
   .contact-grid .sig__actions {
     max-width: 100%;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pen-track {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1730,4 +1704,704 @@ footer {
       }
     }
   }
+}
+
+/* Friday: the little orb guide. Colours come from --friday-accent (the section's --signal). */
+.friday {
+  --friday-accent: var(--signal);
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 45;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+  will-change: transform;
+}
+.friday__body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: pointer;
+  background:
+    radial-gradient(circle at 33% 26%, rgb(255 255 255 / 0.5) 0 7%, rgb(255 255 255 / 0.12) 16%, transparent 32%),
+    radial-gradient(circle at 50% 118%, color-mix(in srgb, var(--friday-accent) 60%, transparent) 0 24%, transparent 60%),
+    radial-gradient(circle at 50% 42%, #222624 0, #0d0f0e 60%, #050606 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    inset 0 -6px 10px color-mix(in srgb, var(--friday-accent) 30%, transparent),
+    0 0 20px color-mix(in srgb, var(--friday-accent) 26%, transparent),
+    0 8px 16px rgb(0 0 0 / 0.55);
+  transition: box-shadow 0.35s ease;
+}
+.friday__body:focus-visible {
+  outline: 2px solid var(--friday-accent);
+  outline-offset: 4px;
+}
+.friday[data-mood="happy"] .friday__body {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    inset 0 -7px 12px color-mix(in srgb, var(--friday-accent) 46%, transparent),
+    0 0 30px color-mix(in srgb, var(--friday-accent) 45%, transparent),
+    0 8px 16px rgb(0 0 0 / 0.55);
+}
+.friday__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding-bottom: 3px;
+}
+.friday__eye {
+  position: relative;
+  width: 7px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--friday-accent);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--friday-accent) 75%, transparent);
+  transition:
+    height 0.12s ease,
+    border-radius 0.2s ease,
+    transform 0.2s ease;
+}
+/* the little shine that makes them look alive */
+.friday__eye::after {
+  content: "";
+  position: absolute;
+  top: 1.5px;
+  left: 1.5px;
+  width: 2.4px;
+  height: 2.4px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.9);
+}
+.friday[data-mood="blink"] .friday__eye,
+.friday[data-mood="sleepy"] .friday__eye {
+  height: 2px;
+  border-radius: 2px;
+}
+.friday[data-mood="blink"] .friday__eye::after,
+.friday[data-mood="sleepy"] .friday__eye::after {
+  display: none;
+}
+.friday[data-mood="sleepy"] .friday__eye {
+  transform: translateY(2px);
+  opacity: 0.7;
+}
+/* happy: ^ ^ */
+.friday[data-mood="happy"] .friday__eye {
+  width: 8px;
+  height: 5px;
+  background: transparent;
+  box-shadow: none;
+  border: 2px solid var(--friday-accent);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  transform: translateY(-1px);
+}
+.friday[data-mood="happy"] .friday__eye::after {
+  display: none;
+}
+.friday__mouth {
+  position: absolute;
+  left: 50%;
+  top: 63%;
+  width: 6px;
+  height: 3px;
+  margin-left: -3px;
+  border: 1.6px solid var(--friday-accent);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  opacity: 0.8;
+  transition:
+    width 0.2s ease,
+    height 0.2s ease,
+    margin 0.2s ease;
+}
+.friday[data-mood="happy"] .friday__mouth {
+  width: 9px;
+  height: 5px;
+  margin-left: -4.5px;
+}
+.friday[data-mood="sleepy"] .friday__mouth {
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border: 1.4px solid var(--friday-accent);
+  border-radius: 50%;
+  opacity: 0.6;
+}
+.friday__cheek {
+  position: absolute;
+  top: 58%;
+  width: 6px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: rgb(255 140 170 / 0.45);
+  filter: blur(0.6px);
+  transition: opacity 0.25s ease;
+  opacity: 0.55;
+}
+.friday__cheek--l {
+  left: 7px;
+}
+.friday__cheek--r {
+  right: 7px;
+}
+.friday[data-mood="happy"] .friday__cheek {
+  opacity: 1;
+}
+.friday__ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1px solid var(--friday-accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.friday.is-poked .friday__ring {
+  animation: friday-ring 0.7s ease-out;
+}
+@keyframes friday-ring {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+.friday__bubble {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: calc(100% + 6px);
+  width: max-content;
+  max-width: 230px;
+  padding: 8px 12px;
+  border-radius: 14px 14px 14px 4px;
+  font: 500 13px/1.4 Geist, system-ui, sans-serif;
+  color: rgb(255 255 255 / 0.92);
+  background: rgb(18 20 19 / 0.82);
+  border: 1px solid color-mix(in srgb, var(--friday-accent) 30%, rgb(255 255 255 / 0.08));
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  transform-origin: bottom left;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+  pointer-events: none;
+}
+.friday__bubble[data-side="left"] {
+  left: auto;
+  right: calc(100% + 6px);
+  border-radius: 14px 14px 4px 14px;
+  transform-origin: bottom right;
+}
+/* at home above the time, she talks to the right, level with herself */
+.friday[data-mode="home"] .friday__bubble {
+  left: calc(100% + 10px);
+  right: auto;
+  bottom: auto;
+  top: 6px;
+  border-radius: 4px 14px 14px 14px;
+  transform-origin: top left;
+}
+/* thinking: three dots before the words */
+.friday__dots {
+  display: none;
+  gap: 4px;
+  padding: 3px 0;
+}
+.friday__bubble[data-thinking="true"] .friday__dots {
+  display: inline-flex;
+}
+.friday__bubble[data-thinking="true"] > span:first-child {
+  display: none;
+}
+.friday__dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--friday-accent);
+  opacity: 0.35;
+  animation: friday-dot 0.9s ease-in-out infinite;
+}
+.friday__dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.friday__dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes friday-dot {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+.friday__bubble[data-show="true"] {
+  opacity: 1;
+  transform: none;
+}
+.friday__bubble span:empty::before {
+  content: "\200b";
+}
+.friday-home {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 18px;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .friday__bubble {
+    transition: opacity 0.2s ease;
+    transform: none;
+  }
+}
+@media print {
+  .friday {
+    display: none;
+  }
+}
+
+/* ---------- Boxes: square, thin edge, nothing inside ---------- */
+/* every button on the site keeps its square box but loses the fill, so the stars show through */
+.portfolio .fui-btn,
+.portfolio .cmd-trigger,
+.portfolio .jump button,
+.portfolio .music .fui-btn {
+  background: transparent;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 0;
+  box-shadow: none;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .portfolio .fui-btn:hover,
+  .portfolio .cmd-trigger:hover,
+  .portfolio .jump button:hover {
+    border-color: var(--signal);
+    color: var(--signal);
+  }
+}
+.portfolio .fui-btn--primary {
+  border-color: color-mix(in srgb, var(--signal) 55%, transparent);
+}
+/* hero: the same boxes, a little larger */
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  background: transparent;
+  font: 500 13.5px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: -0.01em;
+  color: var(--fabric-text-mid);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.hero-link:hover {
+  color: var(--fabric-text);
+  border-color: rgb(255 255 255 / 0.5);
+}
+.hero-link--primary {
+  color: var(--fabric-text);
+  border-color: color-mix(in srgb, var(--signal) 55%, transparent);
+}
+.hero-link--primary:hover {
+  color: var(--signal);
+  border-color: var(--signal);
+}
+/* the main box wears a small mint dot that glows on hover */
+.hero-link__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--signal) 70%, transparent);
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+.hero-link:hover .hero-link__dot {
+  transform: scale(1.3);
+  box-shadow: 0 0 14px var(--signal);
+}
+.hero-link:focus-visible {
+  outline: 1px solid var(--signal);
+  outline-offset: 3px;
+}
+/* the links row: small marks and lowercase names, spaced, no separators */
+.social--plain {
+  gap: 6px 22px;
+  margin-top: 28px;
+}
+.social--plain a + a::before {
+  content: none;
+}
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 400 12.5px/1 "JetBrains Mono", ui-monospace, monospace;
+  color: var(--fabric-text-dim);
+  transition: color 0.2s ease;
+}
+.social-link svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  opacity: 0.75;
+}
+.social .social-link:hover {
+  color: var(--fabric-text);
+}
+.social-link:hover svg {
+  opacity: 1;
+  color: var(--signal);
+}
+/* the music button: plain text in the corner, bars that move while the playlist is open */
+.portfolio .music .music-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding: 0 12px;
+  background: transparent;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  font: 400 12.5px/1 "JetBrains Mono", ui-monospace, monospace;
+  color: var(--fabric-text-dim);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.portfolio .music .music-toggle:hover {
+  color: var(--fabric-text);
+  border-color: var(--signal);
+}
+.portfolio .music .music-toggle:focus-visible {
+  outline: 1px solid var(--signal);
+  outline-offset: 3px;
+}
+.music-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+.music-bars i {
+  width: 2px;
+  height: 4px;
+  background: var(--signal);
+  transition: height 0.2s ease;
+}
+.music-bars i:nth-child(2) {
+  height: 7px;
+}
+.music-bars i:nth-child(3) {
+  height: 5px;
+}
+.music[data-open="true"] .music-bars i {
+  animation: music-bar 0.9s ease-in-out infinite alternate;
+}
+.music[data-open="true"] .music-bars i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.music[data-open="true"] .music-bars i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+@keyframes music-bar {
+  from {
+    height: 3px;
+  }
+  to {
+    height: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music[data-open="true"] .music-bars i {
+    animation: none;
+  }
+}
+
+/* a faint nebula far behind the stars: mint and starlight clouds that drift very slowly */
+.nebula {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.nebula i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.5;
+  will-change: transform;
+  animation: nebula-drift 48s ease-in-out infinite alternate;
+}
+.nebula i:nth-child(1) {
+  width: 52vmax;
+  height: 38vmax;
+  left: 48%;
+  top: -14%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--signal) 16%, transparent), transparent);
+}
+.nebula i:nth-child(2) {
+  width: 60vmax;
+  height: 42vmax;
+  left: -22%;
+  top: 38%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--starlight) 15%, transparent), transparent);
+  animation-duration: 62s;
+  animation-delay: -20s;
+}
+.nebula i:nth-child(3) {
+  width: 40vmax;
+  height: 30vmax;
+  left: 60%;
+  top: 62%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--starlight) 10%, color-mix(in srgb, var(--signal) 6%, transparent)), transparent);
+  animation-duration: 74s;
+  animation-delay: -36s;
+}
+@keyframes nebula-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4vmax, -3vmax, 0) scale(1.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nebula i {
+    animation: none;
+  }
+}
+@media print {
+  .nebula {
+    display: none;
+  }
+}
+
+/* ---------- Moving border (after Aceternity's "Moving Border"): a light that runs round the box ---------- */
+@property --edge-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.hero-link,
+.portfolio .fui-btn,
+.portfolio .cmd-trigger,
+.portfolio .music .music-toggle {
+  position: relative;
+  isolation: isolate;
+}
+.hero-link::before,
+.portfolio .fui-btn::before,
+.portfolio .cmd-trigger::before,
+.portfolio .music .music-toggle::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--edge-angle),
+    transparent 0 70%,
+    color-mix(in srgb, var(--signal) 35%, transparent) 82%,
+    var(--signal) 90%,
+    transparent 96%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.hero-link--primary {
+  border-color: color-mix(in srgb, var(--signal) 45%, transparent);
+}
+/* every other box: the light runs only while you hover it */
+@media (hover: hover) and (pointer: fine) {
+  .hero-link:hover::before,
+  .portfolio .fui-btn:hover::before,
+  .portfolio .cmd-trigger:hover::before,
+  .portfolio .music .music-toggle:hover::before {
+    opacity: 1;
+    animation: edge-run 2.4s linear infinite;
+  }
+}
+@keyframes edge-run {
+  to {
+    --edge-angle: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-link::before,
+  .portfolio .fui-btn::before,
+  .portfolio .cmd-trigger::before,
+  .portfolio .music .music-toggle::before {
+    animation: none !important;
+  }
+}
+
+/* ---------- Quiet footer: one line ---------- */
+footer {
+  padding: 28px var(--gutter) 36px;
+  background: transparent;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  font-size: 12.5px;
+  color: var(--fabric-text-dim);
+}
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.foot a {
+  color: var(--fabric-text-dim);
+  transition: color 0.2s ease;
+}
+.foot a:hover {
+  color: var(--signal);
+}
+/* plain section titles: no striped marker before them */
+.chapter > header::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* ---------- About: open boxes, plain labels, mint accents ---------- */
+#about .frame {
+  background: none !important;
+  box-shadow: none;
+  border-color: rgb(255 255 255 / 0.1);
+  transition: border-color 0.25s ease;
+}
+#about .frame:hover {
+  border-color: color-mix(in srgb, var(--signal) 40%, transparent);
+}
+#about .frame-label {
+  background: transparent;
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 6px;
+  font:
+    500 13px/1.4 Geist,
+    sans-serif;
+  letter-spacing: 0;
+  color: var(--signal);
+}
+#about .frame-label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: 2px;
+  background: var(--signal);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--signal) 70%, transparent);
+  order: -1;
+  flex: none;
+}
+#about .frame-label {
+  justify-content: flex-start;
+}
+#about .chapter strong,
+#about strong {
+  color: var(--signal);
+  font-weight: 500;
+}
+#about blockquote {
+  font:
+    italic 400 24px/1.3 Georgia, "Times New Roman", serif;
+  border-left-color: var(--signal);
+}
+#about .tabpanel__body {
+  background: transparent;
+  border-color: rgb(255 255 255 / 0.1);
+}
+#about .profile dt {
+  font:
+    400 13px/1.6 Geist,
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fabric-text-dim);
+}
+#about .profile dd {
+  font:
+    400 14px/1.6 Geist,
+    sans-serif;
+  color: var(--fabric-text);
+}
+#about .profile > div + div {
+  border-top-color: rgb(255 255 255 / 0.07);
+}
+#about > header h2 {
+  color: var(--fabric-text);
+}
+#about > header h2::after {
+  content: ".";
+  color: var(--signal);
+}
+
+/* ---------- Hero name line ---------- */
+.hero-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin-bottom: 6px;
+  font:
+    500 17px/1.4 Geist,
+    sans-serif;
+  color: var(--fabric-text);
+}
+.hero-name__place {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fabric-text-mid);
+  font-weight: 400;
+}
+.hero-name__place svg {
+  width: 15px;
+  height: 15px;
+  color: var(--signal);
+}
+.hero .telemetry {
+  margin-bottom: 24px;
 }

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { FabricSim, CARD_W, CARD_H } from './id-card-cloth';
-import { buildCardTexturesSliced, buildStrapTexturesSliced, yieldToPage, CARD_TEXT } from './id-card-textures';
+import { buildCardTexturesSliced, buildStrapTexturesSliced, yieldToPage, CARD_TEXT, photoBox } from './id-card-textures';
 
 export { CARD_TEXT };
 
@@ -38,8 +38,16 @@ async function fontsReady(family) {
 export function createIdCard(stage, opts = {}) {
   const root = opts.root || stage;
   let text = { ...opts.text };
+  // how big the card sits in its box (1: the original frame; larger brings the camera in)
+  const cardScale = opts.scale || 1;
   let zoomOn = !!opts.zoom;
   const auto = !!opts.autoplay;
+  // spin: it turns now and then on its strap by itself (showing its back), and you can still grab it
+  const spin = !!opts.spin && !auto;
+  const turntable = new THREE.Group();
+  const turning = { on: false, x: 0, t: 0, v: 0 };
+  const localRay = new THREE.Ray();
+  const invTurn = new THREE.Matrix4();
   const grabOn = !auto;
   const dropIn = opts.entrance !== false;
   let destroyed = false;
@@ -68,6 +76,7 @@ export function createIdCard(stage, opts = {}) {
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
+  scene.add(turntable);
 
   // the soft studio light the cloth reflects: baked in init(), a step of its own (it compiles shaders)
   let pmrem = null, envRT = null;
@@ -89,10 +98,10 @@ export function createIdCard(stage, opts = {}) {
   function frame() {
     // keep the card comfortably framed on narrow screens
     const aspect = view.w / view.h;
-    const needW = CARD_W * 2.1;
+    const needW = (CARD_W * 2.1) / cardScale;
     const fovH = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect);
     const distW = needW / 2 / Math.tan(fovH / 2);
-    fitZ = Math.max(34, distW);
+    fitZ = Math.max(34 / cardScale, distW);
     // zoom off: always the comfortable frame (34 unless the box is narrow); on: as the original, within the zoom range
     camBase.z = zoomOn ? THREE.MathUtils.clamp(camBase.z, 11, fitZ) : fitZ;
   }
@@ -193,6 +202,7 @@ export function createIdCard(stage, opts = {}) {
   function makeFabricMaterial(tex) {
     // (kept on the material so a text change can swap the baked texture in place)
     const uDetail = { value: tex.detail };
+    const uPhoto = { value: photoTex };
     const mat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       roughness: 0.92,
@@ -210,6 +220,7 @@ export function createIdCard(stage, opts = {}) {
 
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uDetail = uDetail;
+      shader.uniforms.uPhoto = uPhoto;
       shader.uniforms.uTime = shared.uTime;
       shader.uniforms.uBase = { value: new THREE.Color(0x191716).convertSRGBToLinear() };
       shader.uniforms.uInk = { value: new THREE.Color(0xfff4df).convertSRGBToLinear() };
@@ -217,7 +228,7 @@ export function createIdCard(stage, opts = {}) {
       shader.uniforms.uAspect = { value: CARD_W / CARD_H };
 
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\n' + GLSL_COMMON)
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uPhoto;\n' + GLSL_COMMON)
         .replace(
           '#include <map_fragment>',
           /* glsl */ `
@@ -225,7 +236,9 @@ export function createIdCard(stage, opts = {}) {
           vec4 fabD = texture2D(uDetail, vNormalMapUv);
           float fabGlint = texture2D(normalMap, vNormalMapUv).a;
           float fabShade = fabD.r;
-          float fabInk = gl_FrontFacing ? fabD.g : 0.0;
+          float fabInk = gl_FrontFacing ? fabD.g : fabD.a;
+          vec4 fabPh = texture2D(uPhoto, vNormalMapUv);
+          float fabPhA = gl_FrontFacing ? fabPh.a : 0.0;
           float fabStitch = fabD.b;
           vec3 fabAur;
           float fabAm = fab_aurora(vNormalMapUv, uTime, fabAur);
@@ -234,10 +247,14 @@ export function createIdCard(stage, opts = {}) {
           vec3 fabCol = fabYarn * fabShade;
           // stitches catch a lighter thread (and pick up the dye)
           fabCol = mix(fabCol, mix(uStitch, fabAur, fabAm * 0.65) * (0.35 + 0.65 * fabShade), fabStitch);
-          // printed ink sits on top, slightly toothy
+          // the photo, dyed into the yarn (dye-sublimated): every thread keeps its own light and
+          // shade, the dye sinks a little into the gaps, and the darkest dye never beats the cloth
+          vec3 fabDye = max(fabPh.rgb, uBase * 0.55);
+          fabCol = mix(fabCol, fabDye * (0.6 + 0.58 * fabShade), fabPhA);
+          // printed ink sits on top (over the photo too), slightly toothy
           fabCol = mix(fabCol, uInk * (0.72 + 0.28 * fabShade), fabInk);
           // metallic fibres
-          fabCol = mix(fabCol, mix(vec3(0.5), fabAur + 0.2, fabAm), fabGlint * 0.7);
+          fabCol = mix(fabCol, mix(vec3(0.5), fabAur + 0.2, fabAm), fabGlint * 0.7 * (1.0 - fabPhA));
           diffuseColor.rgb = fabCol;
           `
         )
@@ -246,6 +263,7 @@ export function createIdCard(stage, opts = {}) {
           /* glsl */ `
           #include <roughnessmap_fragment>
           roughnessFactor = mix(roughnessFactor, 0.62, fabInk);
+          roughnessFactor = mix(roughnessFactor, 0.88, fabPhA);
           roughnessFactor = mix(roughnessFactor, 0.5, fabStitch);
           roughnessFactor = mix(roughnessFactor, 0.22, fabGlint);
           `
@@ -271,7 +289,7 @@ export function createIdCard(stage, opts = {}) {
           '#include <emissivemap_fragment>',
           /* glsl */ `
           #include <emissivemap_fragment>
-          totalEmissiveRadiance += fabAur * fabAm * fabAm * 0.018 * (1.0 - fabInk);
+          totalEmissiveRadiance += fabAur * fabAm * fabAm * 0.018 * (1.0 - fabInk) * (1.0 - fabPhA);
           `
         );
     };
@@ -379,15 +397,62 @@ export function createIdCard(stage, opts = {}) {
     if (!running) renderer.render(scene, camera);
   }
   let bakeId = 0;
+  // the holder's photo, if any: loaded before the first bake so the card never swaps faces,
+  // then painted into its own texture (colour + a feathered mask) laid over the card's UVs
+  let photo = null;
+  let photoTex = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+  photoTex.needsUpdate = true;
+  function buildPhotoTex() {
+    if (!photo) return;
+    const [W, H] = texSize(FULL);
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d');
+    const iw = photo.naturalWidth, ih = photo.naturalHeight;
+    // the photo in its own framed window (4:5) above the name; the rest of the face stays cloth
+    const b = photoBox(W, H);
+    const cover = Math.max(b.w / iw, b.h / ih) * b.zoom;
+    const dw = iw * cover, dh = ih * cover;
+    const dx = Math.min(b.x, Math.max(b.x + b.w - dw, b.x + b.w / 2 - b.fx * dw));
+    const dy = Math.min(b.y, Math.max(b.y + b.h - dh, b.y + b.at * b.h - b.fy * dh));
+    g.save();
+    g.beginPath();
+    g.roundRect(b.x, b.y, b.w, b.h, b.r);
+    g.clip();
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(photo, dx, dy, dw, dh);
+    g.restore();
+    const t = new THREE.CanvasTexture(c);
+    t.flipY = true; // the card's UVs run bottom-up (v = 1 at the top edge)
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    photoTex.dispose();
+    photoTex = t;
+  }
+  const photoReady = opts.photo
+    ? new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.decoding = 'async';
+        const done = () => resolve();
+        const timer = setTimeout(done, 4000);
+        img.onload = () => { clearTimeout(timer); photo = img; resolve(); };
+        img.onerror = () => { clearTimeout(timer); resolve(); };
+        img.src = opts.photo;
+      })
+    : Promise.resolve();
+
   async function bakeFull() {
     const id = ++bakeId;
-    const tex = await buildCardTexturesSliced(...texSize(FULL), { text, family }, () => destroyed || id !== bakeId);
+    const tex = await buildCardTexturesSliced(...texSize(FULL), { text, family, photo }, () => destroyed || id !== bakeId);
     if (!tex || destroyed || id !== bakeId) { if (tex) for (const t of Object.values(tex)) t.dispose(); return; }
     swapCardTex(finishTex(tex));
   }
 
   async function init() {
-    await fontsReady(family);
+    await Promise.all([fontsReady(family), photoReady]);
+    buildPhotoTex();
     if (destroyed) return;
     // Everything heavy here runs a few milliseconds at a time between frames (the bakes, the
     // settling, the shaders' compile), so the page around it never stalls while the card gets ready.
@@ -397,7 +462,7 @@ export function createIdCard(stage, opts = {}) {
     bakeEnvironment();
     await yieldToPage();
     if (destroyed) return;
-    const quick = await buildCardTexturesSliced(...texSize(QUICK), { text, family }, gone);
+    const quick = await buildCardTexturesSliced(...texSize(QUICK), { text, family, photo }, gone);
     if (!quick || destroyed) return;
     cardTex = finishTex(quick);
     strapTex = await buildStrapTexturesSliced(gone);
@@ -409,7 +474,7 @@ export function createIdCard(stage, opts = {}) {
     cardMesh = new THREE.Mesh(cardGeo, makeFabricMaterial(cardTex));
     cardMesh.castShadow = true;
     cardMesh.receiveShadow = true;
-    scene.add(cardMesh);
+    turntable.add(cardMesh);
 
     strapGeo = buildStrapGeometry();
     const strapMat = new THREE.MeshPhysicalMaterial({
@@ -424,7 +489,7 @@ export function createIdCard(stage, opts = {}) {
     strapMesh = new THREE.Mesh(strapGeo, strapMat);
     strapMesh.castShadow = true;
     strapMesh.receiveShadow = true;
-    scene.add(strapMesh);
+    turntable.add(strapMesh);
 
     sim.normals = cardGeo.attributes.normal.array;
 
@@ -537,7 +602,7 @@ export function createIdCard(stage, opts = {}) {
     if (!cardMesh) return null;
     raycaster.setFromCamera(ndc, camera);
     const hits = raycaster.intersectObject(cardMesh, false);
-    return hits.length ? hits[0].point.clone() : null;
+    return hits.length ? turntable.worldToLocal(hits[0].point.clone()) : null;
   }
 
   /** Pointer pressed at view coords (x, y). Returns true if it pinched the card. */
@@ -547,8 +612,11 @@ export function createIdCard(stage, opts = {}) {
     const hit = pickCard();
     if (!hit || !sim.startGrab(hit.x, hit.y, hit.z)) return false;
     dragging = true;
+    // the drag plane faces the camera, expressed in the card's own (turntable) space
     const n = camera.getWorldDirection(new THREE.Vector3()).negate();
+    n.applyQuaternion(turntable.getWorldQuaternion(new THREE.Quaternion()).invert());
     dragPlane.setFromNormalAndCoplanarPoint(n, hit);
+    if (spin) { turning.on = true; turning.x = x; turning.t = appTime; turning.v = 0; }
     drag.x = hit.x; drag.t = appTime;
     root.dataset.hint = 'gone';
     return true;
@@ -558,8 +626,18 @@ export function createIdCard(stage, opts = {}) {
   function pointerMove(x, y) {
     setNdc(x, y);
     if (dragging) {
+      if (turning.on) {
+        // sideways also turns the whole card on its strap; a flick keeps it turning when you let go
+        const dt = Math.max(1 / 240, appTime - turning.t);
+        const dYaw = ((x - turning.x) / Math.max(1, view.w)) * 2.4;
+        turntable.rotation.y += dYaw;
+        turning.v = turning.v * 0.6 + (dYaw / dt) * 0.4;
+        turning.x = x; turning.t = appTime;
+      }
       raycaster.setFromCamera(ndc, camera);
-      if (raycaster.ray.intersectPlane(dragPlane, tmp)) {
+      turntable.updateMatrixWorld();
+      localRay.copy(raycaster.ray).applyMatrix4(invTurn.copy(turntable.matrixWorld).invert());
+      if (localRay.intersectPlane(dragPlane, tmp)) {
         sim.moveGrab(tmp.x, tmp.y, tmp.z);
         // sideways motion twists the card about your fingers
         const dt = Math.max(1 / 240, appTime - drag.t);
@@ -583,6 +661,10 @@ export function createIdCard(stage, opts = {}) {
   }
 
   function pointerUp() {
+    if (turning.on) {
+      turning.on = false;
+      spinSpeed = THREE.MathUtils.clamp(turning.v, -8, 8);
+    }
     if (!dragging) return;
     dragging = false;
     sim.endGrab();
@@ -656,8 +738,8 @@ export function createIdCard(stage, opts = {}) {
   on(canvas, 'lostpointercapture', (e) => { if (dragging && e.pointerType !== 'touch') endDrag(e); });
   // Phones: the page still scrolls under a finger that misses the card (touch-action
   // pans in CSS); a finger that pinches the card keeps the page still.
-  on(canvas, 'touchstart', (e) => { if (dragging || (zoomOn && e.touches.length > 1)) e.preventDefault(); }, { passive: false });
-  on(canvas, 'touchmove', (e) => { if (dragging || pinch.on) e.preventDefault(); }, { passive: false });
+  on(canvas, 'touchstart', (e) => { if (dragging || turning.on || (zoomOn && e.touches.length > 1)) e.preventDefault(); }, { passive: false });
+  on(canvas, 'touchmove', (e) => { if (dragging || turning.on || pinch.on) e.preventDefault(); }, { passive: false });
   // Safari's own page pinch would fight ours
   on(canvas, 'gesturestart', (e) => { if (zoomOn) e.preventDefault(); });
 
@@ -704,6 +786,8 @@ export function createIdCard(stage, opts = {}) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // autoplay: how hard the breeze blows (0..1), how far and how often it turns
   const AUTO_WIND = 0.3, AUTO_TURN = 0.9, AUTO_EVERY = 4.5;   // AUTO_TURN: rad/s, given in one push
+  const SPIN_SPEED = (2 * Math.PI) / 16; // one full turn every 16 s
+  let spinSpeed = 0;
   let nextTurn = 1.2, turnDir = 1;
   if (auto) sim.breath = 1;
   // how far in the camera is (0 out, 1 in) at time t: out 3.5 s, in over 2.2 s, held 2.8 s, out over 2.2 s
@@ -748,6 +832,15 @@ export function createIdCard(stage, opts = {}) {
       sim.nudgeSpin(turnDir * AUTO_TURN, DT);
       turnDir = -turnDir;
       nextTurn = t + AUTO_EVERY;
+    }
+    // spin: the card and strap turn slowly and steadily as one (photo, mango, photo…). Take hold
+    // of it and it's cloth in your hand — it swings, twists and creases — and dragging sideways
+    // turns it too; let go with a flick and it spins on, then settles back into its slow turn.
+    if (spin && !entering && !turning.on) {
+      const k = Math.min(dt, 0.05);
+      const cruise = reduceMotion ? 0 : SPIN_SPEED * (spinSpeed < 0 ? -1 : 1);
+      spinSpeed += (cruise - spinSpeed) * Math.min(1, k * 1.2);
+      turntable.rotation.y += spinSpeed * k;
     }
     // autoplay: the camera's slow push in on the name and back out, on a loop
     if (auto && !reduceMotion && !zoomOn) {

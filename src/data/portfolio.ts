@@ -56,27 +56,20 @@ export const personalInfo = {
 
 /** About section — typed in about.txt; `##` sections, `>` pull quotes, `//` comments */
 export const aboutLines = [
-  "## what i ship",
-  "I build *full-stack apps*, developer tools, and practical AI —",
-  "taking ideas from zero to something people actually use.",
+  "## what I build",
+  "Full-stack apps, *developer tools* and practical AI,",
+  "taken from a rough idea to something people actually use.",
   "",
-  "## outside the terminal",
-  "Outside code: my family's fruit trading business at *APMC*.",
-  "Wholesale, retail, export — *mangoes*, strawberries, real logistics.",
-  "That side taught me supply chains, margins, and trust",
-  "no tutorial could.",
+  "## getting it used",
+  "Half the work starts after the code: positioning, launch posts,",
+  "demos, docs and talking to the people who use it.",
+  "I enjoy that half as much as the first. That's the *go-to-market* side.",
   "",
-  "## how i think",
-  "Engineering + entrepreneurship shaped how I think:",
-  "systems, leverage, and what it takes to ship in the real world.",
-  "",
-  "Also into startups, finance, and how companies get built.",
+  "## how I think",
+  "Systems, leverage and what it takes to ship in the real world.",
+  "Into startups, *enterprise tech* and how companies get built.",
   "> I build. I learn. I ship.",
   "Most of what I make starts as a question I couldn't drop.",
-  "",
-  "Currently building, learning, figuring it out — one project at a time.",
-  "",
-  "// always up for good conversations, good food, good business ideas and obv good mangoes.",
 ] as const;
 
 // Contact Information
@@ -93,7 +86,7 @@ export const contactInfo: ContactInfo = {
 
 /** Recruiter-facing meta — rendered as env vars in About identity pane */
 export const aboutMeta = {
-  role: personalInfo.title,
+  role: "Engineer · Builder · GTM",
   location: contactInfo.location,
   status: "open to internships & collaborations",
   school: "KJ Somaiya College of Engineering, Mumbai · Computer Engineering",

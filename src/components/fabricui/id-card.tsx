@@ -28,6 +28,12 @@ export type IdCardProps = Omit<React.HTMLAttributes<HTMLDivElement>, "children">
   entrance?: boolean;
   /** It plays on its own, like a product video: a light breeze, a slow turn now and then, and the camera pushing in on the weave and back out. It doesn't take the pointer (no grabbing; with zoom on, the wheel still zooms). Default off. */
   autoplay?: boolean;
+  /** A photo of the holder, printed into the weave above the name (an image URL; cross-origin hosts need CORS). */
+  photo?: string;
+  /** How big the card sits in its box: 1 is the original frame, larger brings it closer. Default 1. */
+  scale?: number;
+  /** It turns on its strap now and then by itself, showing its back, and stays grabbable. Default off. */
+  spin?: boolean;
   /** Called once the card is woven and hanging. */
   onReady?: () => void;
 };
@@ -48,6 +54,9 @@ export function IdCard({
   zoom = true,
   entrance = true,
   autoplay = false,
+  photo,
+  scale,
+  spin,
   onReady,
   className,
   ...props
@@ -55,14 +64,17 @@ export function IdCard({
   const root = React.useRef<HTMLDivElement>(null);
   const stage = React.useRef<HTMLDivElement>(null);
   const engine = React.useRef<Engine | null>(null);
-  const latest = React.useRef({ text: { name, role, org, year, member, access }, zoom, entrance, autoplay, onReady });
-  useIsoLayoutEffect(() => { latest.current = { text: { name, role, org, year, member, access }, zoom, entrance, autoplay, onReady }; });
+  const latest = React.useRef({ text: { name, role, org, year, member, access }, zoom, entrance, autoplay, photo, scale, spin, onReady });
+  useIsoLayoutEffect(() => { latest.current = { text: { name, role, org, year, member, access }, zoom, entrance, autoplay, photo, scale, spin, onReady }; });
 
   useIsoLayoutEffect(() => {
-    const { text, zoom, entrance, autoplay } = latest.current;
+    const { text, zoom, entrance, autoplay, photo, scale, spin } = latest.current;
     const m = mount(() => createIdCard(stage.current!, {
       root: root.current!,
       text,
+      photo,
+      scale,
+      spin,
       zoom,
       entrance,
       autoplay,

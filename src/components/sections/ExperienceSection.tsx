@@ -32,7 +32,7 @@ export function ExperienceSection() {
   return (
     <section id="experience" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2>02 // experience</h2>
+        <h2>Experience</h2>
         <small>
           {experiences.length} roles · {education.length} degree
         </small>
@@ -40,7 +40,7 @@ export function ExperienceSection() {
       <div className="timeline">
         <SpecFrame
           className="rail"
-          label="02 // selected"
+          label="Selected"
           marker={
             <small>
               0{active + 1}/0{timeline.length}

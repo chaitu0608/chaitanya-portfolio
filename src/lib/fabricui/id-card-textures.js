@@ -198,7 +198,7 @@ export const CARD_TEXT = {
  * @param {Partial<typeof CARD_TEXT>} [text]
  * @param {string} [family] CSS font-family list for the ink (the page's Geist)
  */
-function drawInk(W, H, text = {}, family = 'Geist, system-ui, sans-serif') {
+function drawInk(W, H, text = {}, family = 'Geist, system-ui, sans-serif', photo = null) {
   const t = { ...CARD_TEXT, ...text };
   const c = document.createElement('canvas');
   c.width = W;
@@ -237,6 +237,7 @@ function drawInk(W, H, text = {}, family = 'Geist, system-ui, sans-serif') {
   g.letterSpacing = '0px';
   g.fillText(t.org, pad, baseY);
 
+  if (!photo) {
   // Orchard mark, printed into the weave so the lines bend with the cloth.
   g.save();
   g.translate(W / 2, H * 0.355);
@@ -261,6 +262,7 @@ function drawInk(W, H, text = {}, family = 'Geist, system-ui, sans-serif') {
   g.quadraticCurveTo(W*.55,H*.155,W*.71,H*.169);
   g.quadraticCurveTo(W*.64,H*.22,W*.52,H*.224);
   g.fill();
+  }
 
   // — name
   const nameSize = 7.4 * u;
@@ -268,7 +270,8 @@ function drawInk(W, H, text = {}, family = 'Geist, system-ui, sans-serif') {
   const nameFit = fit(t.name, 500, nameSize, W - 2 * pad + 0.3 * u, -0.045);
   g.font = font(500, nameFit);
   g.letterSpacing = `${-0.045 * nameFit}px`;
-  const nameY = H * 0.62 + nameSize * 0.95;
+  // over a photo the name sits lower, under the face
+  const nameY = H * (photo ? 0.7 : 0.62) + nameSize * 0.95;
   g.fillText(t.name, pad - 0.3 * u, nameY);
 
   const roleFit = fit(t.role, 400, 2.35 * u, W - 2 * pad, -0.01);
@@ -299,6 +302,52 @@ function drawInk(W, H, text = {}, family = 'Geist, system-ui, sans-serif') {
 
 /* ------------------------------------------------------------------ */
 /*  Card                                                               */
+/**
+ * The holder's photo window on the card face, in texture pixels (4:5, centred above the name).
+ * fx, fy: the face in the image; at: where in the window it lands; zoom: past a plain cover fit.
+ */
+export function photoBox(W, H) {
+  const u = W / 54;
+  const w = 37 * u;
+  const h = w * 1.25;
+  return { x: (W - w) / 2, y: 10.6 * u, w, h, r: 0, fx: 0.41, fy: 0.57, at: 0.46, zoom: 1 };
+}
+
+/** The mango mark, alone and large, for the back of the card (mirrored, so it reads right from behind). */
+function drawBack(W, H) {
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, W, H);
+  const u = W / 54;
+  g.translate(W, 0);
+  g.scale(-1, 1);
+  g.translate(W / 2, H * 0.47);
+  g.scale(1.55 * u, 1.55 * u);
+  g.fillStyle = '#fff';
+  g.beginPath();
+  g.moveTo(1.08, -11.22);
+  g.quadraticCurveTo(2.7, -17.12, 11.34, -15.92);
+  g.quadraticCurveTo(7.56, -11.56, 1.08, -11.22);
+  g.fill();
+  g.rotate(-0.18);
+  g.strokeStyle = 'rgba(255,255,255,.9)';
+  for (let i = 0; i < 13; i++) {
+    g.lineWidth = 0.28;
+    g.beginPath();
+    g.moveTo(3, -11);
+    g.bezierCurveTo(13, -10, 14, 5, 5, 10);
+    g.bezierCurveTo(-5, 16, -16, 6, -9, 1);
+    g.bezierCurveTo(-3, -3, -6, -12, 3, -11);
+    g.stroke();
+    g.scale(0.91, 0.91);
+    g.rotate(0.043);
+  }
+  return g.getImageData(0, 0, W, H).data;
+}
+
 /* ------------------------------------------------------------------ */
 
 function roundedBoxSdf(px, py, hx, hy, r) {
@@ -371,11 +420,12 @@ async function runSliced(gen, isCancelled) {
   }
 }
 
-function* cardTextures(W, H, { text, family } = {}) {
+function* cardTextures(W, H, { text, family, photo } = {}) {
   const u = W / 54;
   const pitch = W / 118; // ≈ 22 yarns per cm
   const { height, shade, glint } = yield* weaveField(W, H, pitch, 7, { glintRate: 0.0006 });
-  const inkData = drawInk(W, H, text, family);
+  const inkData = drawInk(W, H, text, family, photo);
+  const backData = drawBack(W, H);
 
   const detail = new Uint8Array(W * H * 4); // r: shade, g: ink, b: stitch
   const alphaFull = new Uint8Array(W * H);
@@ -450,7 +500,9 @@ function* cardTextures(W, H, { text, family } = {}) {
       detail[o] = Math.min(255, sh * 255);
       detail[o + 1] = Math.min(255, ink * 255);
       detail[o + 2] = stitch * 255;
-      detail[o + 3] = 255;
+      // a: the back's ink (the mango mark), only where yarn tops can hold it
+      const backA = backData[k * 4] / 255;
+      detail[o + 3] = backA > 0.003 ? Math.min(255, backA * (0.55 + 0.45 * Math.min(1, Math.max(0, (h - 0.04) / 0.32))) * 255) : 0;
     }
     yield;
   }

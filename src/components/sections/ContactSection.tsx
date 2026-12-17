@@ -134,16 +134,16 @@ export function ContactSection() {
   return (
     <section id="contact" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2>06 // contact</h2>
+        <h2>Contact</h2>
         <Badge variant="success" dot>
           replies within 24h
         </Badge>
       </header>
       <div className="contact-grid">
-        <SpecFrame label="06.A // message">
+        <SpecFrame label="Message">
           <ContactForm />
         </SpecFrame>
-        <SpecFrame label="06.B // direct channels">
+        <SpecFrame label="Direct channels">
           <div className="direct">
             <a href={"mailto:" + contactInfo.email}>{contactInfo.email}</a>
             <Button variant="ghost" onClick={copyEmail} aria-label="Copy email">

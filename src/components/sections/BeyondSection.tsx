@@ -114,13 +114,13 @@ export function BeyondSection() {
   return (
     <section id="beyond" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2>05 // beyond_code</h2>
+        <h2>Beyond code</h2>
         <small>friends · kjsce codecell · apmc fruit &amp; export</small>
       </header>
       <div className="beyond-grid">
         <div className="space-y-4">
           <SpecFrame
-            label="01 // friends & late-night builds"
+            label="Friends & late-night builds"
             marker={<Camera size={16} />}
           >
             <p>
@@ -129,7 +129,7 @@ export function BeyondSection() {
               especially ETHGlobal New Delhi.
             </p>
           </SpecFrame>
-          <SpecFrame label="02 // kjsce codecell" marker={<Users size={16} />}>
+          <SpecFrame label="KJSCE CodeCell" marker={<Users size={16} />}>
             <p>
               On the core team, I mentored 200+ students in competitive
               programming, development and Web3. I co-led DEVOPIA and HACK 8,
@@ -138,7 +138,7 @@ export function BeyondSection() {
             </p>
           </SpecFrame>
           <SpecFrame
-            label="03 // apmc fruit & export (fresh@home)"
+            label="APMC fruit & export (Fresh@Home)"
             marker={<Sprout size={16} />}
           >
             <p>

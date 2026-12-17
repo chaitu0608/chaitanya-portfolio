@@ -1,29 +1,23 @@
+import { Friday } from "@/components/Friday";
 import { SwarmIntro } from "@/components/SwarmIntro";
 import { useChapterMotion } from "@/hooks/useChapterMotion";
 
 import { useSectionSpy } from "@/components/log/useSectionSpy";
-import { MumbaiClock, ProgressSpine } from "@/components/sections/Telemetry";
+import { MumbaiClock, NightSky } from "@/components/sections/Telemetry";
 import { SkillsSection } from "@/components/sections/SkillsSection";
 import { BeyondSection } from "@/components/sections/BeyondSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { Toaster } from "@/components/fabricui/toast";
-import {
-  Music2,
-  X,
-  Fingerprint,
-  ArrowDown,
-  ArrowUpRight,
-  FileText,
-} from "lucide-react";
+import { FileText, MapPin } from "lucide-react";
+import { contactInfo } from "@/data/portfolio";
 import { AboutSection, SocialLinks } from "@/components/sections/AboutSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
 import { lazy, Suspense, useState } from "react";
 import { Avatar } from "@/components/fabricui/avatar";
-import { Button, ButtonLink } from "@/components/fabricui/button";
+import { ButtonLink } from "@/components/fabricui/button";
 import { CommandMenu } from "@/components/fabricui/command";
 import { TooltipProvider } from "@/components/fabricui/tooltip";
-import { FORTUNES } from "@/components/log/fortunes";
 import { getResumePath } from "@/lib/resume";
 
 const IdCard = lazy(() =>
@@ -97,25 +91,34 @@ function Hero() {
     <section id="hero" className="relative isolate">
       <div className="hero-grid mx-auto max-w-6xl">
         <div className="hero-copy">
+          <div className="friday-home" data-friday-home="" aria-hidden="true" />
+          <p data-swarm-block="" className="hero-name">
+            Chaitanya Dhamdhere,{" "}
+            <span className="hero-name__place">
+              <MapPin aria-hidden="true" />
+              Mumbai
+            </span>
+          </p>
           <div data-swarm-block="" className="telemetry">
-            <MumbaiClock /> · Mumbai, IN · KJSCE '27 <span>Open to Work</span>
+            <MumbaiClock /> <span>Open to Work</span>
           </div>
-          <h1 aria-label="Chaitanya Dhamdhere">
-            Chaitanya
+          <h1>
+            Building with AI,
             <br />
-            <em>Dhamdhere</em>
+            <em>from logic to leverage.</em>
           </h1>
           <p className="intro">
-            I study computer engineering at KJSCE and build developer tools and
-            AI products. Outside code, I help my family trade fruit in Mumbai.
+            Into AI, enterprise tech, go-to-market, and turning ideas into
+            things people actually use.
           </p>
-          <div className="flex gap-3">
-            <ButtonLink primary href="#projects">
-              Explore projects <ArrowDown />
-            </ButtonLink>
-            <ButtonLink href="#contact">
-              Get in touch <ArrowUpRight />
-            </ButtonLink>
+          <div className="hero-links">
+            <a className="hero-link hero-link--primary" href="#projects">
+              <span className="hero-link__dot" aria-hidden="true" />
+              see my work
+            </a>
+            <a className="hero-link" href="#contact">
+              hire me
+            </a>
           </div>
           <SocialLinks />
         </div>
@@ -140,23 +143,26 @@ function Hero() {
               year="2026"
               member="CD / 0608"
               access="Portfolio"
+              photo="/id-photo.jpg"
+              scale={1.3}
+              spin
               zoom={false}
               entrance={false}
             />
           </Suspense>
-          <div className="pass-index" data-swarm-block="">
-            <Fingerprint size={16} /> CD / 0608 <i aria-hidden="true" /> MUM
-          </div>
         </div>
       </div>
     </section>
   );
 }
 
+// The Apple Music playlist is switched off for now; set this to true to bring it back.
+const SHOW_MUSIC = false;
+
 function MusicPill() {
   const [open, setOpen] = useState(false);
   return (
-    <aside className="music fixed z-40 flex flex-col items-end gap-2">
+    <aside className="music fixed z-40 flex flex-col items-end gap-2" data-open={open}>
       {open && (
         <iframe
           title="chaitu101 on Apple Music"
@@ -164,40 +170,35 @@ function MusicPill() {
           src="https://embed.music.apple.com/in/playlist/chaitu101/pl.u-AkAm81pUx87R2zE?theme=dark"
         />
       )}
-      <Button
-        variant="ghost"
-        aria-label="chaitu101 on Apple Music"
+      <button
+        type="button"
+        className="music-toggle"
+        aria-label={open ? "Close the chaitu101 playlist" : "Open the chaitu101 playlist on Apple Music"}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        data-tip={open ? "Close playlist" : "Apple Music"}
       >
-        {open ? <X size={16} /> : <Music2 size={16} />}{" "}
-        <span className="hidden sm:inline">chaitu101</span>
-      </Button>
+        <span className="music-bars" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span>{open ? "close" : "chaitu101"}</span>
+      </button>
     </aside>
   );
 }
 
 function Footer() {
-  const [index, setIndex] = useState(0);
-  const fortune = FORTUNES[index];
   return (
     <footer>
-      <div className="mx-auto max-w-6xl">
-        <div className="foot-tools">
-          <MumbaiClock /> · <kbd>⌘K</kbd> commands
-        </div>
-        <Button
-          variant="ghost"
-          onClick={() => setIndex((i) => (i + 1) % FORTUNES.length)}
-        >
-          $ fortune
-        </Button>
-        <p aria-live="polite">
-          {fortune.quote} — {fortune.author}
-        </p>
-        <p>made with ❤️ by chaitu // 2026</p>
-        <p>built with React · Vite · Fabric Kit</p>
+      <div className="foot mx-auto max-w-6xl">
+        <span>Chaitanya Dhamdhere · Mumbai · 2026</span>
+        <nav aria-label="Elsewhere">
+          <a href={"mailto:" + contactInfo.email}>{contactInfo.email}</a>
+          <a href={contactInfo.githubUrl}>github</a>
+          <a href={contactInfo.linkedinUrl}>linkedin</a>
+          <a href={contactInfo.twitterUrl}>x</a>
+        </nav>
       </div>
     </footer>
   );
@@ -209,7 +210,7 @@ export default function Index() {
   return (
     <TooltipProvider className="fui portfolio font-mono">
       <SwarmIntro />
-      <ProgressSpine ids={ids} active={active} />
+      <NightSky />
       <Navbar active={active} />
       <main data-chapter={active}>
         <Hero />
@@ -221,7 +222,8 @@ export default function Index() {
         <ContactSection />
       </main>
       <Footer />
-      <MusicPill />
+      {SHOW_MUSIC && <MusicPill />}
+      <Friday />
       <Toaster />
     </TooltipProvider>
   );

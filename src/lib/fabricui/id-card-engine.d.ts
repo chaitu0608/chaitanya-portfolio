@@ -1,6 +1,9 @@
 export function createIdCard(stage: HTMLElement, opts?: {
     root?: HTMLElement;
     text?: Partial<typeof CARD_TEXT>;
+    photo?: string;
+    scale?: number;
+    spin?: boolean;
     zoom?: boolean;
     entrance?: boolean;
     autoplay?: boolean;

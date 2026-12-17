@@ -143,7 +143,7 @@ function Archive() {
   return (
     <SpecFrame
       className="archive"
-      label="03.B // archive"
+      label="Archive"
       marker={<small>{archiveProjects.length} builds</small>}
     >
       <Folder
@@ -201,7 +201,7 @@ export function ProjectsSection() {
   return (
     <section id="projects" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2>03 // projects</h2>
+        <h2>Projects</h2>
         <Segmented
           options={views}
           value={view}
@@ -220,11 +220,7 @@ export function ProjectsSection() {
               className="build"
               key={project.title}
               data-size={project.size}
-              label={
-                String(i + 1).padStart(2, "0") +
-                " // " +
-                project.type.toLowerCase()
-              }
+              label={project.type}
               marker={
                 project.liveUrl ? (
                   <Badge variant="success" dot>
