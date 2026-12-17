@@ -1,7 +1,3 @@
-import { SpecFrame } from "@/components/ui/SpecFrame";
-import { Badge } from "@/components/fabricui/badge";
-import { ButtonLink } from "@/components/fabricui/button";
-import { Tabs } from "@/components/fabricui/tabs";
 import {
   aboutLines,
   aboutMeta,
@@ -77,12 +73,12 @@ const story = aboutLines.join("\n").split(/^## /m).filter(Boolean);
 const details = {
   Role: aboutMeta.role,
   "Based in": aboutMeta.location,
-  Studying: aboutMeta.school,
+  Studying: "Computer Engineering, KJSCE",
 };
 
 function Profile() {
   return (
-    <dl className="profile">
+    <dl className="profile about-facts">
       {Object.entries(details).map(([key, value]) => (
         <div key={key}>
           <dt>{key}</dt>
@@ -91,35 +87,30 @@ function Profile() {
       ))}
       <div>
         <dt>Availability</dt>
-        <dd>
-          <Badge variant="success" dot>
-            open to internships &amp; collabs
-          </Badge>
-        </dd>
+        <dd className="about-open">open to internships &amp; collabs</dd>
       </div>
     </dl>
   );
 }
 
-const items = [
-  { value: "spec", label: "Profile", content: <Profile /> },
-  {
-    value: "channels",
-    label: "Links",
-    content: (
-      <div className="channels">
-        {channels.map(
-          ([label, url]) =>
-            url && (
-              <ButtonLink key={label} href={url}>
-                {label} ↗
-              </ButtonLink>
-            ),
-        )}
-      </div>
-    ),
-  },
-];
+/** "## heading" blocks from the data, rendered as plain paragraphs. */
+function renderLines(lines: string[]) {
+  return lines
+    .join("\n")
+    .replace(/^(> .+)$/gm, "\n$1\n")
+    .split(/\n{2,}/)
+    .map((line) =>
+      line.startsWith("> ") ? (
+        <blockquote key={line}>{line.slice(2)}</blockquote>
+      ) : (
+        <p key={line}>
+          {line
+            .split("*")
+            .map((text, i) => (i % 2 ? <strong key={i}>{text}</strong> : text))}
+        </p>
+      ),
+    );
+}
 
 export function AboutSection() {
   return (
@@ -128,39 +119,32 @@ export function AboutSection() {
         <h2>About</h2>
         <small>Mumbai, India</small>
       </header>
-      <div className="about-grid">
-        <div className="space-y-4">
-          {story.map((block, i) => {
-            const [heading, ...lines] = block.trim().split("\n");
-            return (
-              <SpecFrame
-                key={heading}
-                label={(heading[0].toUpperCase() + heading.slice(1)).replace(/\bi\b/g, "I")}
-              >
-                {lines
-                  .join("\n")
-                  .replace(/^(> .+)$/gm, "\n$1\n")
-                  .split(/\n{2,}/)
-                  .map((line) =>
-                    line.startsWith("> ") ? (
-                      <blockquote key={line}>{line}</blockquote>
-                    ) : line.startsWith("//") ? (
-                      <aside key={line}>{line}</aside>
-                    ) : (
-                      <p key={line}>
-                        {line
-                          .split("*")
-                          .map((text, i) =>
-                            i % 2 ? <strong key={i}>{text}</strong> : text,
-                          )}
-                      </p>
-                    ),
-                  )}
-              </SpecFrame>
-            );
-          })}
-        </div>
-        <Tabs items={items} label="Profile" />
+      <div className="about-single">
+        {story.map((block) => {
+          const [heading, ...lines] = block.trim().split("\n");
+          return (
+            <div className="about-block" key={heading}>
+              <h3>
+                {(heading[0].toUpperCase() + heading.slice(1)).replace(
+                  /\bi\b/g,
+                  "I",
+                )}
+              </h3>
+              {renderLines(lines)}
+            </div>
+          );
+        })}
+        <Profile />
+        <nav className="channels" aria-label="Find me elsewhere">
+          {channels.map(
+            ([label, url]) =>
+              url && (
+                <a key={label} href={url} className="bracket-link">
+                  {linkNames[label] ?? label}
+                </a>
+              ),
+          )}
+        </nav>
       </div>
     </section>
   );

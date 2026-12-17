@@ -95,6 +95,19 @@ export const aboutMeta = {
 // Experience Data
 export const experiences: Experience[] = [
   {
+    title: "Founding Engineer",
+    company: "OviGuide",
+    location: "Bengaluru, Karnataka · Remote",
+    period: "Nov 2026 - Present",
+    logo: "/logos/oviguide.jpeg",
+    logoFit: "contain",
+    logoBg: "light",
+    website: "https://oviguide.in",
+    description:
+      "Founding engineer at OviGuide, building the product from the ground up with the Bengaluru team, remotely.",
+    achievements: [],
+  },
+  {
     title: "Full Stack Developer Intern",
     company: "RxGPT",
     location: "Mumbai, India",
@@ -127,7 +140,7 @@ export const experiences: Experience[] = [
     ],
   },
   {
-    title: "Core Team Member",
+    title: "Core Team · Community & Events",
     company: "KJSCE CodeCell",
     location: "Mumbai, India",
     period: "July 2024 - Present",
@@ -136,20 +149,23 @@ export const experiences: Experience[] = [
     logoBg: "light",
     website: "https://kjssecodecell.com/",
     description:
-      "Core team at KJSCE's technical community — workshops, hackathons, and competitive programming.",
+      "Growing KJSCE's technical community: workshops, national hackathons and the outreach that fills them.",
     achievements: [
       "Ran tech sessions for 200+ students across CP, dev, and Web3.",
       "Co-led national hackathons (DEVOPIA, HACK 8) — 500+ participants, 10K+ reach.",
     ],
   },
   {
-    title: "Operations & Marketing Assistant",
+    title: "Marketing & Operations",
     company: "Fresh@Home",
     location: "Mumbai, India",
     period: "2023-24",
-    logo: "🥭",
+    logo: "/logos/fresh-at-home.svg",
+    logoFit: "cover",
+    logoBg: "dark",
+    website: "https://chaitanya-fruit-next.vercel.app/",
     description:
-      "Family fruit trading business at APMC — wholesale, retail, and export. Real logistics, margins, and supply chains outside the terminal.",
+      "Marketing and operations for a direct-to-customer delivery business: pricing, demand and getting the word out.",
     achievements: [
       "Managed inventory and procurement across wholesale and retail — cut wastage, improved margins.",
       "Used sales trends and seasonal demand to guide stock and sourcing decisions.",
