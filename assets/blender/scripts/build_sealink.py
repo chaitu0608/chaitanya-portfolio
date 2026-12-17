@@ -27,6 +27,8 @@ H = int(argv[3]) if len(argv) > 3 else 1080
 OUT.mkdir(parents=True, exist_ok=True)
 random.seed(7)
 
+if not bpy.app.background:  # this script resets Blender; never run it in an open session
+    raise SystemExit("Run headless: Blender -b -P <script> -- <outdir>")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 coll = scene.collection

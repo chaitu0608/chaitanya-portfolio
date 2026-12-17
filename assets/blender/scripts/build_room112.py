@@ -31,6 +31,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "_cache"
 random.seed(112)
 
+if not bpy.app.background:  # this script resets Blender; never run it in an open session
+    raise SystemExit("Run headless: Blender -b -P <script> -- <outdir>")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 coll = scene.collection

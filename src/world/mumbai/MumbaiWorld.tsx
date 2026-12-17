@@ -28,7 +28,9 @@ function placeFromScroll(): { place: PlaceId; open: boolean } {
   });
   // the world is "open" while a chapter's title card is up, before its
   // glass sheet slides over the place
-  const sheet = (host as HTMLElement | null)?.querySelector(":scope > :not(header)");
+  const h = host as HTMLElement | null;
+  // a chapter's sheet is its first non-header child; a standalone place card's is the block after it
+  const sheet = h?.matches(".place-card") ? h.nextElementSibling : h?.querySelector(":scope > :not(header)");
   const open = !sheet || sheet.getBoundingClientRect().top > innerHeight * 0.45;
   return { place: current, open };
 }

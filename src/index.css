@@ -2781,3 +2781,12 @@ html[data-world="on"] .hero-copy { text-shadow: 0 1px 18px rgb(0 0 0 / 0.5); }
   .world-drive { bottom: calc(1.25rem + 64px); left: 50%; transform: translateX(-50%); }
   .world-labels { display: none; }
 }
+html[data-world="on"] .portfolio main #contact[data-place="city"] > header::before { content: "Mumbai, later that night"; }
+
+/* Standalone place card inside a chapter (APMC inside Beyond): empty
+   screen over the place, then the next block slides up on glass. */
+.place-card { display: none; }
+html[data-world="on"] .portfolio main .chapter > .place-card { display: block; min-height: 70vh; margin: 72px 0 0; padding-top: 30vh; }
+html[data-world="on"] .chapter > .place-card p { margin: 0; font-family: var(--px); font-size: 13px; letter-spacing: 0.04em; color: var(--sodium); }
+html[data-world="on"] .chapter > .place-card + .fruit-ledger { margin-top: 0; border-top: 0; }
+html[data-world="on"] .portfolio main .chapter > header.place-card::before { content: none; display: none; }
