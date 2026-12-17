@@ -16,6 +16,25 @@ export function MumbaiClock() {
   return <time dateTime={time}>{time} IST</time>;
 }
 
+/** Warm ramp shared with the starfield shader: copper amber, amber gold, soft gold, champagne (0-255). */
+const HEAT: [number, number, number][] = [
+  [222, 140, 58],
+  [240, 178, 82],
+  [242, 200, 121],
+  [248, 224, 180],
+];
+function heat(t: number): [number, number, number] {
+  const x = Math.min(0.9999, Math.max(0, t)) * (HEAT.length - 1);
+  const i = Math.floor(x);
+  const f = x - i;
+  const e = f * f * (3 - 2 * f);
+  return HEAT[i].map((v, k) => Math.round(v + (HEAT[i + 1][k] - v) * e)) as [
+    number,
+    number,
+    number,
+  ];
+}
+
 /** The night sky behind the whole page: a faint nebula and the starfield, which drifts as you scroll. */
 export function NightSky() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -45,8 +64,17 @@ export function NightSky() {
     }
     function paint() {
       frame = 0;
+      const progress = Math.max(0, Math.min(range, scrollY)) / range;
+      // The nebula follows the same heat ramp as the stars.
+      const [r, g, b] = heat(progress);
+      const root = document.documentElement.style;
+      root.setProperty("--heat", `${r} ${g} ${b}`);
+      root.setProperty(
+        "--heat-deep",
+        `${Math.round(r * 0.5)} ${Math.round(g * 0.34)} ${Math.round(b * 0.2)}`,
+      );
       if (motion.matches) return;
-      field?.draw(Math.max(0, Math.min(range, scrollY)) / range);
+      field?.draw(progress);
     }
     function queue() {
       if (!frame) frame = requestAnimationFrame(paint);

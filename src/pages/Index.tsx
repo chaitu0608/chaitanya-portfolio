@@ -1,4 +1,5 @@
 import { Friday } from "@/components/Friday";
+import { Imprint } from "@/components/Imprint";
 import { SwarmIntro } from "@/components/SwarmIntro";
 import { useChapterMotion } from "@/hooks/useChapterMotion";
 
@@ -123,18 +124,7 @@ function Hero() {
           <SocialLinks />
         </div>
         <div className="pass">
-          <div aria-hidden="true" className="imprint" data-swarm-exclude="">
-            <svg viewBox="0 0 480 550" fill="none">
-              {Array.from({ length: 32 }, (_, i) => (
-                <path
-                  key={i}
-                  stroke="currentColor"
-                  transform={`translate(240 275) rotate(${i * 0.85}) scale(${1 - i * 0.024}) translate(-240 -275)`}
-                  d="M329 54C458 88 506 340 365 458C261 545 75 532 33 396C-13 248 131 277 165 162C186 91 230 29 329 54Z"
-                />
-              ))}
-            </svg>
-          </div>
+          <Imprint />
           <Suspense fallback={null}>
             <IdCard
               name="Chaitanya Dhamdhere"

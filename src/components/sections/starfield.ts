@@ -43,17 +43,25 @@ export function createStarfield(canvas: HTMLCanvasElement) {
         vec4 p = modelViewMatrix * vec4(position,1.);
         shine = fract(position.x * 4.17);
         gl_Position = projectionMatrix*p;
-        gl_PointSize = density * clamp(105. / -p.z, 1., 3.5) * (.7 + shine);
+        gl_PointSize = density * clamp(120. / -p.z, 1.3, 4.) * (.8 + shine);
       }`,
     fragmentShader: `
       varying float shine;
       uniform float progress;
+      // Warm ramp down the page: copper amber, amber gold, soft gold, champagne.
+      vec3 heat(float t){
+        vec3 c = mix(vec3(.87,.55,.23), vec3(.94,.7,.32), smoothstep(0.,.34,t));
+        c = mix(c, vec3(.95,.78,.47), smoothstep(.34,.68,t));
+        return mix(c, vec3(.97,.88,.71), smoothstep(.68,1.,t));
+      }
       void main(){
         float r = length(gl_PointCoord - .5);
-        float a = (1. - smoothstep(.1,.5,r)) * (.32 + .54*shine);
-        vec3 tint = mix(vec3(.34,1.,.77),vec3(.94,.54,1.),smoothstep(.2,.46,progress));
-        tint = mix(tint,vec3(1.,.38,.31),smoothstep(.63,.76,progress));
-        gl_FragColor = vec4(mix(vec3(1.),tint,step(.84,shine)),a);
+        float a = (1. - smoothstep(.08,.5,r)) * (.5 + .5*shine);
+        // Each star takes the page's heat colour; brighter ones run hotter, a few burn near white.
+        vec3 base = heat(progress);
+        vec3 tint = mix(base * .8, mix(base, vec3(1.), .35), shine);
+        tint = mix(tint, vec3(1.,.93,.86), step(.94,shine));
+        gl_FragColor = vec4(tint, a);
       }`,
   });
   const field = new Points(geometry, material);

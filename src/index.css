@@ -2880,3 +2880,138 @@ main[data-chapter="experience"],
   line-height: 1.5;
   margin-top: 4px;
 }
+
+/* ---------- Red galaxy: the nebula glows crimson and ember everywhere ---------- */
+.nebula i {
+  opacity: 0.7;
+}
+.nebula i:nth-child(1) {
+  background: radial-gradient(closest-side, rgb(214 38 52 / 0.2), transparent);
+}
+.nebula i:nth-child(2) {
+  background: radial-gradient(closest-side, rgb(120 14 30 / 0.28), transparent);
+}
+.nebula i:nth-child(3) {
+  background: radial-gradient(closest-side, rgb(255 96 70 / 0.12), rgb(150 20 40 / 0.06) 60%, transparent);
+}
+
+/* The nebula takes the scroll's heat colour (set by NightSky) */
+:root {
+  --heat: 235 31 46;
+  --heat-deep: 129 9 16;
+}
+.nebula i:nth-child(1) {
+  background: radial-gradient(closest-side, rgb(var(--heat) / 0.2), transparent);
+}
+.nebula i:nth-child(2) {
+  background: radial-gradient(closest-side, rgb(var(--heat-deep) / 0.32), transparent);
+}
+.nebula i:nth-child(3) {
+  background: radial-gradient(closest-side, rgb(var(--heat) / 0.12), rgb(var(--heat-deep) / 0.08) 60%, transparent);
+}
+/* The gradients are already soft; skipping the blur keeps scroll-driven recolouring cheap */
+.nebula i {
+  filter: none;
+  will-change: auto;
+}
+
+/* ---------- The vortex behind the ID card, in the galaxy's heat colour ---------- */
+.imprint {
+  color: rgb(var(--heat));
+}
+.imprint-ring {
+  transform-origin: 0 0;
+  animation: imprint-turn 30s linear infinite;
+}
+@keyframes imprint-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .imprint-ring {
+    animation: none;
+  }
+}
+.imprint {
+  color: color-mix(in srgb, rgb(var(--heat)) 80%, #fff);
+}
+.imprint svg {
+  opacity: 0.85;
+  stroke-width: 1;
+}
+
+/* Warm coral-peach: the complement of the mint headline */
+.imprint {
+  color: #ff9470;
+}
+.imprint svg {
+  width: 118%;
+  max-width: none;
+  opacity: 0.9;
+  stroke-width: 1.1;
+  filter: drop-shadow(0 0 6px rgb(255 120 80 / 0.25));
+}
+/* Soft warm gold, not red: pairs with the mint headline */
+.imprint {
+  color: #f2c879;
+}
+.imprint svg {
+  filter: drop-shadow(0 0 6px rgb(242 200 121 / 0.22));
+}
+
+/* Warm galaxy defaults (before the first scroll) and a vortex that follows the galaxy, a shade lighter */
+:root {
+  --heat: 222 140 58;
+  --heat-deep: 111 48 12;
+}
+.imprint {
+  color: color-mix(in srgb, rgb(var(--heat)) 70%, #fff1d6);
+}
+.imprint svg {
+  filter: drop-shadow(0 0 6px rgb(var(--heat) / 0.22));
+}
+
+/* Finer, more elegant vortex: hairline rings, an outer dial and small orbiting bodies */
+.imprint svg {
+  stroke-width: 0.55;
+}
+.imprint svg * {
+  vector-effect: non-scaling-stroke;
+}
+.imprint-dial {
+  animation: imprint-turn 140s linear infinite reverse;
+}
+.imprint-orbit {
+  animation: imprint-turn 90s linear infinite;
+}
+.imprint-moon {
+  animation: imprint-moon 50s linear infinite;
+}
+@keyframes imprint-moon {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .imprint-dial,
+  .imprint-orbit,
+  .imprint-moon {
+    animation: none;
+  }
+}
+.imprint svg {
+  overflow: visible;
+}
+
+.imprint-spin {
+  animation: imprint-turn 160s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .imprint-spin {
+    animation: none;
+  }
+}
