@@ -44,7 +44,7 @@ export function ExperienceSection() {
   return (
     <section id="experience" className="chapter mx-auto max-w-6xl" data-place={place}>
       <header>
-        <h2>02 // experience</h2>
+        <h2>Experience</h2>
         <small>
           {experiences.length} roles · {education.length} degree
         </small>

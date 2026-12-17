@@ -215,7 +215,7 @@ export function ProjectsSection() {
   return (
     <section id="projects" className="chapter mx-auto max-w-6xl" data-place="home">
       <header>
-        <h2>03 // projects</h2>
+        <h2>Projects</h2>
         <small>
           {featuredProjects.length} flagship · {archiveProjects.length} archived
         </small>

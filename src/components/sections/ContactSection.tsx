@@ -135,7 +135,7 @@ export function ContactSection() {
   return (
     <section id="contact" className="chapter mx-auto max-w-6xl" data-place="city">
       <header>
-        <h2>06 // contact</h2>
+        <h2>Contact</h2>
         <Badge variant="success" dot>
           replies within 24h
         </Badge>

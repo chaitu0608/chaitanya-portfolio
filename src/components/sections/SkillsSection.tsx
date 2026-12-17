@@ -53,7 +53,7 @@ export function SkillsSection() {
   return (
     <section id="skills" className="chapter mx-auto max-w-6xl" data-place="home">
       <header>
-        <h2>04 // skills</h2>
+        <h2>Skills</h2>
         <small>
           {skillCategories.length} modules · {tools.size} tools
         </small>

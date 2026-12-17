@@ -75,7 +75,7 @@ export function BeyondSection() {
   return (
     <section id="beyond" className="chapter mx-auto max-w-6xl" data-place="kjsce">
       <header>
-        <h2>05 // beyond code</h2>
+        <h2>Beyond code</h2>
         <small>friends · community · family business</small>
       </header>
       <PhotoReel />

@@ -120,7 +120,7 @@ function Hero() {
             <em className="px-reveal">the code second.</em>
           </h1>
           <p className="intro">
-            I build developer tools and AI products in Mumbai. Away from the keyboard, I help my family trade mangoes and strawberries.
+            I build <mark>developer tools and AI products</mark> in Mumbai. Away from the keyboard, I help my family trade mangoes and strawberries.
           </p>
           {/* Type, not boxes: a lead line with a drawn underline, and a quiet second. */}
           <div className="hero-cta">

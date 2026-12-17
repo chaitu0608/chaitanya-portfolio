@@ -662,7 +662,7 @@ def window_mat(seed):
     wn = nt.nodes.new("ShaderNodeTexWhiteNoise")
     wn.noise_dimensions = "3D"
     nt.links.new(comb.outputs[0], wn.inputs["Vector"])
-    lit = mathn("GREATER_THAN", wn.outputs["Value"], v=0.76)
+    lit = mathn("GREATER_THAN", wn.outputs["Value"], v=float(os.environ.get("LIT", "0.83")))
     litwin = mathn("MULTIPLY", win.outputs[0], lit.outputs[0])
     geo = nt.nodes.new("ShaderNodeNewGeometry")
     gsep = nt.nodes.new("ShaderNodeSeparateXYZ")
@@ -680,7 +680,7 @@ def window_mat(seed):
     em = nt.nodes.new("ShaderNodeEmission")
     nt.links.new(tint.outputs["Color"], em.inputs["Color"])
     # brightness varies window to window (curtains, lamps vs tubes)
-    br = mathn("MULTIPLY", wn.outputs["Value"], v=2.6)
+    br = mathn("MULTIPLY", wn.outputs["Value"], v=3.4)
     strength = mathn("MULTIPLY", litwin.outputs[0], br.outputs[0])
     nt.links.new(strength.outputs[0], em.inputs["Strength"])
     wall = nt.nodes.new("ShaderNodeBsdfPrincipled")
@@ -958,7 +958,7 @@ g.name = "city_floor"
 g.scale = (6000, 3000, 1)
 g.data.materials.append(street_grid_mat())
 for i in range(320):
-    d = random.uniform(380, 3200)
+    d = random.uniform(700, 3200)
     a = random.uniform(-0.9, 0.9)
     x = d * math.sin(a)
     y = d * math.cos(a) + 20
@@ -971,7 +971,7 @@ for i in range(320):
     if hgt > 110:
         box(f"aviation_{i}", (1.6, 1.6, 1.6), (x, y, GROUND_Z + hgt + 1.0), emission(f"av_{i}", "#ff2a1a", 600))
 for i in range(900):
-    d = random.uniform(250, 3200)
+    d = random.uniform(500, 3200)
     a = random.uniform(-1.0, 1.0)
     hgt = random.uniform(10, 34)
     box(f"low_{i}", (random.uniform(16, 40), random.uniform(16, 40), hgt), (d * math.sin(a), d * math.cos(a) + 20, GROUND_Z + hgt / 2), window_mat(500 + i % 30))
@@ -1020,7 +1020,7 @@ cam_data.lens = float(os.environ.get("LENS", "26"))
 cam_data.sensor_width = 36
 cam_data.clip_end = 6000
 cam_data.dof.use_dof = True
-cam_data.dof.aperture_fstop = float(os.environ.get("FSTOP", "1.8"))
+cam_data.dof.aperture_fstop = float(os.environ.get("FSTOP", "1.4"))
 cam = bpy.data.objects.new("cam", cam_data)
 coll.objects.link(cam)
 scene.camera = cam

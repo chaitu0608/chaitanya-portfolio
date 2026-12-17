@@ -2790,3 +2790,47 @@ html[data-world="on"] .portfolio main .chapter > .place-card { display: block; m
 html[data-world="on"] .chapter > .place-card p { margin: 0; font-family: var(--px); font-size: 13px; letter-spacing: 0.04em; color: var(--sodium); }
 html[data-world="on"] .chapter > .place-card + .fruit-ledger { margin-top: 0; border-top: 0; }
 html[data-world="on"] .portfolio main .chapter > header.place-card::before { content: none; display: none; }
+
+/* ── Handmade marks (after aditisingh.tech): plain chapter titles with a
+   drawn sodium squiggle, and one marker highlight in the hero. No drafting
+   grid over the world: it read as a web page laid on a photograph. ── */
+html[data-world="on"] .portfolio main { background: transparent; }
+html[data-world="on"] .portfolio main .chapter > header h2 {
+  text-transform: none;
+  letter-spacing: -0.04em;
+  position: relative;
+  padding-bottom: 0.16em;
+  margin-bottom: 0.22em;
+}
+html[data-world="on"] .portfolio main .chapter > header h2::after {
+  content: "";
+  position: absolute;
+  left: 0.02em;
+  bottom: -0.12em;
+  width: min(100%, 4.2em);
+  height: 0.22em;
+  background: var(--sodium);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 16' preserveAspectRatio='none'%3E%3Cpath d='M3 10 C 23 2, 37 2, 55 9 S 91 15, 111 8 S 149 1, 169 8 S 207 14, 237 6' fill='none' stroke='black' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 16' preserveAspectRatio='none'%3E%3Cpath d='M3 10 C 23 2, 37 2, 55 9 S 91 15, 111 8 S 149 1, 169 8 S 207 14, 237 6' fill='none' stroke='black' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+}
+/* the squiggle draws itself as the title card scrolls in */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-world="on"] .portfolio main .chapter > header h2::after {
+      animation: squiggle-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
+    }
+  }
+}
+@keyframes squiggle-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+html[data-world="on"] .portfolio .intro mark {
+  color: var(--paper, #f4efe6);
+  background: linear-gradient(transparent 38%, rgb(255 154 60 / 0.5) 38%, rgb(255 154 60 / 0.5) 94%, transparent 94%);
+  padding: 0 0.08em;
+  -webkit-box-decoration-break: clone;
+          box-decoration-break: clone;
+}

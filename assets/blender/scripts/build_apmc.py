@@ -887,7 +887,7 @@ for o in set(bpy.data.objects) - _before_shed:
         o.location.x += XOFF
 
 # ── the tempo (Tata 407 feel) ────────────────────────────────────────────
-TRUCK = Vector((3.4, 14.0, 0))
+TRUCK = Vector(tuple(float(v) for v in __import__("os").environ.get("TRUCK", "2.2,19.5,0").split(",")))
 truck = bpy.data.objects.new("tempo", None)
 coll.objects.link(truck)
 TW = 1.95  # width
@@ -1092,7 +1092,7 @@ for sx in (-1, 1):
         cv.parent = truck
 
 truck.location = TRUCK
-truck.rotation_euler = (0, 0, math.radians(-24))
+truck.rotation_euler = (0, 0, math.radians(float(__import__("os").environ.get("TRUCK_ROT", "-148"))))
 
 # ── crates and fruit ─────────────────────────────────────────────────────
 

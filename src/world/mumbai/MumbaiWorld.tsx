@@ -58,7 +58,10 @@ export function MumbaiWorld() {
             const el = labels.current[it.id];
             if (!el) continue;
             el.style.opacity = it.visible && open.current ? "1" : "0";
-            el.style.transform = `translate(${it.x}px, ${it.y}px) translate(-50%, -100%)`;
+            // keep the pill on screen: clamp its centre by half its width
+            const half = el.offsetWidth / 2 + 12;
+            const x = Math.min(Math.max(it.x, half), innerWidth - half);
+            el.style.transform = `translate(${x}px, ${it.y}px) translate(-50%, -100%)`;
           }
         },
         onNear: (id) => setNear((cur) => (cur === id ? cur : id)),

@@ -1043,6 +1043,18 @@ for i, t in enumerate([x / 9 for x in range(0, 9)]):
     bollard(on_walk(t + 0.055, WALK_W / 2 + 0.4), f"r{i}")
 
 
+# low garden spike lights in the near lawn (left of the walkway): warm
+# pools that give the grass some texture without lighting the whole lawn
+def spike(p, n):
+    cyl(f"spike_{n}", 0.035, 0.03, 0.28, p + Vector((0, 0, 0.14)), POLE, 12)
+    cyl(f"spike_lens_{n}", 0.04, 0.04, 0.02, p + Vector((0, 0, 0.29)), LED_WARM, 12)
+    light("POINT", p + Vector((0, 0, 0.32)), float(__import__("os").environ.get("SPIKE", "22")), (1.0, 0.74, 0.46), size=0.05)
+
+
+for i, (t, off) in enumerate([(0.04, 3.2), (0.1, 5.6), (0.17, 3.8), (0.24, 7.0), (0.3, 4.6)]):
+    spike(on_walk(t, WALK_W / 2 + off), i)
+
+
 def pole_light(p, n, h=6.0, face=0.0):
     cyl(f"pole_{n}", 0.06, 0.05, h, p + Vector((0, 0, h / 2)), POLE, 16)
     hd = box(f"pole_head_{n}", (0.7, 0.24, 0.08), p + Vector((0.3 * math.cos(face), 0.3 * math.sin(face), h + 0.02)), POLE, rot=(0, 0, face), bevel=0.01)

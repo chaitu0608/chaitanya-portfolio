@@ -81,7 +81,7 @@ export function AboutSection() {
   return (
     <section id="about" className="chapter mx-auto max-w-6xl" data-place="city">
       <header>
-        <h2>01 // about</h2>
+        <h2>About</h2>
         <small>mumbai · kjsce '27</small>
       </header>
       <div className="about-grid">
