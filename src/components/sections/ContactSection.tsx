@@ -1,30 +1,18 @@
 import { useState, type FormEvent } from "react";
-import {
-  Copy,
-  Github,
-  Linkedin,
-  AtSign,
-  Calendar,
-  FileText,
-} from "lucide-react";
-import { Badge } from "@/components/fabricui/badge";
-import { Button, ButtonLink } from "@/components/fabricui/button";
+import { Button } from "@/components/fabricui/button";
 import { Field, FieldLabel, Input } from "@/components/fabricui/input";
 import { Textarea } from "@/components/fabricui/textarea";
-import { SecretReveal } from "@/components/fabricui/secret-reveal";
-import { Signature } from "@/components/fabricui/signature";
 import { toast } from "@/lib/fabricui/toast";
-import { SpecFrame } from "@/components/ui/SpecFrame";
 import { contactInfo } from "@/data/portfolio";
 import { MEET_URL } from "@/data/links";
 import { getResumePath } from "@/lib/resume";
 
 const channels = [
-  ["GitHub", contactInfo.githubUrl, Github],
-  ["LinkedIn", contactInfo.linkedinUrl, Linkedin],
-  ["X / Twitter", contactInfo.twitterUrl, AtSign],
-  ["Book 15m Google Meet ↗", MEET_URL, Calendar],
-  ["Resume PDF ↗", getResumePath(), FileText],
+  ["github", contactInfo.githubUrl],
+  ["linkedin", contactInfo.linkedinUrl],
+  ["x", contactInfo.twitterUrl],
+  ["book a call", MEET_URL],
+  ["résumé", getResumePath()],
 ] as const;
 
 function ContactForm() {
@@ -83,13 +71,13 @@ function ContactForm() {
   }
 
   return (
-    <form onSubmit={send}>
+    <form className="ct-form" onSubmit={send}>
       <Field>
-        <FieldLabel>--name</FieldLabel>
+        <FieldLabel>Name</FieldLabel>
         <Input name="name" autoComplete="name" maxLength={120} required />
       </Field>
       <Field>
-        <FieldLabel>--email</FieldLabel>
+        <FieldLabel>Email</FieldLabel>
         <Input
           type="email"
           name="email"
@@ -99,15 +87,17 @@ function ContactForm() {
         />
       </Field>
       <Field>
-        <FieldLabel>--message</FieldLabel>
-        <Textarea rows={6} resizable name="message" maxLength={5000} required />
+        <FieldLabel>Message</FieldLabel>
+        <Textarea rows={4} resizable name="message" maxLength={5000} required />
       </Field>
       <input name="website" hidden tabIndex={-1} autoComplete="off" />
       <div className="actions">
-        <Button type="submit" variant="primary" disabled={busy}>
-          {busy ? "sending…" : "send message →"}
+        <Button type="submit" disabled={busy}>
+          {busy ? "sending…" : "send message"}
         </Button>
-        <a href={mailto}>open mail.app ↗</a>
+        <a className="bracket-link" href={mailto}>
+          open in mail app
+        </a>
       </div>
       <small role="status">{notice}</small>
     </form>
@@ -123,61 +113,53 @@ async function copyEmail() {
   }
 }
 
-function saveDrawing(png: string) {
-  const link = document.createElement("a");
-  link.href = png;
-  link.download = "doodle.png";
-  link.click();
-}
-
 export function ContactSection() {
   return (
     <section id="contact" className="chapter mx-auto max-w-6xl">
       <header>
         <h2>Contact</h2>
-        <Badge variant="success" dot>
-          replies within 24h
-        </Badge>
       </header>
-      <div className="contact-grid">
-        <SpecFrame label="Message">
-          <ContactForm />
-        </SpecFrame>
-        <SpecFrame label="Direct channels">
-          <div className="direct">
-            <a href={"mailto:" + contactInfo.email}>{contactInfo.email}</a>
-            <Button variant="ghost" onClick={copyEmail} aria-label="Copy email">
-              <Copy size={15} />
-            </Button>
-          </div>
-          <div className="direct">
-            <SecretReveal label="Reveal phone number">
-              <span data-veil-cell>{contactInfo.phone}</span>
-            </SecretReveal>
-            <a href={"https://wa.me/" + contactInfo.phone.replace(/\D/g, "")}>
-              WhatsApp ↗
-            </a>
-          </div>
-          <div className="channel-grid">
-            {channels.map(
-              ([label, url, Icon]) =>
-                url && (
-                  <ButtonLink key={label} href={url}>
-                    <span className="tile">
-                      <Icon size={15} />
-                    </span>
-                    {label}
-                  </ButtonLink>
-                ),
-            )}
-          </div>
-          <Signature
-            label="drop a doodle or signature"
-            defaultEffect="dither"
-            submitLabel="Save PNG"
-            onSubmit={saveDrawing}
-          />
-        </SpecFrame>
+      <div className="ct-single">
+        <p className="ct-lead">
+          Building something, hiring, or just want to talk shop? I reply within
+          a day.
+        </p>
+        <div className="ct-mail">
+          <a href={"mailto:" + contactInfo.email}>{contactInfo.email}</a>
+          <button
+            type="button"
+            className="bracket-link"
+            onClick={copyEmail}
+            aria-label="Copy email"
+          >
+            copy
+          </button>
+        </div>
+        <nav className="channels ct-links">
+          {channels.map(
+            ([label, url]) =>
+              url && (
+                <a
+                  key={label}
+                  className="bracket-link"
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {label}
+                </a>
+              ),
+          )}
+          <a
+            className="bracket-link"
+            href={"https://wa.me/" + contactInfo.phone.replace(/\D/g, "")}
+            target="_blank"
+            rel="noreferrer"
+          >
+            whatsapp
+          </a>
+        </nav>
+        <ContactForm />
       </div>
     </section>
   );
