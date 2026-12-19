@@ -1,3 +1,4 @@
+import { headings } from "@/data/editorial";
 import { Reveal, Sketch } from "@/components/sections/Sketch";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/fabricui/button";
@@ -118,7 +119,7 @@ export function ContactSection() {
   return (
     <section id="contact" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2><Reveal text="let’s" /> <Sketch>talk</Sketch></h2>
+        <h2><Reveal text={headings.contact[0]} /> <Sketch>{headings.contact[1]}</Sketch></h2>
       </header>
       <div className="ct-single">
         <p className="ct-lead">

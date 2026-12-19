@@ -1,3 +1,4 @@
+import { headings } from "@/data/editorial";
 import { useEffect, useRef, useState } from "react";
 import { Reveal, Sketch } from "./Sketch";
 import { useInView } from "motion/react";
@@ -51,7 +52,7 @@ export function GitHubActivity() {
   const hasRepos = days.some(day => repos.has(day.date));
   return (
     <div ref={ref} className="activity-log">
-      <a href={contactInfo.githubUrl}><Reveal text="GitHub" /> <Sketch>activity</Sketch> ↗</a>
+      <a href={contactInfo.githubUrl}><Reveal text={headings.activity[0]} /> <Sketch>{headings.activity[1]}</Sketch> ↗</a>
       {days.length > 0 && (
         <>
           <div className="activity-weeks" style={{ gridTemplateColumns: `repeat(${weeks}, 1fr)` }}>

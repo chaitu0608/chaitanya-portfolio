@@ -1,3 +1,4 @@
+import { headings } from "@/data/editorial";
 import { Reveal, Sketch } from "@/components/sections/Sketch";
 import { skillCategories } from "@/data/skills";
 import { getSkillIcon, SkillIcon } from "@/lib/skill-icons";
@@ -7,7 +8,7 @@ export function SkillsSection() {
   return (
     <section id="skills" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2><Sketch>tools</Sketch> <Reveal text="i reach for" /></h2>
+        <h2><Sketch>{headings.skills[0]}</Sketch> <Reveal text={headings.skills[1]} /></h2>
       </header>
       <dl className="sk-list">
         {skillCategories.map((group) => (

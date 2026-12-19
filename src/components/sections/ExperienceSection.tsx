@@ -1,3 +1,4 @@
+import { headings } from "@/data/editorial";
 import { Reveal, Sketch } from "@/components/sections/Sketch";
 import { Globe } from "lucide-react";
 import { experiences, education } from "@/data/portfolio";
@@ -57,7 +58,7 @@ export function ExperienceSection() {
   return (
     <section id="experience" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2><Reveal text="where i’ve" /> <Sketch>worked</Sketch></h2>
+        <h2><Reveal text={headings.experience[0]} /> <Sketch>{headings.experience[1]}</Sketch></h2>
       </header>
       {groups.map((group) => (
         <div className="xp-group" key={group.label}>

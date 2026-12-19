@@ -1,3 +1,4 @@
+import { headings } from "@/data/editorial";
 import { Reveal, Sketch } from "@/components/sections/Sketch";
 import { Skeleton } from "@/components/fabricui/skeleton";
 import { useEffect, useRef, useState } from "react";
@@ -301,7 +302,7 @@ export function ProjectsSection() {
   return (
     <section id="projects" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2><Reveal text="things i" /> <Sketch>made</Sketch></h2>
+        <h2><Reveal text={headings.projects[0]} /> <Sketch>{headings.projects[1]}</Sketch></h2>
       </header>
       <div className="pj-filters" role="group" aria-label="Filter projects">
         {categories.map(category => (

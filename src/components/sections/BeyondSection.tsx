@@ -1,3 +1,4 @@
+import { headings } from "@/data/editorial";
 import { Reveal, Sketch } from "@/components/sections/Sketch";
 import { useState } from "react";
 import { Play } from "lucide-react";
@@ -82,7 +83,7 @@ export function BeyondSection() {
   return (
     <section id="beyond" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2><Reveal text="life beyond" /> <Sketch>code</Sketch></h2>
+        <h2><Reveal text={headings.beyond[0]} /> <Sketch>{headings.beyond[1]}</Sketch></h2>
       </header>
       <div className="bd-text">
         <div>

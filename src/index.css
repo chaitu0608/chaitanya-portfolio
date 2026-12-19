@@ -2500,7 +2500,7 @@ main[data-chapter="experience"],
   .about-label { flex-direction: column; align-items: flex-end; gap: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #about-content { animation: about-switch .24s ease-out; }
+  #about-content > div:not([inert]) { animation: about-switch .24s ease-out; }
   @keyframes about-switch {
     from { opacity: .25; transform: translateY(6px); }
   }
@@ -3810,4 +3810,13 @@ main :is(#about, #experience, #projects) > header { margin-bottom: clamp(24px, 3
 .heading-sketch .heat-canvas { opacity: .78; }
 @media (prefers-reduced-motion: reduce) {
   .heat-canvas { display: none; }
+}
+
+#about-content { display: grid; }
+#about-content > div { grid-area: 1 / 1; min-width: 0; }
+#about-content > [inert] { visibility: hidden; }
+.about-label button { white-space: nowrap; }
+@media (max-width: 760px) {
+  .about-label { justify-content: space-between; }
+  .about-label .xp-group-label { margin: 0; }
 }

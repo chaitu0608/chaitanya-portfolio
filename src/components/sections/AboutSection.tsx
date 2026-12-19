@@ -1,3 +1,4 @@
+import { headings } from "@/data/editorial";
 import { useState } from "react";
 import { Reveal, Sketch } from "./Sketch";
 import { ArrowUpRight, Users, Waves, Goal } from "lucide-react";
@@ -134,7 +135,7 @@ export function AboutSection() {
   return (
     <section id="about" aria-label="About me" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2><Reveal text="a little about" /> <Sketch>me</Sketch></h2>
+        <h2><Reveal text={headings.about[0]} /> <Sketch>{headings.about[1]}</Sketch></h2>
         <img src="/avatar.png" width="44" height="44" alt="" loading="lazy" className="rounded-full" />
       </header>
       <div className="xp-group about-profile">
@@ -143,26 +144,23 @@ export function AboutSection() {
             <Reveal text={fun ? "Fun" : "Professional"} />
           </h3>
           <button type="button" className="bracket-link" aria-controls="about-content"
-            aria-label={fun ? "Back to Professional" : "Click me to see Fun"}
+            aria-label={fun ? "Professional" : "Outside work"}
             onClick={() => setFun(current => !current)}>
-            {fun ? "← back" : "click me ↗"}
+            {fun ? "← professional" : "outside work ↗"}
           </button>
         </div>
         <div className="about-note">
-          <div id="about-content" key={fun ? "fun" : "work"}>
-            {fun ? (
-              <>
+          <div id="about-content">
+            <div inert={!fun}>
                 <p>I love playing football, swimming, hiking, and spending time with friends and family.</p>
                 <PersonalPhotos />
                 <a className="bracket-link" href="#beyond">more photos ↓</a>
-              </>
-            ) : (
-              <>
+            </div>
+            <div inert={fun}>
                 <p>I'm a Computer Engineering undergrad based in Mumbai. <strong>Equally fascinated by how things work and what makes them commercially viable.</strong></p>
                 <p>Fascinated by AI, go-to-market (GTM), distribution, and the economics behind good products, I care as much about what happens after deployment as what goes into building it.</p>
                 <p>Curiosity drives most of what I build, and I rarely see a problem through just one lens.</p>
-              </>
-            )}
+            </div>
           </div>
           <AboutSocialProfiles />
         </div>
