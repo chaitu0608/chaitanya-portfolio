@@ -1,3 +1,4 @@
+import { Reveal, Sketch } from "@/components/sections/Sketch";
 import { Globe } from "lucide-react";
 import { experiences, education } from "@/data/portfolio";
 
@@ -32,7 +33,7 @@ const roles: Entry[] = experiences.map((r) => ({
 const GTM = /codecell|fresh@home/i;
 
 const groups: { label: string; items: Entry[] }[] = [
-  { label: "Internships", items: roles.filter((r) => !GTM.test(r.id)) },
+  { label: "Engineering", items: roles.filter((r) => !GTM.test(r.id)) },
   { label: "Go-to-market", items: roles.filter((r) => GTM.test(r.id)) },
   {
     label: "Education",
@@ -56,11 +57,11 @@ export function ExperienceSection() {
   return (
     <section id="experience" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2><span aria-hidden="true">## </span>where i’ve worked</h2>
+        <h2><Reveal text="where i’ve" /> <Sketch>worked</Sketch></h2>
       </header>
       {groups.map((group) => (
         <div className="xp-group" key={group.label}>
-          <h3 className="xp-group-label">{group.label}</h3>
+          <h3 className="xp-group-label"><Reveal text={group.label} /></h3>
           <ol className="xp">
             {group.items.map((item) => (
               <li

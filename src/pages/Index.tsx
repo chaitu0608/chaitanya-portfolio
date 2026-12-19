@@ -1,3 +1,5 @@
+import { GitHubActivity } from "@/components/sections/GitHubActivity";
+import { Sketch } from "@/components/sections/Sketch";
 import { Friday } from "@/components/Friday";
 import { Imprint } from "@/components/Imprint";
 import { SwarmIntro } from "@/components/SwarmIntro";
@@ -9,14 +11,13 @@ import { SkillsSection } from "@/components/sections/SkillsSection";
 import { BeyondSection } from "@/components/sections/BeyondSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { Toaster } from "@/components/fabricui/toast";
-import { FileText, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { contactInfo } from "@/data/portfolio";
 import { AboutSection, SocialLinks } from "@/components/sections/AboutSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
 import { lazy, Suspense, useState } from "react";
 import { Avatar } from "@/components/fabricui/avatar";
-import { ButtonLink } from "@/components/fabricui/button";
 import { CommandMenu } from "@/components/fabricui/command";
 import { TooltipProvider } from "@/components/fabricui/tooltip";
 import { getResumePath } from "@/lib/resume";
@@ -68,17 +69,13 @@ function Navbar({ active }: { active: string }) {
         </div>
         <CommandMenu
           groups={groups}
-          triggerLabel="Navigate"
+          triggerLabel="menu"
           onRun={({ id }) => {
             window.location.hash = id;
           }}
         />
-        <ButtonLink href={getResumePath()} compact>
-          <FileText /> Résumé
-        </ButtonLink>
-        <ButtonLink href="#contact" primary compact>
-          say hi <span aria-hidden="true">↗</span>
-        </ButtonLink>
+        <a className="nav-action" href={getResumePath()}>resume</a>
+        <a className="nav-action" href="#contact">say hi</a>
       </nav>
     </header>
   );
@@ -103,7 +100,7 @@ function Hero() {
           <h1>
             Building with AI,
             <br />
-            <em>from logic to leverage.</em>
+            <em>from logic to <Sketch>leverage.</Sketch></em>
           </h1>
           <p className="intro">
             Into AI, enterprise tech, go-to-market, and turning ideas into
@@ -111,11 +108,10 @@ function Hero() {
           </p>
           <div className="hero-links">
             <a className="hero-link hero-link--primary" href="#projects">
-              <span className="hero-link__dot" aria-hidden="true" />
-              see what i made
+              <span>see featured work</span> <span aria-hidden="true">↓</span>
             </a>
             <a className="hero-link" href="#contact">
-              hire me
+              <span>say hi</span> <span aria-hidden="true">→</span>
             </a>
           </div>
           <SocialLinks />
@@ -202,8 +198,15 @@ export default function Index() {
       <main data-chapter={active}>
         <Hero />
         <AboutSection />
+        <p className="ink-note mx-auto max-w-6xl">
+          Drawn to the confluence of <span>engineering, economics, and enterprise.</span>
+        </p>
         <ExperienceSection />
+        <p className="ink-note mx-auto max-w-6xl">
+          Intrigued by the interplay between <span>technological innovation and market dynamics.</span>
+        </p>
         <ProjectsSection />
+        <GitHubActivity />
         <SkillsSection />
         <BeyondSection />
         <ContactSection />

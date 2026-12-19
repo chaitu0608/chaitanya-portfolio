@@ -1,3 +1,4 @@
+import { Reveal, Sketch } from "@/components/sections/Sketch";
 import { useState } from "react";
 import { Play } from "lucide-react";
 import { Dialog } from "@/components/fabricui/dialog";
@@ -81,7 +82,7 @@ export function BeyondSection() {
   return (
     <section id="beyond" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2><span aria-hidden="true">## </span>life beyond code</h2>
+        <h2><Reveal text="life beyond" /> <Sketch>code</Sketch></h2>
       </header>
       <div className="bd-text">
         <div>

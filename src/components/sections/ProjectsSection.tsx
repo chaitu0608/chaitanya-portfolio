@@ -1,5 +1,6 @@
+import { Reveal, Sketch } from "@/components/sections/Sketch";
 import { Skeleton } from "@/components/fabricui/skeleton";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/fabricui/button";
 import { Folder } from "@/components/fabricui/folder";
 import { Dialog } from "@/components/fabricui/dialog";
@@ -140,16 +141,61 @@ function SourceLinks({ project }: { project: Project }) {
 }
 
 function FeaturedWork({ items }: { items: Project[] }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const [pinned, setPinned] = useState(false);
+  useEffect(() => {
+    const root = track.current!;
+    const stage = root.querySelector("ol")!;
+    let frame = 0;
+    let visible = false;
+    let inset = 76;
+    function measure() {
+      const room = window.innerHeight - stage.offsetHeight;
+      inset = Math.max(76, Math.round((room + 76) / 2));
+      root.style.setProperty("--stage-top", inset + "px");
+      setPinned(items.length > 1 && room >= 76);
+      queue();
+    }
+    function update() {
+      frame = 0;
+      const distance = root.offsetHeight - stage.offsetHeight;
+      if (distance <= 0) return;
+      const progress = (inset - root.getBoundingClientRect().top) / distance;
+      setActive(Math.round(Math.max(0, Math.min(1, progress)) * (items.length - 1)));
+    }
+    function queue() {
+      if (visible && !frame) frame = requestAnimationFrame(update);
+    }
+    const intersection = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      queue();
+    }, { rootMargin: "240px" });
+    intersection.observe(root);
+    const resize = new ResizeObserver(measure);
+    resize.observe(stage);
+    resize.observe(root);
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      intersection.disconnect();
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", measure);
+    };
+  }, [items.length]);
+
   return (
+    <div ref={track} className="pj-track" data-pinned={pinned}>
     <ol className="pj-journey" aria-label="Featured work">
       {items.map((project, index) => {
         const href = project.liveUrl ?? project.githubUrl;
         return (
-          <li key={project.id}>
+          <li key={project.id} inert={index !== active} data-active={index === active}>
             <div className="pj-stage">
               <div className="pj-story">
                 <div className="pj-caption">
-                  {String(index + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
                   <span>{project.event ?? project.field}</span>
                 </div>
                 <h4>{project.title}</h4>
@@ -166,7 +212,25 @@ function FeaturedWork({ items }: { items: Project[] }) {
           </li>
         );
       })}
+      <li className="pj-selector">
+        {items.map((project, index) => (
+          <button key={project.id} type="button" aria-pressed={index === active}
+            onClick={() => {
+              const root = track.current!;
+              if (pinned) {
+                const distance = root.offsetHeight - root.querySelector("ol")!.offsetHeight;
+                window.scrollBy({ top: root.getBoundingClientRect().top - parseFloat(root.style.getPropertyValue("--stage-top")) + distance * index / (items.length - 1), behavior: "instant" });
+              }
+              setActive(index);
+            }}>
+            <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+            {project.title}
+          </button>
+        ))}
+      </li>
     </ol>
+    {pinned && <div aria-hidden="true" style={{ height: `${(items.length - 1) * 36}svh` }} />}
+    </div>
   );
 }
 
@@ -237,7 +301,7 @@ export function ProjectsSection() {
   return (
     <section id="projects" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2><span aria-hidden="true">## </span>things i made</h2>
+        <h2><Reveal text="things i" /> <Sketch>made</Sketch></h2>
       </header>
       <div className="pj-filters" role="group" aria-label="Filter projects">
         {categories.map(category => (
@@ -257,13 +321,13 @@ export function ProjectsSection() {
       <span className="sr-only" role="status">{featured.length + others.length} matching projects</span>
       {featured.length > 0 && (
         <div className="pj-group">
-          <h3>featured work</h3>
+          <h3><Reveal text="featured work" /></h3>
           <FeaturedWork key={filter} items={featured} />
         </div>
       )}
       {others.length > 0 && (
         <div className="pj-group">
-          <h3>more things i made</h3>
+          <h3><Reveal text="more things i made" /></h3>
           {filter === "all" ? <ProjectFiles /> : <ProjectList items={others} />}
         </div>
       )}

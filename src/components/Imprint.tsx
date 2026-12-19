@@ -23,16 +23,21 @@ export function Imprint() {
       settleTimer = window.setTimeout(() => { scrolling = false; sync(); }, 180);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    let hovering = false;
     const forward = (event: PointerEvent) => {
       if (!event.isTrusted) return;
-      if (card()?.hasAttribute("data-grab") || card()?.hasAttribute("data-grabbing")) {
-        background.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, clientX: event.clientX, clientY: event.clientY }));
-        return;
-      }
-      background.dispatchEvent(new PointerEvent(event.type === "pointerleave" ? "pointerout" : event.type, {
+      const overCard = card()?.matches("[data-grab], [data-grabbing]");
+      const leaving = overCard || scrolling || event.type === "pointerleave" ||
+        event.type === "pointercancel" || (event.type === "pointerup" && event.pointerType !== "mouse");
+      if (leaving && !hovering) return;
+      if (!leaving && event.type === "pointerup") return;
+      hovering = !leaving;
+      background.dispatchEvent(new PointerEvent(leaving ? "pointerout" : event.type, {
         bubbles: true, clientX: event.clientX, clientY: event.clientY, pointerType: event.pointerType,
       }));
     };
+    host.addEventListener("pointerup", forward, { passive: true });
+    host.addEventListener("pointercancel", forward, { passive: true });
     host.addEventListener("pointermove", forward, { passive: true });
     host.addEventListener("pointerdown", forward, { passive: true });
     host.addEventListener("pointerleave", forward);
@@ -42,12 +47,14 @@ export function Imprint() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("portfolio-intro-prepare", sync);
       window.removeEventListener("portfolio-intro-settled", sync);
+      host.removeEventListener("pointerup", forward);
+      host.removeEventListener("pointercancel", forward);
       host.removeEventListener("pointermove", forward);
       host.removeEventListener("pointerdown", forward);
       host.removeEventListener("pointerleave", forward);
     };
   }, []);
   return <div ref={ref} aria-hidden="true" className="imprint imprint-topography" data-swarm-exclude="">
-    <TopographyBackground className="topography-field" levels={16} speed={0.6} scale={1} peak={1} paused={busy} interactive />
+    <TopographyBackground className="topography-field" levels={16} speed={0.6} scale={1} peak={1} transition={{ stiffness: 175, damping: 27 }} paused={busy} interactive />
   </div>;
 }

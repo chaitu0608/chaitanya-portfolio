@@ -1,3 +1,4 @@
+import { createScrollInk } from "./scrollInk";
 import { useEffect, useRef, useState } from "react";
 
 const mumbai = new Intl.DateTimeFormat("en-US", {
@@ -37,13 +38,15 @@ function heat(t: number): [number, number, number] {
 
 /** The night sky behind the whole page: a faint nebula and the starfield, which drifts as you scroll. */
 export function NightSky() {
+  const pen = useRef<SVGSVGElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const sky = canvas.current!;
+    const trail = pen.current!;
+    const ink = createScrollInk(trail);
     const cloud = sky.previousElementSibling as HTMLElement | null;
     const imprint = document.querySelector<HTMLElement>(".imprint");
-    const headings = document.querySelectorAll<HTMLElement>(".chapter > header h2 > span");
     let lastColor = "";
     let frame = 0;
     let range = 1;
@@ -61,6 +64,7 @@ export function NightSky() {
       const width = document.documentElement.clientWidth;
       const height = innerHeight;
       range = Math.max(1, document.documentElement.scrollHeight - height);
+      if (!motion.matches) ink.measure(range);
       if (field && (width !== viewportWidth || height !== viewportHeight)) {
         field.resize(width, height);
         viewportWidth = width;
@@ -80,13 +84,17 @@ export function NightSky() {
         cloud?.style.setProperty("--heat", color);
         cloud?.style.setProperty("--heat-deep", `${Math.round(r * 0.52)} ${Math.round(g * 0.48)} ${Math.round(b * 0.5)}`);
         imprint?.style.setProperty("--heat", color);
-        headings.forEach(heading => heading.style.setProperty("--heat", color));
+        trail.style.setProperty("--heat", color);
       }
       const dt = Math.max(8, Math.min(50, time - lastTime));
       const velocity = Math.min(1, Math.abs(scrollY - previous) / (dt * 2));
       previous = scrollY;
       lastTime = time;
       speed = motion.matches ? 0 : Math.max(velocity, speed * Math.exp(-dt / 135));
+      if (!motion.matches) {
+        ink.draw(progress * range);
+        trail.style.setProperty("--spark", speed.toFixed(2));
+      }
       const travel = motion.matches ? 0 : progress;
       cloud?.style.setProperty("--sky-pan", (Math.sin(travel * 9) * 12).toFixed(2) + "vw");
       field?.draw(travel, [r / 255, g / 255, b / 255], speed);
@@ -97,6 +105,8 @@ export function NightSky() {
     }
     const observer = new ResizeObserver(measure);
     observer.observe(document.body);
+    document.querySelectorAll("main > section, main .ink-note, .activity-log").forEach(node => observer.observe(node));
+    document.fonts.ready.then(() => { if (!disposed) measure(); });
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", queue, { passive: true });
     motion.addEventListener("change", measure);
@@ -129,6 +139,10 @@ export function NightSky() {
         aria-hidden="true"
         data-swarm-exclude=""
       />
+      <svg ref={pen} className="scroll-ink" aria-hidden="true" data-swarm-exclude="">
+        <g fill="none" strokeLinecap="round" />
+        <text textAnchor="middle" dominantBaseline="central">✦<tspan dx="-3" dy="-10">✧</tspan></text>
+      </svg>
     </>
   );
 }

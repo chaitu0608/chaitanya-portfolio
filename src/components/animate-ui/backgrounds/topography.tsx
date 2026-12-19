@@ -351,7 +351,14 @@ void main() {
   vec2 point = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / dpr;
   vec2 n = point / feature;
   float value = noise(vec3(n, z)) * 1.1 + noise(vec3(n * 2.1, z * 1.7)) * 0.45;
-  if (lift > 0.0) value += lift * exp(-length(point - hill) / hillRadius);
+  float heat = 0.0;
+  if (lift > 0.0) {
+    float radius = length(point - hill) / hillRadius;
+    value += lift * exp(-radius);
+    // Bencho's smooth radial falloff, applied to the terrain's own isolines.
+    float t = max(0.0, 1.0 - radius * radius / 2.25);
+    heat = min(1.0, lift / 1.5) * t * t * (3.0 - 2.0 * t);
+  }
   for (int i = 0; i < 4; i++) {
     vec4 ripple = ripples[i];
     if (ripple.w > 0.5) {
@@ -367,7 +374,15 @@ void main() {
   bool major = mod(nearest, 5.0) == 0.0;
   float width = (major ? 1.5 : 1.0) * dpr;
   float alpha = slope > 1e-6 ? clamp(width * 0.5 + 0.5 - pixels, 0.0, 1.0) * (major ? 0.85 : 0.4) : 0.0;
-  gl_FragColor = vec4(color * alpha, alpha);
+  // Keep coverage unchanged: only the contour strokes carry heat.
+  vec3 ink = color;
+  if (heat > 0.0) {
+    float elevation = smoothstep(-0.2, 1.25, nearest * step - range);
+    vec3 warm = mix(vec3(1.0, 0.34, 0.17), vec3(1.0, 0.75, 0.24), elevation);
+    warm = mix(warm, vec3(1.0, 0.94, 0.68), smoothstep(0.75, 1.0, heat));
+    ink = mix(color, warm, smoothstep(0.0, 0.78, heat));
+  }
+  gl_FragColor = vec4(ink * alpha, alpha);
 }
 `;
 
@@ -846,7 +861,21 @@ function TopographyBackgroundContent({
       context.clearRect(0, 0, width, height);
       if (!looping || frames++ % 30 === 0)
         textColor = getComputedStyle(container).color || '#737373';
-      context.strokeStyle = lineColor ?? textColor;
+      const ink = lineColor ?? textColor;
+      const power = Math.min(1, hill.get() * optionsRef.current.peak);
+      if (power > 0.005) {
+        const x = hillX.get();
+        const y = hillY.get();
+        const heat = context.createRadialGradient(x, y, 0, x, y, HILL_RADIUS * 1.5);
+        const tint = (color: string) => `color-mix(in srgb, ${ink}, ${color} ${power * 100}%)`;
+        heat.addColorStop(0, tint('#fff0ad'));
+        heat.addColorStop(0.35, tint('#ffbf3d'));
+        heat.addColorStop(0.62, tint('#ff572b'));
+        heat.addColorStop(1, ink);
+        context.strokeStyle = heat;
+      } else {
+        context.strokeStyle = ink;
+      }
       context.lineCap = 'round';
       context.globalAlpha = 0.4;
       context.lineWidth = 1;
