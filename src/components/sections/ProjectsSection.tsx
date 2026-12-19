@@ -1,15 +1,20 @@
 import { Skeleton } from "@/components/fabricui/skeleton";
-import { useRef, useState } from "react";
-import { Badge } from "@/components/fabricui/badge";
+import { useState } from "react";
 import { Button } from "@/components/fabricui/button";
+import { Folder } from "@/components/fabricui/folder";
 import { Dialog } from "@/components/fabricui/dialog";
 import {
-  archiveProjects,
+  categories,
+  type Category,
+  type PortfolioProject as Project,
   contactInfo,
   featuredProjects,
+  archiveProjects,
+  projectFolders,
+  type ProjectFolder,
   githubOgPreview,
 } from "@/data/portfolio";
-import type { Project } from "@/types";
+
 
 function Preview({ project }: { project: Project }) {
   const [loaded, setLoaded] = useState(false);
@@ -26,6 +31,7 @@ function Preview({ project }: { project: Project }) {
         <img
           src={src}
           loading="lazy"
+          decoding="async"
           onLoad={() => setLoaded(true)}
           alt={project.title + " preview"}
           onError={() => setFailed(true)}
@@ -40,6 +46,11 @@ function Preview({ project }: { project: Project }) {
 function Links({ project }: { project: Project }) {
   return (
     <>
+      {project.pullRequest && (
+        <a className="bracket-link" href={project.pullRequest} target="_blank" rel="noreferrer">
+          PR #23 ↗
+        </a>
+      )}
       {project.liveUrl && (
         <a className="bracket-link" href={project.liveUrl} target="_blank" rel="noreferrer">
           live ↗
@@ -47,26 +58,64 @@ function Links({ project }: { project: Project }) {
       )}
       {project.githubUrl && (
         <a className="bracket-link" href={project.githubUrl} target="_blank" rel="noreferrer">
-          repo ↗
+          code ↗
         </a>
       )}
     </>
   );
 }
 
-function Tags({ tech }: { tech: string[] }) {
+const geminiSources = [
+  "googleapis/js-genai", "google-gemini/genai-processors",
+  "gemini-cli-extensions/conductor", "gemini-cli-extensions/workspace",
+];
+
+const layers = {
+  brains: ["googleapis/js-genai", "genkit-ai/genkit", "google-gemini/genai-processors"],
+  memory: ["gemini-cli-extensions/conductor", "mem0ai/mem0", "google/langextract"],
+  eyes: ["microsoft/markitdown", "unclecode/crawl4ai", "google/magika"],
+  faces: ["google/A2UI", "google/adk-web", "a2aproject/a2a-inspector"],
+  hands: ["github/github-mcp-server", "GoogleCloudPlatform/cloud-run-mcp", "googleapis/gcloud-mcp", "gemini-cli-extensions/workspace"],
+  guards: ["promptfoo/promptfoo", "langfuse/langfuse", "google/gvisor", "gitleaks/gitleaks"],
+};
+
+function Sources({ id }: { id: string }) {
+  if (id === "gemini-tooling") return (
+    <div className="pj-sources">
+      {geminiSources.map(source => {
+        const name = source.split("/")[1];
+        return (
+          <div key={source}>
+            <strong>{name}</strong>
+            <a href={`https://github.com/chaitu0608/${name}/blob/main/CHANGES-FROM-UPSTREAM.md`} target="_blank" rel="noreferrer">my changes ↗</a>
+            <a href={`https://github.com/${source}`} target="_blank" rel="noreferrer">upstream ↗</a>
+          </div>
+        );
+      })}
+    </div>
+  );
+  if (id !== "agent-stack") return null;
   return (
-    <div className="tags">
-      {tech.map((t) => (
-        <Badge key={t} size="sm">
-          {t}
-        </Badge>
+    <div className="pj-sources">
+      <div>
+        <strong>my work</strong>
+        <a href="https://github.com/chaitu0608/agent-stack-tools" target="_blank" rel="noreferrer">scripts ↗</a>
+        <a href="https://github.com/chaitu0608/agent-stack-workbench" target="_blank" rel="noreferrer">workbench ↗</a>
+      </div>
+      <h3>upstream projects</h3>
+      {Object.entries(layers).map(([layer, repos]) => (
+        <div key={layer}>
+          <strong>{layer}</strong>
+          {repos.map(repo => (
+            <a key={repo} href={`https://github.com/${repo}`} target="_blank" rel="noreferrer">{repo.split("/")[1]} ↗</a>
+          ))}
+        </div>
       ))}
     </div>
   );
 }
 
-function CaseStudy({ project }: { project: Project }) {
+function SourceLinks({ project }: { project: Project }) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog
@@ -74,113 +123,151 @@ function CaseStudy({ project }: { project: Project }) {
       onOpenChange={setOpen}
       trigger={
         <button type="button" className="bracket-link">
-          case study
+          {project.id === "gemini-tooling" ? "changes" : "sources"}
         </button>
       }
     >
-      <Button variant="ghost" data-close="cancel" aria-label="Close case study">
+      <Button variant="ghost" data-close="cancel" aria-label="Close source links">
         ×
       </Button>
       {open && (
         <div className="case-body" tabIndex={0}>
-          <Preview project={project} />
-          <p>{project.description}</p>
-          {project.problem && (
-            <>
-              <h3>problem</h3>
-              <p>{project.problem}</p>
-            </>
-          )}
-          {project.solution && (
-            <>
-              <h3>solution</h3>
-              <p>{project.solution}</p>
-            </>
-          )}
-          {(["impact", "highlights"] as const).map((key) =>
-            project[key]?.length ? (
-              <div key={key}>
-                <h3>{key}</h3>
-                <ul>
-                  {project[key].map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-            ) : null,
-          )}
-          <Tags tech={project.tech} />
-          <div className="actions">
-            <Links project={project} />
-          </div>
+          <Sources id={project.id} />
         </div>
       )}
     </Dialog>
   );
 }
 
-/** A project as one row; hovering it floats its screenshot beside the cursor. */
-function Row({
-  project,
-  onPeek,
-}: {
-  project: Project;
-  onPeek: (project: Project | null) => void;
-}) {
+function FeaturedWork({ items }: { items: Project[] }) {
   return (
-    <li
-      className="pj-row"
-      onPointerEnter={(e) => e.pointerType === "mouse" && onPeek(project)}
-      onPointerLeave={() => onPeek(null)}
-    >
-      <div className="pj-thumb">
-        <Preview project={project} />
+    <ol className="pj-journey" aria-label="Featured work">
+      {items.map((project, index) => {
+        const href = project.liveUrl ?? project.githubUrl;
+        return (
+          <li key={project.id}>
+            <div className="pj-stage">
+              <div className="pj-story">
+                <div className="pj-caption">
+                  {String(index + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+                  <span>{project.event ?? project.field}</span>
+                </div>
+                <h4>{project.title}</h4>
+                <p>{project.story}</p>
+                <div className="pj-stack">{project.tech.slice(0, 4).join(" · ")}</div>
+                <div className="pj-links"><Links project={project} /></div>
+              </div>
+              {href ? (
+                <a className="pj-screen" href={href} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} ${project.liveUrl ? "demo" : "repository"}`}>
+                  <Preview project={project} />
+                </a>
+              ) : <div className="pj-screen"><Preview project={project} /></div>}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function ProjectList({ items }: { items: Project[] }) {
+  return (
+    <ol className="pj-others">
+      {items.map(project => (
+        <li key={project.id} className="pj-card">
+          <div className="pj-thumb"><Preview project={project} /></div>
+          <div className="pj-main">
+            <h4>{project.title}</h4>
+            {project.event && <span className="pj-event">{project.event}</span>}
+            <p>{project.summary ?? project.subtitle}</p>
+          </div>
+          <div className="pj-links">
+            <Links project={project} />
+            {(project.id === "gemini-tooling" || project.id === "agent-stack") && (
+              <SourceLinks project={project} />
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function ProjectFiles() {
+  const [active, setActive] = useState<ProjectFolder | null>(null);
+  return (
+    <>
+      <div className="pj-folders">
+        {projectFolders.map(name => {
+          const count = archiveProjects.filter(p => p.group === name).length;
+          const open = active === name;
+          return (
+            <div key={name} className="pj-file">
+              <Folder
+                label={name + ", " + count + " projects"}
+                files={Math.min(4, count)}
+                aria-controls="project-files"
+                open={open}
+                onOpenChange={value => setActive(value ? name : null)}
+              />
+              <button
+                type="button"
+                aria-controls="project-files"
+                aria-expanded={open}
+                onClick={() => setActive(open ? null : name)}
+              >
+                {name} <span>{count}</span>
+              </button>
+            </div>
+          );
+        })}
       </div>
-      <div className="pj-main">
-        <h3>{project.title}</h3>
-        <p>{project.summary ?? project.subtitle}</p>
+      <div id="project-files" aria-live="polite">
+        {active && <ProjectList items={archiveProjects.filter(p => p.group === active)} />}
       </div>
-      <div className="pj-links">
-        <Links project={project} />
-        {project.featured && <CaseStudy project={project} />}
-      </div>
-    </li>
+    </>
   );
 }
 
 export function ProjectsSection() {
-  const [peek, setPeek] = useState<Project | null>(null);
-  const [more, setMore] = useState(false);
-  const float = useRef<HTMLDivElement>(null);
-  // The preview sits just right of the list and follows the cursor's height only.
-  const move = (e: React.PointerEvent<HTMLOListElement>) => {
-    const el = float.current;
-    if (!el) return;
-    const right = e.currentTarget.getBoundingClientRect().right;
-    const h = el.offsetHeight;
-    const y = Math.min(Math.max(e.clientY - h / 2, 72), innerHeight - h - 16);
-    el.style.translate = `${right + 32}px ${y}px`;
-  };
-  const rows = more ? [...featuredProjects, ...archiveProjects] : featuredProjects;
+  const [filter, setFilter] = useState<Category>("all");
+  const matches = (p: Project) => filter === "all" || p.categories.includes(filter);
+  const featured = featuredProjects.filter(matches);
+  const others = archiveProjects.filter(matches);
   return (
     <section id="projects" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2>Projects</h2>
+        <h2><span aria-hidden="true">## </span>things i made</h2>
       </header>
-      <ol className="pj-list" onPointerMove={move}>
-        {rows.map((project) => (
-          <Row key={project.title} project={project} onPeek={setPeek} />
+      <div className="pj-filters" role="group" aria-label="Filter projects">
+        {categories.map(category => (
+          <button
+            key={category}
+            type="button"
+            aria-pressed={category === filter}
+            onClick={event => {
+              setFilter(category);
+              event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+            }}
+          >
+            {category}
+          </button>
         ))}
-      </ol>
-      <nav className="pj-more channels">
-        <button
-          type="button"
-          className="bracket-link"
-          aria-expanded={more}
-          onClick={() => setMore(!more)}
-        >
-          {more ? "fewer" : `+ ${archiveProjects.length} more`}
-        </button>
+      </div>
+      <span className="sr-only" role="status">{featured.length + others.length} matching projects</span>
+      {featured.length > 0 && (
+        <div className="pj-group">
+          <h3>featured work</h3>
+          <FeaturedWork key={filter} items={featured} />
+        </div>
+      )}
+      {others.length > 0 && (
+        <div className="pj-group">
+          <h3>more things i made</h3>
+          {filter === "all" ? <ProjectFiles /> : <ProjectList items={others} />}
+        </div>
+      )}
+      <nav className="pj-more channels" aria-label="Project links">
         <a
           className="bracket-link"
           href={contactInfo.githubUrl + "?tab=repositories"}
@@ -190,9 +277,6 @@ export function ProjectsSection() {
           all on github ↗
         </a>
       </nav>
-      <div ref={float} className="pj-peek" data-on={peek ? "" : undefined} aria-hidden="true">
-        {peek && <Preview project={peek} />}
-      </div>
     </section>
   );
 }

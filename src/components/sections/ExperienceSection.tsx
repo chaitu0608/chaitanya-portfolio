@@ -56,7 +56,7 @@ export function ExperienceSection() {
   return (
     <section id="experience" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2>Experience</h2>
+        <h2><span aria-hidden="true">## </span>where i’ve worked</h2>
       </header>
       {groups.map((group) => (
         <div className="xp-group" key={group.label}>
@@ -77,7 +77,7 @@ export function ExperienceSection() {
                     aria-hidden="true"
                   >
                     {/^(https:|\/)/.test(item.logo) ? (
-                      <img src={item.logo} alt="" loading="lazy" />
+                      <img src={item.logo.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_88,c_limit/")} alt="" loading="lazy" decoding="async" />
                     ) : (
                       item.logo
                     )}

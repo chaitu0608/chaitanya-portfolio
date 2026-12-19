@@ -1773,7 +1773,6 @@
         this.bg.style.backgroundPosition = pb.position;
         this.bg.style.backgroundRepeat = pb.repeat;
       }
-      this.makeIntroLogo();
       document.documentElement.appendChild(host);
       this.measure();
     }
@@ -1818,7 +1817,8 @@
 
     syncWorld() {
       const vp = this.vp;
-      this.world.style.transform = `translate(${-vp.sx}px,${-vp.sy}px)`;
+      const transform = `translate(${-vp.sx}px,${-vp.sy}px)`;
+      if (this._worldTransform !== transform) { this.world.style.transform = transform; this._worldTransform = transform; }
     }
 
     mount(model) {
@@ -2130,6 +2130,7 @@
       if (t <= 0.001) {
         if (this._rulersOn) {
           this.rulers.innerHTML = "";
+          this._rulerMarkup = "";
           this._rulersOn = false;
         }
         return;
@@ -2177,10 +2178,11 @@
           a += `<line y1="${y}" y2="${y}" x1="0" x2="${RULER}" stroke="${RED}"/>`;
         }
       }
-      this.rulers.innerHTML =
+      const markup =
         `<div class="ruler ruler-top" style="transform:translateY(${f1((t - 1) * 100)}%)"><svg width="${W}" height="${RULER}">${u}</svg></div>` +
         `<div class="ruler ruler-left" style="transform:translateX(${f1((t - 1) * 100)}%)"><svg width="${RULER}" height="${H}">${a}</svg></div>` +
         `<div class="ruler-corner" style="opacity:${f1(t)}"></div>`;
+      if (markup !== this._rulerMarkup) { this.rulers.innerHTML = markup; this._rulerMarkup = markup; }
     }
 
     render(E) {
@@ -3678,7 +3680,7 @@
       this.engine.portfolioFrontier = this.engine.viewBot;
       this.model = model;
       mark("mount");
-      const wait = 850 - (performance.now() - this.t0);
+      const wait = 350 - (performance.now() - this.t0);
       if (wait > 0) await sleep(wait);
       if (this.dead) return;
       this.engine.start();
@@ -3830,7 +3832,7 @@
           this.onComplete();
         }
         if (this.tour) this.tourStep(dt);
-        this.view.render(this.engine);
+        if (this.engine.started) this.view.render(this.engine);
         if (!this._hudT || now - this._hudT > 200) {
           this._hudT = now;
           this.updateHud();

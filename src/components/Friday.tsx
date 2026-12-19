@@ -292,19 +292,25 @@ export function Friday() {
 
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    let visible = true;
 
     const onVis = () => {
       cancelAnimationFrame(raf);
-      if (!document.hidden) {
+      if (visible && !document.hidden) {
         last = performance.now();
         raf = requestAnimationFrame(tick);
       }
     };
+    const homeObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      onVis();
+    }, { rootMargin: "90px" });
+    homeObserver.observe(anchor() ?? document.body);
     document.addEventListener("visibilitychange", onVis);
 
     return () => {
       cancelAnimationFrame(raf);
+      homeObserver.disconnect();
       io.disconnect();
       timers.forEach((id) => window.clearTimeout(id));
       window.clearInterval(typing);

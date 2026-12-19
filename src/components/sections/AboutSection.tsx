@@ -1,5 +1,4 @@
 import {
-  aboutLines,
   aboutMeta,
   contactInfo,
 } from "@/data/portfolio";
@@ -69,7 +68,6 @@ export function SocialLinks() {
   );
 }
 
-const story = aboutLines.join("\n").split(/^## /m).filter(Boolean);
 const details = {
   Role: aboutMeta.role,
   "Based in": aboutMeta.location,
@@ -93,47 +91,17 @@ function Profile() {
   );
 }
 
-/** "## heading" blocks from the data, rendered as plain paragraphs. */
-function renderLines(lines: string[]) {
-  return lines
-    .join("\n")
-    .replace(/^(> .+)$/gm, "\n$1\n")
-    .split(/\n{2,}/)
-    .map((line) =>
-      line.startsWith("> ") ? (
-        <blockquote key={line}>{line.slice(2)}</blockquote>
-      ) : (
-        <p key={line}>
-          {line
-            .split("*")
-            .map((text, i) => (i % 2 ? <strong key={i}>{text}</strong> : text))}
-        </p>
-      ),
-    );
-}
-
 export function AboutSection() {
   return (
     <section id="about" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2>About</h2>
+        <h2><span aria-hidden="true">## </span>a little about me</h2>
         <small>Mumbai, India</small>
       </header>
       <div className="about-single">
-        {story.map((block) => {
-          const [heading, ...lines] = block.trim().split("\n");
-          return (
-            <div className="about-block" key={heading}>
-              <h3>
-                {(heading[0].toUpperCase() + heading.slice(1)).replace(
-                  /\bi\b/g,
-                  "I",
-                )}
-              </h3>
-              {renderLines(lines)}
-            </div>
-          );
-        })}
+        <div className="about-block">
+          <p>I’m Chaitanya, a computer engineering student in Mumbai who loves building software and seeing how people use it.</p>
+        </div>
         <Profile />
         <nav className="channels" aria-label="Find me elsewhere">
           {channels.map(

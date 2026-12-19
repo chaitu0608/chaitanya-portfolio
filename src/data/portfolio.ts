@@ -185,14 +185,95 @@ export const education: Education[] = [
   },
 ];
 
-// Projects Data (order + size drives bento layout in Projects.tsx)
-export const projects: Project[] = [
+export const categories = [
+  "all", "systems", "web", "mobile", "cli", "ai/ml", "blockchain", "package", "desktop", "extension",
+] as const;
+export type Category = typeof categories[number];
+
+export const projectFolders = [
+  "systems & ML", "building now", "open source", "experiments", "earlier work",
+] as const;
+export type ProjectFolder = typeof projectFolders[number];
+
+export interface PortfolioProject extends Project {
+  id: string;
+  group: ProjectFolder | "featured";
+  event?: string;
+  field?: string;
+  story?: string;
+  categories: Exclude<Category, "all">[];
+  pullRequest?: string;
+}
+
+// Array order determines rank within each group.
+export const projects: PortfolioProject[] = [
   {
+    id: "zkmulticloud",
+    field: "cloud infrastructure",
+    story: "I wanted to see the whole deployment before running it. ZkMultiCloud lets you draw a pipeline and deploy it across AWS, Azure and Google Cloud.",
+    group: "featured",
+    categories: ["systems", "web"],
+    title: "ZkMultiCloud",
+    summary: "A visual editor for designing CI/CD pipelines across AWS, Azure and Google Cloud.",
+    size: "wide",
+    subtitle: "Zero-Trust DevSecOps Multi-Cloud Platform",
+    description:
+      "Web-based Zero-Trust DevSecOps platform to visually design, automate, and deploy multi-cloud CI/CD pipelines across AWS, Azure, and GCP using Terraform-based Infrastructure as Code.",
+    problem:
+      "Teams struggle to standardize secure CI/CD pipelines across multiple cloud providers without building separate tooling per environment.",
+    solution:
+      "Built a unified TypeScript platform with visual pipeline composition and Terraform-driven deployment workflows for AWS, Azure, and Google Cloud.",
+    impact: [
+      "Single workflow for multi-cloud pipeline design and delivery",
+      "Zero-Trust DevSecOps framing for safer cloud operations",
+      "Live web app deployed for portfolio demos and validation",
+    ],
+    highlights: [
+      "Visual pipeline orchestration with IaC automation",
+      "Cloud-agnostic flow covering AWS, Azure, and GCP",
+    ],
+    tech: ["TypeScript", "Terraform", "DevSecOps", "CI/CD", "AWS", "Azure", "GCP"],
+    type: "Web Application",
+    liveUrl: "https://zk-multi-cloud-frontend.vercel.app",
+    thumbnail: cloudinaryAssets.zkMultiCloud,
+  },
+  {
+    id: "spendsense",
+    field: "AI spending",
+    story: "Which AI subscriptions are worth keeping? Enter your tools, plans and team size to find overlapping costs and see what a switch would save.",
+    group: "featured",
+    categories: ["web"],
+    title: "SpendSense",
+    summary: "Compares AI subscriptions and shows where to cut monthly costs without signing up.",
+    size: "tall",
+    subtitle: "Free AI Spend Audit Tool",
+    description:
+      "Free AI tool spend audit — list your tools, plans, seats and monthly spend, get an instant shareable report with downgrades, seat fixes and savings math. Benchmarks 8 vendors (Cursor, Copilot, Claude, ChatGPT, Anthropic API, OpenAI API, Gemini, Windsurf) against public list pricing. Rule-based math, no login, under 3 minutes.",
+    problem:
+      "Teams overspend on overlapping AI subscriptions with no quick way to benchmark seats and plans.",
+    solution:
+      "Shipped a zero-login audit flow with vendor benchmarks, savings math, and shareable OG reports.",
+    impact: [
+      "8 AI vendors benchmarked against public list pricing",
+      "Shareable report generated in under 3 minutes",
+      "No auth required — frictionless lead-gen style UX",
+    ],
+    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel", "Product Analytics", "Vercel OG"],
+    type: "Web Application",
+    thumbnail: "/projects/spend.jpg",
+    liveUrl: "https://credex-intern.vercel.app/",
+    githubUrl: "https://github.com/chaitu0608/credex-intern",
+  },
+  {
+    id: "verifyr",
+    field: "mobile testing",
+    story: "A price on the web should match the one in the app. Verifyr navigates Android screens, reads the values and checks them against a website or API.",
+    group: "featured",
+    categories: ["mobile", "ai/ml", "cli", "web"],
     title: "Verifyr",
+    summary: "Drives Android apps on an emulator and checks on-screen values against a website or API.",
     size: "wide",
     subtitle: "Autonomous Mobile QA Agent",
-    summary:
-      "Vision-language agent that drives real Android apps, verifies on-screen values, and runs web-to-mobile parity checks.",
     description:
       "Verifyr is an autonomous mobile QA agent that drives a real Android app on an emulator using a vision-language model: it reads each screen (screenshot + accessibility tree), decides one action at a time, executes through Appium, and repeats until the goal is reached. It can verify what the app displays against a source-of-truth value from a website or API.",
     problem:
@@ -220,17 +301,302 @@ export const projects: Project[] = [
       "Docker",
     ],
     type: "Full Stack Application",
-    githubUrl: "https://github.com/tkshsbcue/Verifyr",
     thumbnail: cloudinaryAssets.verifyr,
-    featured: true,
+    githubUrl: "https://github.com/tkshsbcue/Verifyr",
   },
   {
+    id: "ensure",
+    story: "How do you know a site is the version its owner approved? We built a publishing flow from Git to IPFS that lets anyone check the release behind an ENS name.",
+    group: "featured",
+    categories: ["blockchain", "web", "systems"],
+    title: "ENSure",
+    event: "ETHGlobal Mumbai",
+    thumbnail: "/projects/ensure.jpg",
+    summary: "Deploys sites from Git to IPFS and verifies the approved release behind an ENS name.",
+    type: "Blockchain",
+    subtitle: "Deploys sites from Git to IPFS and verifies the approved release behind an ENS name.",
+    description: "Built at ETHGlobal Mumbai. A website can change after its owner approves a release. ENSure lets visitors check the published files against the signed release.",
+    tech: ["ENSv2", "IPFS", "Git"],
+    solution: "A publisher builds a Git commit and pins its files and manifest to IPFS. The owner reviews a preview and signs off before promotion.",
+    highlights: ["The check verifies the approved release. It does not assess the safety of its contents."],
+    githubUrl: "https://github.com/chaitu0608/ENSure",
+  },
+  {
+    id: "marg",
+    group: "systems & ML",
+    categories: ["systems", "ai/ml", "web"],
+    title: "Marg",
+    summary: "Simulates payment gateway outages and compares routing strategies while a fraud model flags transactions for review.",
+    type: "systems & ML",
+    subtitle: "Simulates payment gateway outages and compares routing strategies while a fraud model flags transactions for review.",
+    description: "A payment gateway can slow down or fail mid-session. Marg lets you inject an outage and watch the routing policy learn from each simulated payment.",
+    tech: ["Thompson sampling", "SHAP", "SQLite"],
+    solution: "A fraud model sends risky transactions to review or blocks them. Only approved examples reach the simulated gateways. A separate explanation step cannot change the decision.",
+    highlights: ["Windowed Thompson sampling routed 88.26% of simulated payments successfully, compared with 79.82% for round-robin. No real payments were sent."],
+    thumbnail: "/projects/marg.jpg",
+    githubUrl: "https://github.com/chaitu0608/Marg-",
+  },
+  {
+    id: "nigrani",
+    group: "systems & ML",
+    categories: ["ai/ml", "systems", "web"],
+    title: "Nigrani",
+    summary: "Ranks suspicious trades for analysts and explains signs of wash trading, circular trading and pump-and-dump schemes.",
+    type: "systems & ML",
+    subtitle: "Ranks suspicious trades for analysts and explains signs of wash trading, circular trading and pump-and-dump schemes.",
+    description: "An analyst has time to investigate only a fraction of daily trades. Nigrani groups activity by account and day, then ranks alerts to fit the review queue.",
+    tech: ["SHAP", "FastAPI", "MCP"],
+    solution: "Analysts can inspect the features behind each score, explore connected accounts and escalate an alert to a case.",
+    highlights: ["An alert is a lead. The analyst decides whether to file a report."],
+    thumbnail: "/projects/nigrani.jpg",
+    liveUrl: "https://nigrani-demo.onrender.com/dashboard",
+    githubUrl: "https://github.com/chaitu0608/nigrani",
+  },
+  {
+    id: "reprove",
+    group: "systems & ML",
+    categories: ["cli", "systems", "package"],
+    title: "Reprove",
+    summary: "Reproduces security findings in a test app, proposes a patch and reruns the same check to verify the fix.",
+    type: "systems & ML",
+    subtitle: "Reproduces security findings in a test app, proposes a patch and reruns the same check to verify the fix.",
+    description: "A scanner warning is hard to evaluate without a repeatable test. Reprove checks a finding against an authorised test app and records what happened.",
+    tech: ["Python", "MCP", "CLI"],
+    solution: "It proposes a small patch and replays the original check against the updated app.",
+    highlights: ["If the replay cannot confirm a fix, the result stays inconclusive."],
+    githubUrl: "https://github.com/chaitu0608/reprove",
+  },
+  {
+    id: "countersign",
+    group: "systems & ML",
+    categories: ["web", "ai/ml"],
+    title: "Countersign",
+    summary: "Compares bank statements with GST returns, flags circular transfers and produces a credit assessment a second lender can verify.",
+    type: "systems & ML",
+    subtitle: "Compares bank statements with GST returns, flags circular transfers and produces a credit assessment a second lender can verify.",
+    description: "Transfers between related accounts can inflate a business’s apparent revenue. Countersign reconciles deposits with GST returns before estimating repayment capacity.",
+    tech: ["LightGBM", "MiniLM", "GST"],
+    solution: "It flags money moving in circles, stress-tests cash flow and seals the evidence so a partner bank can verify the calculation.",
+    highlights: ["The demo uses fictional borrowers and synthetic bank statements."],
+    thumbnail: "/projects/countersign.jpg",
+    liveUrl: "https://countersign-credit.vercel.app",
+    githubUrl: "https://github.com/chaitu0608/Countersign",
+  },
+  {
+    id: "vocallens",
+    group: "building now",
+    categories: ["ai/ml", "web"],
+    title: "VocalLens",
+    summary: "Search documents by voice or text in multiple languages and jump to the page behind each answer.",
+    type: "building now",
+    subtitle: "Search documents by voice or text in multiple languages and jump to the page behind each answer.",
+    description: "Search documents by voice or text in multiple languages and jump to the page behind each answer.",
+    tech: ["ai/ml", "web"],
+    thumbnail: "/projects/vocal.jpg",
+    liveUrl: "https://vocallens-eight.vercel.app",
+  },
+  {
+    id: "go-agent-harness",
+    group: "building now",
+    categories: ["systems", "cli", "ai/ml"],
+    title: "Go Agent Harness",
+    summary: "A Go coding agent that runs tools in a loop and reuses prompt context between model calls.",
+    type: "building now",
+    subtitle: "A Go coding agent that runs tools in a loop and reuses prompt context between model calls.",
+    description: "A Go coding agent that runs tools in a loop and reuses prompt context between model calls.",
+    tech: ["systems", "cli", "ai/ml"],
+  },
+  {
+    id: "friday",
+    group: "building now",
+    categories: ["desktop", "ai/ml"],
+    title: "FRIDAY",
+    summary: "A local-first Mac assistant that handles voice interruptions, looks up personal tasks and asks before taking sensitive actions.",
+    type: "building now",
+    subtitle: "A local-first Mac assistant that handles voice interruptions, looks up personal tasks and asks before taking sensitive actions.",
+    description: "A local-first Mac assistant that handles voice interruptions, looks up personal tasks and asks before taking sensitive actions.",
+    tech: ["desktop", "ai/ml"],
+  },
+  {
+    id: "proofgraph",
+    group: "building now",
+    categories: ["systems", "cli", "ai/ml"],
+    title: "ProofGraph",
+    summary: "A prototype that splits coding tasks across isolated Git worktrees and routes failed checks to a human reviewer.",
+    type: "building now",
+    subtitle: "A prototype that splits coding tasks across isolated Git worktrees and routes failed checks to a human reviewer.",
+    description: "A prototype that splits coding tasks across isolated Git worktrees and routes failed checks to a human reviewer.",
+    tech: ["systems", "cli", "ai/ml"],
+  },
+  {
+    id: "swarmui",
+    group: "building now",
+    categories: ["extension", "web"],
+    title: "SwarmUI",
+    summary: "A Chrome extension and demo for choreographing multiple cursors on the same page.",
+    type: "building now",
+    subtitle: "A Chrome extension and demo for choreographing multiple cursors on the same page.",
+    description: "A Chrome extension and demo for choreographing multiple cursors on the same page.",
+    tech: ["extension", "web"],
+  },
+  {
+    id: "agent-stack",
+    group: "open source",
+    categories: ["cli", "web", "ai/ml"],
+    title: "Agent Stack",
+    summary: "A guide to 20 open-source agent tools, with a CLI that checks local installations and a dashboard that shows what’s connected.",
+    type: "open source",
+    subtitle: "A guide to 20 open-source agent tools, with a CLI that checks local installations and a dashboard that shows what’s connected.",
+    description: "I organised 20 open-source tools into a field guide and built a dashboard that shows which ones are available locally.",
+    tech: ["CLI", "Claude Code", "Obsidian"],
+    solution: "My doctor CLI checks installations. Companion scripts prepare credited copies, run project-specific checks and collect reports. I wrote setup guides and Claude Code skills for each tool.",
+    highlights: ["Each upstream team owns its software. The guides, integration scripts and dashboard are my work."],
+    thumbnail: "/projects/stack.jpg",
+    liveUrl: "https://chaitanya-agent-stack.vercel.app",
+    githubUrl: "https://github.com/chaitu0608/agent-stack",
+  },
+  {
+    id: "gemini-tooling",
+    group: "open source",
+    categories: ["ai/ml", "cli", "package", "extension"],
+    title: "Gemini tooling",
+    summary: "I added setup guides, agent skills and change logs to four credited copies of Gemini SDKs and CLI extensions.",
+    type: "open source",
+    subtitle: "I added setup guides, agent skills and change logs to four credited copies of Gemini SDKs and CLI extensions.",
+    description: "I maintain four credited copies for Agent Stack. Each change log identifies the upstream revision and lists the files I added or updated. These changes live in my repositories.",
+    tech: ["Gemini CLI", "TypeScript", "Python"],
+  },
+  {
+    id: "clinqy",
+    group: "open source",
+    categories: ["desktop", "ai/ml"],
+    title: "Clinqy",
+    summary: "Proposed a shared way to connect AI providers across platforms in Clinqy.",
+    type: "open source",
+    subtitle: "Proposed a shared way to connect AI providers across platforms in Clinqy.",
+    description: "Proposed a shared way to connect AI providers across platforms in Clinqy.",
+    tech: ["desktop", "ai/ml"],
+    pullRequest: "https://github.com/Amrit-Nigam/clinqy/pull/23",
+  },
+  {
+    id: "tensorwitness",
+    group: "experiments",
+    categories: ["systems", "ai/ml", "package"],
+    title: "TensorWitness",
+    summary: "Inspects activations and loss in small neural networks and compares model behaviour across PyTorch, TensorFlow and ONNX.",
+    type: "experiments",
+    subtitle: "Inspects activations and loss in small neural networks and compares model behaviour across PyTorch, TensorFlow and ONNX.",
+    description: "Inspects activations and loss in small neural networks and compares model behaviour across PyTorch, TensorFlow and ONNX.",
+    tech: ["systems", "ai/ml", "package"],
+    githubUrl: "https://github.com/chaitu0608/tensorwitness",
+  },
+  {
+    id: "vouch",
+    group: "experiments",
+    categories: ["systems", "desktop", "cli"],
+    title: "Vouch",
+    summary: "Records browser and Mac agent actions in a hash chain so someone else can review the evidence for each step.",
+    type: "experiments",
+    subtitle: "Records browser and Mac agent actions in a hash chain so someone else can review the evidence for each step.",
+    description: "Records browser and Mac agent actions in a hash chain so someone else can review the evidence for each step.",
+    tech: ["systems", "desktop", "cli"],
+    thumbnail: "/projects/vouch.jpg",
+    liveUrl: "https://vouch-chaitu0608.vercel.app",
+    githubUrl: "https://github.com/chaitu0608/vouch",
+  },
+  {
+    id: "argus",
+    group: "experiments",
+    categories: ["ai/ml", "systems", "cli"],
+    title: "Argus",
+    summary: "Gives coding agents a searchable index of a codebase and exposes repository tools through MCP.",
+    type: "experiments",
+    subtitle: "Gives coding agents a searchable index of a codebase and exposes repository tools through MCP.",
+    description: "Gives coding agents a searchable index of a codebase and exposes repository tools through MCP.",
+    tech: ["ai/ml", "systems", "cli"],
+    githubUrl: "https://github.com/chaitu0608/Argus",
+  },
+  {
+    id: "forescale",
+    group: "experiments",
+    categories: ["ai/ml", "systems", "web"],
+    title: "ForeScale",
+    summary: "Forecasts cloud workloads and compares five scaling policies in a simulator.",
+    type: "experiments",
+    subtitle: "Forecasts cloud workloads and compares five scaling policies in a simulator.",
+    description: "Forecasts cloud workloads and compares five scaling policies in a simulator.",
+    tech: ["ai/ml", "systems", "web"],
+  },
+  {
+    id: "signet",
+    group: "experiments",
+    categories: ["blockchain", "web", "ai/ml"],
+    title: "Signet",
+    summary: "Turns signed Git pushes into AI-reviewed attestations on Base Sepolia.",
+    type: "experiments",
+    subtitle: "Turns signed Git pushes into AI-reviewed attestations on Base Sepolia.",
+    description: "Turns signed Git pushes into AI-reviewed attestations on Base Sepolia.",
+    tech: ["blockchain", "web", "ai/ml"],
+    githubUrl: "https://github.com/chaitu0608/signet",
+  },
+  {
+    id: "jobpilot",
+    group: "experiments",
+    categories: ["web", "cli", "systems"],
+    title: "JobPilot",
+    summary: "A local job-search workspace with browser tools that agents can use through MCP.",
+    type: "experiments",
+    subtitle: "A local job-search workspace with browser tools that agents can use through MCP.",
+    description: "A local job-search workspace with browser tools that agents can use through MCP.",
+    tech: ["web", "cli", "systems"],
+    githubUrl: "https://github.com/chaitu0608/jobpilot",
+  },
+  {
+    id: "trustwipe",
+    group: "earlier work",
+    categories: ["desktop", "systems", "mobile"],
+    title: "TrustWipe",
+    event: "SIH 2025 · Smart India Hackathon",
+    summary: "Wipes devices across Windows, Linux and Android and issues a tamper-evident certificate of destruction.",
+    size: "wide",
+    subtitle: "Secure Data Wiping System",
+    description:
+      "Designed a secure wiping engine informed by NIST SP 800-88 with overwrite, secure-erase, and crypto-erase methods. Developed a user-friendly React frontend for easy interaction and status monitoring. Built a robust Node.js backend to manage wipe requests, schedule tasks, and log activities.",
+    problem:
+      "Organizations need verifiable, standards-compliant data erasure before device resale or disposal.",
+    solution:
+      "Engineered a wipe engine informed by NIST SP 800-88 with overwrite, secure-erase, and crypto-erase paths plus a React + Electron control UI.",
+    impact: [
+      "Multiple wipe methods aligned to NIST SP 800-88",
+      "Cross-platform desktop shell with status monitoring",
+      "Open-source on GitHub with live demo deployment",
+    ],
+    tech: ["C++", "Python", "Kotlin", "Swift", "Electron", "Node.js", "Express", "PostgreSQL", "MongoDB", "Firebase", "OpenSSL"],
+    type: "Desktop Application",
+    thumbnail: cloudinaryAssets.trustwipe,
+    liveUrl: "https://trustwipe.vercel.app/",
+    githubUrl: "https://github.com/vivekjain488/TrustWipe",
+  },
+  {
+    id: "aurafit",
+    group: "earlier work",
+    categories: ["mobile"],
+    title: "AuraFit",
+    summary: "Logs workouts offline on iPhone and syncs training data with Apple Health.",
+    type: "earlier work",
+    subtitle: "Logs workouts offline on iPhone and syncs training data with Apple Health.",
+    description: "Logs workouts offline on iPhone and syncs training data with Apple Health.",
+    tech: ["mobile"],
+    githubUrl: "https://github.com/chaitu0608/AuraFit",
+  },
+  {
+    id: "shieldeye",
+    group: "earlier work",
+    categories: ["web", "systems"],
     title: "ShieldEye",
+    summary: "Scans URLs and visualises the warning signs behind a threat assessment.",
     size: "hero",
-    featured: true,
     subtitle: "Advanced Threat Detection System",
-    summary:
-      "Real-time URL threat scanner that detects and visualizes 12+ attack types.",
     description:
       "Production-ready, full-stack cyberattack detection and visualization platform that identifies, analyzes, and classifies 12+ URL-based attacks in real time. Built for SIH 2025 | Team ShieldEye. Detects SQL Injection (error/union/time/blind), XSS (reflected/stored/DOM), SSRF, Directory Traversal, Command Injection, LFI/RFI, XXE, Web Shell Upload, Credential Stuffing, Brute Force, HTTP Parameter Pollution, and Typosquatting.",
     problem:
@@ -250,89 +616,16 @@ export const projects: Project[] = [
     type: "Web Application",
     thumbnail: cloudinaryAssets.shieldeye,
     liveUrl: "https://shieldeye.vercel.app",
+    githubUrl: "https://github.com/vivekjain488/ShieldEye",
   },
   {
-    title: "SpendSense",
-    size: "tall",
-    featured: true,
-    subtitle: "Free AI Spend Audit Tool",
-    summary:
-      "No-login audit that benchmarks AI subscriptions and surfaces instant savings.",
-    description:
-      "Free AI tool spend audit — list your tools, plans, seats and monthly spend, get an instant shareable report with downgrades, seat fixes and savings math. Benchmarks 8 vendors (Cursor, Copilot, Claude, ChatGPT, Anthropic API, OpenAI API, Gemini, Windsurf) against public list pricing. Rule-based math, no login, under 3 minutes.",
-    problem:
-      "Teams overspend on overlapping AI subscriptions with no quick way to benchmark seats and plans.",
-    solution:
-      "Shipped a zero-login audit flow with vendor benchmarks, savings math, and shareable OG reports.",
-    impact: [
-      "8 AI vendors benchmarked against public list pricing",
-      "Shareable report generated in under 3 minutes",
-      "No auth required — frictionless lead-gen style UX",
-    ],
-    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel", "Product Analytics", "Vercel OG"],
-    type: "Web Application",
-    thumbnail: "https://credex-intern.vercel.app/opengraph-image?619e52654fdd82d8",
-    liveUrl: "https://credex-intern.vercel.app/",
-  },
-  {
-    title: "ZkMultiCloud",
-    size: "wide",
-    featured: true,
-    subtitle: "Zero-Trust DevSecOps Multi-Cloud Platform",
-    summary:
-      "Visual platform to design and deploy secure CI/CD pipelines across AWS, Azure, and GCP.",
-    description:
-      "Web-based Zero-Trust DevSecOps platform to visually design, automate, and deploy multi-cloud CI/CD pipelines across AWS, Azure, and GCP using Terraform-based Infrastructure as Code.",
-    problem:
-      "Teams struggle to standardize secure CI/CD pipelines across multiple cloud providers without building separate tooling per environment.",
-    solution:
-      "Built a unified TypeScript platform with visual pipeline composition and Terraform-driven deployment workflows for AWS, Azure, and Google Cloud.",
-    impact: [
-      "Single workflow for multi-cloud pipeline design and delivery",
-      "Zero-Trust DevSecOps framing for safer cloud operations",
-      "Live web app deployed for portfolio demos and validation",
-    ],
-    highlights: [
-      "Visual pipeline orchestration with IaC automation",
-      "Cloud-agnostic flow covering AWS, Azure, and GCP",
-    ],
-    tech: ["TypeScript", "Terraform", "DevSecOps", "CI/CD", "AWS", "Azure", "GCP"],
-    type: "Web Application",
-    githubUrl: "https://github.com/chaitu0608/ZkMultiCloud",
-    liveUrl: "https://zk-multi-cloud-frontend.vercel.app",
-    thumbnail: cloudinaryAssets.zkMultiCloud,
-  },
-  {
-    title: "TrustWipe",
-    size: "wide",
-    featured: true,
-    subtitle: "Secure Data Wiping System",
-    summary:
-      "NIST SP 800-88 compliant wiping engine with a cross-platform control UI.",
-    description:
-      "Designed a secure wiping engine implementing NIST SP 800-88 standards with overwrite, secure-erase, and crypto-erase methods. Developed a user-friendly React frontend for easy interaction and status monitoring. Built a robust Node.js backend to manage wipe requests, schedule tasks, and log activities.",
-    problem:
-      "Organizations need verifiable, standards-compliant data erasure before device resale or disposal.",
-    solution:
-      "Engineered a NIST SP 800-88 compliant wipe engine with overwrite, secure-erase, and crypto-erase paths plus a React + Electron control UI.",
-    impact: [
-      "Multiple wipe methods aligned to NIST SP 800-88",
-      "Cross-platform desktop shell with status monitoring",
-      "Open-source on GitHub with live demo deployment",
-    ],
-    tech: ["C++", "Python", "Kotlin", "Swift", "Electron", "Node.js", "Express", "PostgreSQL", "MongoDB", "Firebase", "OpenSSL"],
-    type: "Desktop Application",
-    thumbnail: cloudinaryAssets.trustwipe,
-    githubUrl: "https://github.com/chaitu0608/trustwipe",
-    liveUrl: "https://trustwipe.vercel.app/",
-  },
-  {
+    id: "tutelage",
+    group: "earlier work",
+    categories: ["mobile"],
     title: "Tutelage",
+    summary: "A study community where CA, CS and CMA students can search, share and bookmark materials.",
     size: "half",
-    featured: true,
     subtitle: "Educational Social Platform",
-    summary:
-      "Mobile social app for CA, CS, and CMA students to share study materials.",
     description:
       "Full-featured educational social platform for Indian professional certification students (CA, CS, CMA). Allows users to share study materials, organize content by books and topics, build personalized learning feeds, connect with mentors, and interact via likes, comments, and bookmarks. Mobile app built with React Native + Expo, backend with Node.js/Express and MongoDB, OTP-based auth, AWS S3 storage and extensive post/topic models.",
     tech: ["React Native", "Expo", "TypeScript", "Node.js", "Express", "MongoDB", "AWS S3"],
@@ -340,12 +633,13 @@ export const projects: Project[] = [
     thumbnail: cloudinaryAssets.tutelage,
   },
   {
+    id: "starquest",
+    group: "earlier work",
+    categories: ["blockchain", "web"],
     title: "StarQuest",
+    summary: "An ETHGlobal prototype that connects a wallet to on-chain quests and rewards.",
     size: "half",
-    featured: true,
     subtitle: "ETHGlobal Project",
-    summary:
-      "Hackathon Web3 app with smart contracts, wallet auth, and on-chain flows.",
     description:
       "A decentralized application built for ETHGlobal hackathon focusing on blockchain integration and smart contract development. Features include user authentication, transaction management, and real-time updates.",
     tech: ["React", "Solidity", "Web3.js", "Ethereum", "IPFS", "MetaMask"],
@@ -353,19 +647,11 @@ export const projects: Project[] = [
     thumbnail: cloudinaryAssets.starQuest,
   },
   {
-    title: "Padhle",
-    size: "third",
-    subtitle: "Learning Management System",
-    description:
-      "Role-based system with attendance tracking and course management. AJAX-powered interface with real-time updates. Secure session management and SQL injection prevention.",
-    tech: ["AJAX", "PHP", "MySQL", "JavaScript", "HTML/CSS"],
-    type: "Web Application",
-    thumbnail: cloudinaryAssets.padhle,
-    githubUrl: "https://github.com/chaitu0608/padhle",
-    liveUrl: undefined,
-  },
-  {
+    id: "vertex-cover-simulator",
+    group: "earlier work",
+    categories: ["web"],
     title: "Vertex Cover Simulator",
+    summary: "Explore how choosing vertices covers the edges of a graph.",
     size: "third",
     subtitle: "Algorithm Visualization",
     description:
@@ -373,9 +659,44 @@ export const projects: Project[] = [
     tech: ["JavaScript", "D3.js", "HTML5", "CSS3", "Algorithm Visualization"],
     type: "Web Application",
     thumbnail: cloudinaryAssets.vertexSimulator,
-    githubUrl: "https://github.com/chaitu0608/vertex-cover-simulator",
     liveUrl: "https://bhoumishgrover.github.io/Vertex-Cover-Simulator/",
+    githubUrl: "https://github.com/BhoumishGrover/Vertex-Cover-Simulator",
   },
+  {
+    id: "padhle",
+    group: "earlier work",
+    categories: ["web"],
+    title: "Padhle",
+    summary: "A student portal for organising coursework and learning materials.",
+    size: "third",
+    subtitle: "Learning Management System",
+    description:
+      "Role-based system with attendance tracking and course management. AJAX-powered interface with real-time updates. Secure session management and SQL injection prevention.",
+    tech: ["AJAX", "PHP", "MySQL", "JavaScript", "HTML/CSS"],
+    type: "Web Application",
+    thumbnail: cloudinaryAssets.padhle,
+    liveUrl: undefined,
+    githubUrl: "https://github.com/chaitu0608/padhle",
+  },
+  {
+    id: "journalmate",
+    group: "earlier work",
+    categories: ["desktop"],
+    title: "JournalMate",
+    summary: "A desktop journal for writing and revisiting entries in JavaFX.",
+    size: "third",
+    subtitle: "JavaFX Desktop App",
+    description:
+      "Built a secure and user-friendly digital diary application with a dynamic JavaFX interface, focusing on smooth navigation and interactivity. Implemented robust features like password-protected access and rich-text content editing.",
+    tech: ["JavaFX", "Java", "SQLite", "CSS", "OOPM"],
+    type: "Desktop Application",
+    thumbnail: githubOgPreview("chaitu0608", "JournalMate"),
+    githubUrl: "https://github.com/chaitu0608/JournalMate",
+  },
+];
+
+// Retained for reference, excluded from site lists and search.
+export const retiredProjects: Project[] = [
   {
     title: "Next-Ama App",
     size: "third",
@@ -386,17 +707,6 @@ export const projects: Project[] = [
     type: "Full Stack Application",
     githubUrl: "https://github.com/chaitu0608/next-ama-app",
     thumbnail: githubOgPreview("chaitu0608", "next-ama-app"),
-  },
-  {
-    title: "JournalMate",
-    size: "third",
-    subtitle: "JavaFX Desktop App",
-    description:
-      "Built a secure and user-friendly digital diary application with a dynamic JavaFX interface, focusing on smooth navigation and interactivity. Implemented robust features like password-protected access and rich-text content editing.",
-    tech: ["JavaFX", "Java", "SQLite", "CSS", "OOPM"],
-    type: "Desktop Application",
-    githubUrl: "https://github.com/chaitu0608/journalmate",
-    thumbnail: githubOgPreview("chaitu0608", "journalmate"),
   },
   {
     title: "Weather App",
@@ -411,5 +721,5 @@ export const projects: Project[] = [
   },
 ];
 
-export const featuredProjects = projects.filter((p) => p.featured);
-export const archiveProjects = projects.filter((p) => !p.featured);
+export const featuredProjects = projects.filter((p) => p.group === "featured");
+export const archiveProjects = projects.filter((p) => p.group !== "featured");

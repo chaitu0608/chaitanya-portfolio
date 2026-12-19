@@ -25,16 +25,13 @@ const IdCard = lazy(() =>
   import("@/components/fabricui/id-card").then((m) => ({ default: m.IdCard })),
 );
 const sections = [
-  "about",
-  "experience",
-  "projects",
-  "skills",
-  "beyond",
-  "contact",
-].map((id) => ({
-  id,
-  label: id[0].toUpperCase() + id.slice(1),
-}));
+  { id: "about", label: "About" },
+  { id: "experience", label: "Work" },
+  { id: "projects", label: "things i made" },
+  { id: "skills", label: "Tools" },
+  { id: "beyond", label: "Beyond code" },
+  { id: "contact", label: "say hi" },
+];
 const groups = [
   { name: "Navigate", items: [{ id: "hero", label: "Home" }, ...sections] },
 ];
@@ -59,13 +56,13 @@ function Navbar({ active }: { active: string }) {
           <span className="hidden md:inline">chaitu0608</span>
         </a>
         <div className="nav-links">
-          {sections.map(({ id, label }) => (
+          {sections.slice(0, -1).map(({ id, label }) => (
             <a
               key={id}
               aria-current={active === id ? "location" : undefined}
               href={"#" + id}
             >
-              {label}
+              {id === "projects" ? "Projects" : label}
             </a>
           ))}
         </div>
@@ -80,7 +77,7 @@ function Navbar({ active }: { active: string }) {
           <FileText /> Résumé
         </ButtonLink>
         <ButtonLink href="#contact" primary compact>
-          Contact <span aria-hidden="true">↗</span>
+          say hi <span aria-hidden="true">↗</span>
         </ButtonLink>
       </nav>
     </header>
@@ -115,7 +112,7 @@ function Hero() {
           <div className="hero-links">
             <a className="hero-link hero-link--primary" href="#projects">
               <span className="hero-link__dot" aria-hidden="true" />
-              see my work
+              see what i made
             </a>
             <a className="hero-link" href="#contact">
               hire me

@@ -67,7 +67,7 @@ export function createIdCard(stage, opts = {}) {
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);   // see-through: the card sits on the page, like every other component
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(view.w, view.h, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -812,6 +812,7 @@ export function createIdCard(stage, opts = {}) {
   on(window, 'scroll', () => { scrollingUntil = performance.now() + 140; }, { passive: true });
 
   function tick(now) {
+    if (window.__portfolioIntroPreparing && ready) { timer.update(now); return; }
     if (!dragging && !entering && performance.now() < scrollingUntil) { timer.update(now); return; }
     timer.update(now);
     update(Math.max(0, Math.min(timer.getDelta(), 1 / 20)), timer.getElapsed());

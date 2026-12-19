@@ -16,17 +16,17 @@ export function MumbaiClock() {
   return <time dateTime={time}>{time} IST</time>;
 }
 
-/** Warm ramp shared with the starfield shader: copper amber, amber gold, soft gold, champagne (0-255). */
+// The stars, nebula and hero vortex share one scroll palette.
 const HEAT: [number, number, number][] = [
-  [222, 140, 58],
-  [240, 178, 82],
-  [242, 200, 121],
-  [248, 224, 180],
+  [79, 255, 192],
+  [255, 233, 72],
+  [255, 51, 65],
+  [255, 175, 48],
 ];
 function heat(t: number): [number, number, number] {
   const x = Math.min(0.9999, Math.max(0, t)) * (HEAT.length - 1);
   const i = Math.floor(x);
-  const f = x - i;
+  const f = Math.min(1, Math.max(0, (x - i - 0.14) / 0.72));
   const e = f * f * (3 - 2 * f);
   return HEAT[i].map((v, k) => Math.round(v + (HEAT[i + 1][k] - v) * e)) as [
     number,
@@ -41,8 +41,15 @@ export function NightSky() {
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const sky = canvas.current!;
+    const cloud = sky.previousElementSibling as HTMLElement | null;
+    const imprint = document.querySelector<HTMLElement>(".imprint");
+    const headings = document.querySelectorAll<HTMLElement>(".chapter > header h2 > span");
+    let lastColor = "";
     let frame = 0;
     let range = 1;
+    let previous = scrollY;
+    let lastTime = 0;
+    let speed = 0;
     let viewportWidth = 0,
       viewportHeight = 0;
     let field:
@@ -59,22 +66,31 @@ export function NightSky() {
         viewportWidth = width;
         viewportHeight = height;
       }
-      if (motion.matches) field?.draw(0);
+      previous = scrollY;
       queue();
     }
-    function paint() {
+    function paint(time: number) {
       frame = 0;
       const progress = Math.max(0, Math.min(range, scrollY)) / range;
       // The nebula follows the same heat ramp as the stars.
       const [r, g, b] = heat(progress);
-      const root = document.documentElement.style;
-      root.setProperty("--heat", `${r} ${g} ${b}`);
-      root.setProperty(
-        "--heat-deep",
-        `${Math.round(r * 0.5)} ${Math.round(g * 0.34)} ${Math.round(b * 0.2)}`,
-      );
-      if (motion.matches) return;
-      field?.draw(progress);
+      const color = `${r} ${g} ${b}`;
+      if (color !== lastColor) {
+        lastColor = color;
+        cloud?.style.setProperty("--heat", color);
+        cloud?.style.setProperty("--heat-deep", `${Math.round(r * 0.52)} ${Math.round(g * 0.48)} ${Math.round(b * 0.5)}`);
+        imprint?.style.setProperty("--heat", color);
+        headings.forEach(heading => heading.style.setProperty("--heat", color));
+      }
+      const dt = Math.max(8, Math.min(50, time - lastTime));
+      const velocity = Math.min(1, Math.abs(scrollY - previous) / (dt * 2));
+      previous = scrollY;
+      lastTime = time;
+      speed = motion.matches ? 0 : Math.max(velocity, speed * Math.exp(-dt / 135));
+      const travel = motion.matches ? 0 : progress;
+      cloud?.style.setProperty("--sky-pan", (Math.sin(travel * 9) * 12).toFixed(2) + "vw");
+      field?.draw(travel, [r / 255, g / 255, b / 255], speed);
+      if (speed > 0.02) queue();
     }
     function queue() {
       if (!frame) frame = requestAnimationFrame(paint);

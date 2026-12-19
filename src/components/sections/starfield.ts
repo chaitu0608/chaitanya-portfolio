@@ -26,7 +26,7 @@ export function createStarfield(canvas: HTMLCanvasElement) {
     return seed / 2147483647;
   }
   const stars = [];
-  for (let i = 0; i < 4000; i++)
+  for (let i = 0; i < 5600; i++)
     stars.push((random() - 0.5) * 360, (random() - 0.5) * 240, -random() * 200);
   geometry.setAttribute("position", new Float32BufferAttribute(stars, 3));
   const material = new ShaderMaterial({
@@ -34,34 +34,36 @@ export function createStarfield(canvas: HTMLCanvasElement) {
     depthWrite: false,
     uniforms: {
       density: { value: renderer.getPixelRatio() },
-      progress: { value: 0 },
+      tint: { value: [1, 0.2, 0.25] },
+      speed: { value: 0 },
+      travel: { value: 0 },
     },
     vertexShader: `
-      uniform float density;
-      varying float shine;
+      uniform float density, speed, travel;
+      varying float shine, stretch, visibility;
+      varying vec2 axis;
       void main(){
-        vec4 p = modelViewMatrix * vec4(position,1.);
+        vec3 star = position;
+        // Wrap at the far plane so density stays even throughout the flight.
+        star.z = -mod(-star.z - travel * 310. + 400., 200.) - 3.;
+        vec4 p = modelViewMatrix * vec4(star,1.);
         shine = fract(position.x * 4.17);
-        gl_Position = projectionMatrix*p;
-        gl_PointSize = density * clamp(120. / -p.z, 1.3, 4.) * (.8 + shine);
+        visibility = smoothstep(3., 14., -p.z) * (1. - smoothstep(175., 203., -p.z));
+        axis = normalize(vec2(p.x, -p.y) + vec2(.0001));
+        stretch = 1. + speed * (1. + 4. * shine) * (1. - smoothstep(10., 130., -p.z));
+        gl_Position = projectionMatrix * p;
+        gl_PointSize = density * clamp(145. / -p.z, 1.4, 4.5) * (.8 + shine) * stretch;
       }`,
     fragmentShader: `
-      varying float shine;
-      uniform float progress;
-      // Warm ramp down the page: copper amber, amber gold, soft gold, champagne.
-      vec3 heat(float t){
-        vec3 c = mix(vec3(.87,.55,.23), vec3(.94,.7,.32), smoothstep(0.,.34,t));
-        c = mix(c, vec3(.95,.78,.47), smoothstep(.34,.68,t));
-        return mix(c, vec3(.97,.88,.71), smoothstep(.68,1.,t));
-      }
+      uniform vec3 tint;
+      varying float shine, stretch, visibility;
+      varying vec2 axis;
       void main(){
-        float r = length(gl_PointCoord - .5);
-        float a = (1. - smoothstep(.08,.5,r)) * (.5 + .5*shine);
-        // Each star takes the page's heat colour; brighter ones run hotter, a few burn near white.
-        vec3 base = heat(progress);
-        vec3 tint = mix(base * .8, mix(base, vec3(1.), .35), shine);
-        tint = mix(tint, vec3(1.,.93,.86), step(.94,shine));
-        gl_FragColor = vec4(tint, a);
+        vec2 uv = gl_PointCoord - .5;
+        float r = length(vec2(dot(uv,axis), dot(uv,vec2(-axis.y,axis.x)) * stretch));
+        float a = (1. - smoothstep(.06,.5,r)) * (.42 + .58 * shine) * visibility;
+        vec3 color = mix(tint, vec3(1.), .23 * shine + .65 * step(.95,shine));
+        gl_FragColor = vec4(color,a);
       }`,
   });
   const field = new Points(geometry, material);
@@ -72,14 +74,16 @@ export function createStarfield(canvas: HTMLCanvasElement) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     },
-    draw(progress: number) {
+    draw(progress: number, tint: number[], speed: number) {
       camera.position.set(
-        10 * Math.sin(progress * 6),
-        -progress * 36,
-        26 - progress * 80,
+        18 * Math.sin(progress * 8),
+        12 * Math.cos(progress * 7),
+        0,
       );
-      field.rotation.z = progress * 0.4;
-      material.uniforms.progress.value = progress;
+      field.rotation.z = progress * 1.15;
+      material.uniforms.travel.value = progress;
+      material.uniforms.speed.value = speed;
+      material.uniforms.tint.value = tint;
       renderer.render(scene, camera);
     },
     dispose() {

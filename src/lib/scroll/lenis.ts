@@ -27,16 +27,13 @@ export function initLenis(): Lenis | null {
   const lenis = new Lenis({
     autoRaf: true,
     lerp: coarse ? 0.12 : 0.1,
-    duration: SCROLL_DURATION,
-    easing: SCROLL_EASING,
     smoothWheel: true,
     wheelMultiplier: 0.95,
     touchMultiplier: 1,
-    syncTouch: coarse,
-    syncTouchLerp: 0.11,
+    syncTouch: false,
     autoResize: true,
     anchors: {
-      offset: -SCROLL_OFFSET,
+      offset: 0, // Root scroll-padding already clears the navbar.
       duration: SCROLL_DURATION,
       easing: SCROLL_EASING,
     },

@@ -117,7 +117,7 @@ export function ContactSection() {
   return (
     <section id="contact" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2>Contact</h2>
+        <h2><span aria-hidden="true">## </span>let’s talk</h2>
       </header>
       <div className="ct-single">
         <p className="ct-lead">

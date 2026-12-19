@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { MEET_URL, RESUME_PATH } from "./src/data/links";
+import { MEET_URL, RESUME_PATH } from "./src/data/links.ts";
 
 function utilityRedirects(): Plugin {
   return {
@@ -35,29 +35,14 @@ export default defineConfig({
   plugins: [react(), utilityRedirects()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
   build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (!id.includes("node_modules")) return;
-
-          if (
-            id.includes("react-dom") ||
-            id.includes("react-router") ||
-            id.includes("/react/")
-          ) {
-            return "vendor";
-          }
-          if (id.includes("framer-motion")) return "motion";
-          if (id.includes("lenis")) return "lenis";
-          if (id.includes("@tabler/icons-react")) return "icons";
-          if (id.includes("penflow") || id.includes("typr")) return "penflow";
-        },
-      },
-    },
+    rolldownOptions: { output: { codeSplitting: { groups: [
+      { name: "three-core", test: /three\/build\/three\.core\.js$/, priority: 20 },
+      { name: "three-renderer", test: /three\/build\/three\.module\.js$/, priority: 20 },
+    ] } } },
     target: "es2020",
     cssCodeSplit: true,
     sourcemap: false,

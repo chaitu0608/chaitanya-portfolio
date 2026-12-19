@@ -6,7 +6,7 @@ export function SkillsSection() {
   return (
     <section id="skills" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2>Skills</h2>
+        <h2><span aria-hidden="true">## </span>tools i reach for</h2>
       </header>
       <dl className="sk-list">
         {skillCategories.map((group) => (

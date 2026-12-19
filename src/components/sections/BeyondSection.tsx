@@ -36,6 +36,8 @@ function Photo({
   return (
     <img
       src={src}
+      loading={full ? "eager" : "lazy"}
+      decoding="async"
       crossOrigin="anonymous"
       draggable={false}
       alt={photo.title}
@@ -79,7 +81,7 @@ export function BeyondSection() {
   return (
     <section id="beyond" className="chapter mx-auto max-w-6xl">
       <header>
-        <h2>Beyond code</h2>
+        <h2><span aria-hidden="true">## </span>life beyond code</h2>
       </header>
       <div className="bd-text">
         <div>
