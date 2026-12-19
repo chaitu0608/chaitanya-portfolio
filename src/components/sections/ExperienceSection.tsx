@@ -1,3 +1,5 @@
+import { stories } from "@/data/editorial";
+import { Gallery } from "./Gallery";
 import { headings } from "@/data/editorial";
 import { Reveal, Sketch } from "@/components/sections/Sketch";
 import { Globe } from "lucide-react";
@@ -53,7 +55,27 @@ const groups: { label: string; items: Entry[] }[] = [
   },
 ];
 
-/** One column timeline: a thin line, a dot per role, everything visible at once. */
+function StoryDetails({ company }: { company: string }) {
+  const story = stories[company];
+  if (!story) return null;
+  const achievements = experiences.find(role => role.company === company)?.achievements ?? [];
+  return (
+    <>
+      {story.photos && <Gallery label={company} photos={story.photos} />}
+      <details className="xp-story">
+        <summary>{story.title}</summary>
+        <div>
+          {[...story.notes, ...achievements].map(note => <p key={note}>{note}</p>)}
+          {story.metrics?.map(metric => (
+            <a key={metric.label} href={metric.source}><strong>{metric.value}</strong> {metric.label} ↗</a>
+          ))}
+          {story.insights && <Gallery label="Analytics" photos={story.insights} insights />}
+        </div>
+      </details>
+    </>
+  );
+}
+
 export function ExperienceSection() {
   return (
     <section id="experience" className="chapter mx-auto max-w-6xl">
@@ -111,6 +133,7 @@ export function ExperienceSection() {
                     </a>
                   )}
                 </small>
+                <StoryDetails company={item.id} />
               </li>
             ))}
           </ol>
