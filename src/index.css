@@ -3858,18 +3858,58 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
 .life-row .story-gallery { margin: 0; grid-template-columns: repeat(2,minmax(0,1fr)); }
 #beyond .life-aside { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-block: 28px; padding-block: 16px; border-block: 1px solid #ffffff24; color: #bbb; font: 14px/1.55 Geist,sans-serif; }
 .life-aside a { color: var(--ink); }
-.journal .story-gallery { grid-template-columns: 1.15fr 1fr 1fr; }
-.journal .story-gallery button:first-child { grid-row: span 2; align-self: stretch; display: flex; flex-direction: column; }
-.journal .story-gallery button:first-child img { flex: 1; min-height: 0; aspect-ratio: 3/4; }
-.journal .story-gallery button:nth-child(2) { grid-column: span 2; }
-.journal .story-gallery button:nth-child(2) img { aspect-ratio: 2.4; }
+#beyond .life-aside { align-items: center; }
+.fruit-crate { width: clamp(108px, 11vw, 148px); height: auto; margin-bottom: 10px; }
+.life-laptop { width: clamp(66px, 6vw, 82px); height: auto; }
+.journal { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; }
+.journal-stage { display: flex; align-items: center; margin-top: 16px; gap: 14px; }
+.journal-stage p { margin: 0; }
+.journal-reel { position: relative; width: min(100%, 314px); margin: 0 auto; }
+.life-pass { position: absolute; right: -20px; top: -26px; width: 64px; height: auto; rotate: 12deg; z-index: 2; pointer-events: none; }
+.dark-reel { position: relative; isolation: isolate; }
+.dark-print, .dark-reel::before {
+  display: block;
+  border: 1px solid #ffffff24;
+  background: #18191a;
+  border-radius: 4px;
+  box-shadow: 0 10px 24px #0006;
+}
+.dark-reel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 44px;
+  transform: rotate(-4deg);
+  background: #101112;
+  z-index: -1;
+}
+.dark-print { width: 100%; padding: 12px 12px 0; cursor: zoom-in; touch-action: pan-y pinch-zoom; }
+.dark-print img { width: 100%; height: auto; aspect-ratio: 6/5; object-fit: cover; background: #111; }
+.dark-print span { display: grid; place-items: center; min-height: 56px; font: 500 20px/1.2 Caveat,cursive; color: #eee9de; }
+.reel-controls { display: flex; justify-content: center; align-items: center; gap: 14px; color: #aaa; }
+.reel-controls button { width: 44px; height: 44px; font-size: 20px; color: #ddd; }
+.reel-controls button:hover { color: var(--ink); }
+@media (max-width: 980px) {
+  .journal-stage { flex-direction: column-reverse; align-items: flex-start; }
+}
 @media (max-width: 800px) {
   .life-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .journal .story-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .journal .story-gallery button:nth-child(2) { grid-column: auto; }
-  .journal .story-gallery button:nth-child(2) img { aspect-ratio: 4/3; }
-  .journal .story-gallery button:nth-child(4) { grid-column: span 2; }
-  .journal .story-gallery button:nth-child(4) img { aspect-ratio: 2.4; }
+  .journal-reel { width: min(86%, 292px); margin-top: 24px; }
+  .journal-stage { flex-direction: row; align-items: center; }
+}
+@media (max-width: 520px) {
+  .journal-stage { flex-direction: column-reverse; align-items: center; gap: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dark-print img { animation: print-in .32s ease-out; }
+  @keyframes print-in { from { opacity: .4; transform: translateX(4px); } }
+  @supports (animation-timeline: view()) {
+    .journal-reel, .fruit-crate, .life-laptop {
+      animation: set-down linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    @keyframes set-down { from { opacity: .55; transform: translateY(12px) rotate(-2deg); } }
+  }
 }
 
 .ct-mail > a { overflow-wrap: anywhere; min-width: 0; }
@@ -3883,5 +3923,43 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
     }
     .life-row .story-gallery button:nth-child(even) { animation-range: entry 12% entry 60%; }
     @keyframes journal-light { from { opacity: .55; } }
+  }
+}
+
+/* The projection follows the screen in the 960 × 730 CodeCell miniature. */
+.codecell-theatre {
+  display: block;
+  position: relative;
+  width: min(188px, 54%);
+  flex: none;
+  margin: 6px auto 0;
+  cursor: pointer;
+}
+.codecell-theatre > img:first-child { display: block; width: 100%; height: auto; }
+.codecell-theatre:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+.theatre-screen {
+  position: absolute;
+  left: 51.35%;
+  top: 20.7%;
+  width: 26.65%;
+  height: 16.3%;
+  background: linear-gradient(160deg, #293332, #111717 75%);
+  transform-origin: top left;
+  transform: skewY(24deg);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .codecell-theatre { transition: scale .24s ease; }
+  .codecell-theatre:hover { scale: 1.04; }
+  @supports (animation-timeline: view()) {
+    .codecell-theatre {
+      animation: stage-lights linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 95%;
+    }
+    @keyframes stage-lights {
+      from { opacity: .48; transform: translateY(10px) scale(.95); }
+      to { opacity: 1; transform: none; }
+    }
   }
 }

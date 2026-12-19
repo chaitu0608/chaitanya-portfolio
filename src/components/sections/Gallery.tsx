@@ -8,15 +8,19 @@ function source(photo: Photo, full: boolean) {
   return url.replace("w_600,", full ? "w_1600," : "w_600,");
 }
 
-export function Gallery({ photos, label, limit = 4, insights = false }: {
+export function Gallery({ photos, label, limit = 4, insights = false, carousel }: {
+  carousel?: { slide: number; setSlide: (value: number) => void };
   photos: Photo[]; label: string; limit?: number; insights?: boolean;
 }) {
+  const startX = useRef<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [failed, setFailed] = useState<string[]>([]);
   const [selected, setSelected] = useState<Photo | null>(null);
   const [expanded, setExpanded] = useState(false);
   const items = photos.filter(photo => photo.src && !failed.includes(photo.src));
   if (!items.length) return null;
+  const current = (carousel?.slide ?? 0) % items.length;
+  const step = (delta: number) => carousel?.setSlide((current + delta + items.length) % items.length);
   const open = (photo: Photo) => {
     setSelected(photo);
     dialog.current?.showModal();
@@ -27,7 +31,34 @@ export function Gallery({ photos, label, limit = 4, insights = false }: {
   };
   return (
     <>
-      {insights ? (
+      {carousel ? (
+        <div className="dark-reel" role="group" aria-roledescription="carousel" aria-label={label}
+          onKeyDown={event => {
+            if (event.key === "ArrowRight") step(1);
+            if (event.key === "ArrowLeft") step(-1);
+          }}>
+          <button type="button" className="dark-print" onClick={() => open(items[current])}
+            onTouchStart={event => { startX.current = event.touches[0].clientX; }}
+            onTouchEnd={event => {
+              if (startX.current === null) return;
+              const dx = event.changedTouches[0].clientX - startX.current;
+              if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
+              startX.current = null;
+            }}>
+            <img key={items[current].src} src={source(items[current], false)}
+              alt="" loading="lazy" decoding="async" style={{ objectPosition: items[current].position }}
+              onError={() => setFailed(old => [...old, items[current].src!])} />
+            <span aria-live="polite">{items[current].caption}</span>
+          </button>
+          {items.length > 1 && (
+            <div className="reel-controls">
+              <button aria-label="Previous print" onClick={() => step(-1)}>←</button>
+              <span>{current + 1} / {items.length}</span>
+              <button aria-label="Next print" onClick={() => step(1)}>→</button>
+            </div>
+          )}
+        </div>
+      ) : insights ? (
         <button className="bracket-link" onClick={() => open(items[0])}>view insights</button>
       ) : (
         <div className="story-gallery" role="group" aria-label={label}>
@@ -40,7 +71,7 @@ export function Gallery({ photos, label, limit = 4, insights = false }: {
           ))}
         </div>
       )}
-      {!insights && items.length > limit && (
+      {!carousel && !insights && items.length > limit && (
         <button className="bracket-link" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           {expanded ? "show less" : "more photos"}
         </button>
