@@ -60,7 +60,13 @@ export function NightSky() {
       | undefined;
     let disposed = false;
 
+    let layoutDirty = true;
     function measure() {
+      layoutDirty = true;
+      queue();
+    }
+    function readLayout() {
+      layoutDirty = false;
       const width = document.documentElement.clientWidth;
       const height = innerHeight;
       range = Math.max(1, document.documentElement.scrollHeight - height);
@@ -71,10 +77,10 @@ export function NightSky() {
         viewportHeight = height;
       }
       previous = scrollY;
-      queue();
     }
     function paint(time: number) {
       frame = 0;
+      if (layoutDirty) readLayout();
       const progress = Math.max(0, Math.min(range, scrollY)) / range;
       // The nebula follows the same heat ramp as the stars.
       const [r, g, b] = heat(progress);

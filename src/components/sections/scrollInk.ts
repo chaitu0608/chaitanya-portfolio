@@ -5,13 +5,19 @@ type Stop = Point & { right: number; width: number; color: string; at: number };
 function measureStops(range: number) {
   const stops: Stop[] = [];
   const text = document.createRange();
-  for (const el of document.querySelectorAll<HTMLElement>("main .heading-sketch, main .ink-note")) {
+  for (const el of document.querySelectorAll<HTMLElement>("main .heading-sketch, main .ink-note, #contact .ct-mail > a")) {
+    const finish = el.matches(".ct-mail > a");
     const note = el.classList.contains("ink-note");
     const color = getComputedStyle(el).getPropertyValue(note ? "--accent" : "--ink").trim();
     text.selectNodeContents(el);
     const boxes = note ? Array.from(text.getClientRects()) : [el.getBoundingClientRect()];
     for (const box of boxes) {
       if (!box.width || !box.height) continue;
+      if (finish) {
+        const y = box.bottom + scrollY + 6;
+        stops.push({ x: box.left, right: box.right, y, width: 2, color, at: y });
+        continue;
+      }
       const y = box.top + scrollY + box.height * (note ? .8 : .76);
       const last = stops[stops.length - 1];
       if (last && Math.abs(y - last.y) < 4) {
@@ -42,6 +48,8 @@ export function createScrollInk(svg: SVGSVGElement) {
   const tip = svg.querySelector("text")!;
   const segments: { path: SVGPathElement; start: number; end: number; points: Point[]; progress: number }[] = [];
   let previous = -1;
+  let lastLayout = "";
+  let lastRange = 0;
 
   function add(d: string, start: number, end: number, color: string, width: number, opacity: number) {
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -57,6 +65,9 @@ export function createScrollInk(svg: SVGSVGElement) {
 
   function measure(range: number) {
     const stops = measureStops(range);
+    if (JSON.stringify(stops) === lastLayout && range === lastRange) return;
+    lastLayout = JSON.stringify(stops);
+    lastRange = range;
     group.replaceChildren();
     segments.length = 0;
     previous = -1;
@@ -108,7 +119,7 @@ export function createScrollInk(svg: SVGSVGElement) {
       const x = from.x + (to.x - from.x) * (sample - index);
       const y = from.y + (to.y - from.y) * (sample - index);
       tip.setAttribute("transform", `translate(${x} ${y - position})`);
-      break;
+
     }
   }
   return { measure, draw };

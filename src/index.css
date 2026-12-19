@@ -3871,3 +3871,17 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
   .journal .story-gallery button:nth-child(4) { grid-column: span 2; }
   .journal .story-gallery button:nth-child(4) img { aspect-ratio: 2.4; }
 }
+
+.ct-mail > a { overflow-wrap: anywhere; min-width: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .life-row .story-gallery { view-timeline-name: --photos; }
+    .life-row .story-gallery button {
+      animation: journal-light linear both;
+      animation-timeline: --photos;
+      animation-range: entry 0% entry 45%;
+    }
+    .life-row .story-gallery button:nth-child(even) { animation-range: entry 12% entry 60%; }
+    @keyframes journal-light { from { opacity: .55; } }
+  }
+}

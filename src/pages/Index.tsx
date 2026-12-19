@@ -177,6 +177,7 @@ function Footer() {
       <div className="foot mx-auto max-w-6xl">
         <span>Chaitanya Dhamdhere · Mumbai · 2026</span>
         <nav aria-label="Elsewhere">
+          <a href="#hero">back to top ↑</a>
           <a href={"mailto:" + contactInfo.email}>{contactInfo.email}</a>
           <a href={contactInfo.githubUrl}>github</a>
           <a href={contactInfo.linkedinUrl}>linkedin</a>
