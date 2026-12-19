@@ -54,3 +54,27 @@ export const stories: Record<string, Story> = {
     ],
   },
 };
+
+export const personal = {
+  intro: "I love playing football, swimming, hiking, and spending time with friends and family.",
+  fruit: {
+    title: "Mangoes and strawberries",
+    url: "https://chaitanya-fruit-next.vercel.app/",
+    note: "I’ve spent time trading fruit with my family, from buying strawberries wholesale to getting mangoes to people’s doors.",
+    photos: [albumPhoto(6), albumPhoto(5), { caption: "At the market" }],
+  },
+  experiment: {
+    title: "Why Not Technologies",
+    url: "https://whynot-technologies-mu.vercel.app/",
+    note: "A small experiment I made for fun.",
+  },
+  journal: {
+    title: "Friends & late-night builds",
+    note: "I got over my stage fright in 2024. Grateful for the friends behind the late-night builds and the hackathons, especially ETHGlobal New Delhi.",
+    community: "On the core team at KJSCE CodeCell I’ve mentored 200+ students in competitive programming, development and Web3, and co-led DEVOPIA and HACK 8, two national hackathons with 500+ participants and 10K+ reach.",
+    photos: [albumPhoto(4), albumPhoto(2), albumPhoto(3), albumPhoto(1)],
+  },
+};
+export const moments: Photo[] = [
+  { caption: "Turf" }, { caption: "Swimming" }, { caption: "Friends" }, { caption: "Hiking" },
+];

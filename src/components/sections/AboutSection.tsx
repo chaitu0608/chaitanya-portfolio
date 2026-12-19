@@ -1,7 +1,8 @@
-import { headings } from "@/data/editorial";
+import { Gallery } from "./Gallery";
+import { headings, moments, personal } from "@/data/editorial";
 import { useState } from "react";
 import { Reveal, Sketch } from "./Sketch";
-import { ArrowUpRight, Users, Waves, Goal } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { getResumePath } from "@/lib/resume";
 import { contactInfo } from "@/data/portfolio";
 import { siGithub, siX } from "simple-icons";
@@ -111,25 +112,6 @@ function AboutSocialProfiles() {
   );
 }
 
-const snapshots: { caption: string; src: string; icon: typeof Goal }[] = [
-  { caption: "Turf", src: "", icon: Goal },
-  { caption: "Swimming", src: "", icon: Waves },
-  { caption: "Friends", src: "", icon: Users },
-];
-
-function PersonalPhotos() {
-  return (
-    <div className="about-snaps">
-      {snapshots.map(({ caption, src, icon: Icon }) => (
-        <figure key={caption}>
-          {src ? <img src={src} alt={caption} loading="lazy" decoding="async" /> : <Icon aria-hidden="true" />}
-          <figcaption>{caption}</figcaption>
-        </figure>
-      ))}
-    </div>
-  );
-}
-
 export function AboutSection() {
   const [fun, setFun] = useState(false);
   return (
@@ -152,8 +134,8 @@ export function AboutSection() {
         <div className="about-note">
           <div id="about-content">
             <div inert={!fun}>
-                <p>I love playing football, swimming, hiking, and spending time with friends and family.</p>
-                <PersonalPhotos />
+                <p>{personal.intro}</p>
+                <Gallery photos={moments.some(photo => photo.src) ? moments : personal.journal.photos} label="Personal photos" limit={3} />
                 <a className="bracket-link" href="#beyond">more photos ↓</a>
             </div>
             <div inert={fun}>
