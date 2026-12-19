@@ -3351,7 +3351,7 @@ main[data-chapter="contact"],
 }
 .pj-filters button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 .pj-group { margin-top: 30px; scroll-margin-top: 96px; }
-.pj-group > h3 {
+.pj-group > h3, .featured-heading h3 {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -3607,7 +3607,7 @@ main[data-chapter="contact"],
   min-width: 0;
   margin: 0;
 }
-.pj-journey [data-active="false"] { visibility: hidden; pointer-events: none; }
+.pj-journey [data-active="false"] { opacity: 0; pointer-events: none; }
 .pj-journey .pj-stage { padding: 0; }
 .pj-journey .pj-screen { overflow: hidden; }
 .pj-journey .pj-screen .preview { animation: none; }
@@ -3699,7 +3699,7 @@ main[data-chapter="contact"],
   .pj-selector button { font-size: 11px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .pj-journey [data-active="true"] .pj-screen { animation: stage-in .34s ease-out both; }
+  .pj-journey > li[data-active] { transition: opacity .24s ease; }
   .pj-journey [data-active="true"] .pj-story { animation: stage-in .32s ease-out both; }
   @keyframes stage-in { from { opacity: .38; transform: translateY(9px); } }
 }
@@ -3843,4 +3843,21 @@ main :is(#about, #experience, #projects) > header { margin-bottom: clamp(24px, 3
 body:has(.photo-viewer[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .xp-story[open] > div { animation: about-switch .22s ease-out; }
+}
+
+#hero { overflow-x: clip; }
+.featured-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.featured-heading a { color: var(--fabric-text-mid); padding: 10px 0; }
+.featured-heading a:hover { color: var(--ink); }
+.sk-row dt { color: var(--fabric-text-mid); }
+.sk-icon { flex: none; width: 17px; height: 17px; }
+.sk-item { font-family: Geist, sans-serif; }
+.sk-item:hover { color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .sk-icon { transition: transform .18s ease; }
+  .sk-item:hover .sk-icon { transform: translateY(-2px); }
+  @supports (animation-timeline: view()) {
+    .activity-weeks { animation: activity-entry linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+    @keyframes activity-entry { from { opacity: .4; } }
+  }
 }

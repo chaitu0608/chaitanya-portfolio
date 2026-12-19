@@ -150,12 +150,13 @@ function FeaturedWork({ items }: { items: Project[] }) {
     const stage = root.querySelector("ol")!;
     let frame = 0;
     let visible = false;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let inset = 76;
     function measure() {
       const room = window.innerHeight - stage.offsetHeight;
       inset = Math.max(76, Math.round((room + 76) / 2));
       root.style.setProperty("--stage-top", inset + "px");
-      setPinned(items.length > 1 && room >= 76);
+      setPinned(!reduced.matches && items.length > 1 && room >= 76);
       queue();
     }
     function update() {
@@ -174,11 +175,13 @@ function FeaturedWork({ items }: { items: Project[] }) {
     }, { rootMargin: "240px" });
     intersection.observe(root);
     const resize = new ResizeObserver(measure);
+    reduced.addEventListener("change", measure);
     resize.observe(stage);
     resize.observe(root);
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", measure);
     return () => {
+      reduced.removeEventListener("change", measure);
       intersection.disconnect();
       resize.disconnect();
       cancelAnimationFrame(frame);
@@ -230,7 +233,7 @@ function FeaturedWork({ items }: { items: Project[] }) {
         ))}
       </li>
     </ol>
-    {pinned && <div aria-hidden="true" style={{ height: `${(items.length - 1) * 36}svh` }} />}
+    {pinned && <div aria-hidden="true" style={{ height: `${(items.length - 1) * 23}svh` }} />}
     </div>
   );
 }
@@ -322,12 +325,15 @@ export function ProjectsSection() {
       <span className="sr-only" role="status">{featured.length + others.length} matching projects</span>
       {featured.length > 0 && (
         <div className="pj-group">
-          <h3><Reveal text="featured work" /></h3>
+          <div className="featured-heading">
+            <h3><Reveal text="featured work" /></h3>
+            {others.length > 0 && <a href="#archive">skip to archive ↓</a>}
+          </div>
           <FeaturedWork key={filter} items={featured} />
         </div>
       )}
       {others.length > 0 && (
-        <div className="pj-group">
+        <div className="pj-group" id="archive" tabIndex={-1}>
           <h3><Reveal text="more things i made" /></h3>
           {filter === "all" ? <ProjectFiles /> : <ProjectList items={others} />}
         </div>
