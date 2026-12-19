@@ -33,7 +33,7 @@ export function Gallery({ photos, label, limit = 4, insights = false }: {
         <div className="story-gallery" role="group" aria-label={label}>
           {items.slice(0, expanded ? items.length : limit).map(photo => (
             <button key={photo.src} onClick={() => open(photo)}>
-              <img src={source(photo, false)} alt={photo.caption} loading="lazy" decoding="async"
+              <img src={source(photo, false)} alt={photo.caption} style={{ objectPosition: photo.position }} loading="lazy" decoding="async"
                 onError={() => setFailed(old => [...old, photo.src!])} />
               <span>{photo.type === "video" && "▶ "}{photo.caption}</span>
             </button>

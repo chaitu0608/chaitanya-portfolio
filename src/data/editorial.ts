@@ -10,7 +10,7 @@ export const headings = {
   activity: ["GitHub", "activity"],
 } as const;
 
-export type Photo = { src?: string; caption: string; type?: "image" | "video" };
+export type Photo = { src?: string; caption: string; position?: string; type?: "image" | "video" };
 export type Metric = { value: string; label: string; source: string };
 export type Story = {
   title: string;
@@ -72,7 +72,12 @@ export const personal = {
     title: "Friends & late-night builds",
     note: "I got over my stage fright in 2024. Grateful for the friends behind the late-night builds and the hackathons, especially ETHGlobal New Delhi.",
     community: "On the core team at KJSCE CodeCell I’ve mentored 200+ students in competitive programming, development and Web3, and co-led DEVOPIA and HACK 8, two national hackathons with 500+ participants and 10K+ reach.",
-    photos: [albumPhoto(4), albumPhoto(2), albumPhoto(3), albumPhoto(1)],
+    photos: [
+      { ...albumPhoto(4), position: "right center" },
+      albumPhoto(2),
+      { ...albumPhoto(3), caption: "At the workbench · 2025" },
+      { ...albumPhoto(1), caption: "ETHGlobal New Delhi" },
+    ],
   },
 };
 export const moments: Photo[] = [
