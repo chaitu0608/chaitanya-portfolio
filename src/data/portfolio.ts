@@ -104,23 +104,24 @@ export const experiences: Experience[] = [
     logoBg: "light",
     website: "https://oviguide.in",
     description:
-      "Founding engineer at OviGuide, building the product from the ground up with the Bengaluru team, remotely.",
+      "I’m building OviGuide, a counselling platform that helps engineering applicants turn an entrance exam rank into a shortlist of colleges and branches.",
     achievements: [],
   },
   {
     title: "Full Stack Developer Intern",
-    company: "RxGPT",
+    company: "RxGPT – HireX",
     location: "Mumbai, India",
     period: "Jun 2026 - Aug 2026",
     logo: cloudinaryAssets.rxgpt,
     logoFit: "cover",
     logoBg: "dark",
-    website: "https://www.linkedin.com/company/rxgpt/",
+    website: "https://hirexai.space/",
     description:
-      "Full-stack intern at RxGPT — building product features for smarter hospitals and better patient care.",
+      "HireX helps recruiters and college placement teams screen applicants and run interviews. I built the interfaces and backend services for AI voice interviews and job matching.",
     achievements: [
-      "Contributing across the stack on RxGPT's healthcare platform — frontend, APIs, and integrations.",
-      "Shipping intern deliverables in a fast-moving health-tech product environment.",
+      "I integrated LiveKit for voice interviews tailored to each job description. I also built a WebSocket channel for live practice sessions and added speech recognition with Deepgram.",
+      "I built the first version of Career Pilot, where candidates can check how well a role fits their profile, tailor a resume and track applications.",
+      "For recruiters, I integrated a service that evaluates candidates’ technical portfolios and built API endpoints for portfolio reviews and resume scoring.",
     ],
   },
   {
@@ -132,7 +133,7 @@ export const experiences: Experience[] = [
     logoFit: "contain",
     logoBg: "light",
     description:
-      "Interned with Jio-Events and Spectrum Jio — enterprise platforms, AI learning games, and a full-stack capstone.",
+      "I designed interactions for AI learning games at Spectrum Jio and built KanbanFlow as my full-stack capstone.",
     achievements: [
       "Studied the Jio-Events webinar platform — UI architecture, data flow, and dev lifecycles.",
       "Designed frontend interactions for AI-driven learning games under Spectrum Jio.",
@@ -203,6 +204,11 @@ export interface PortfolioProject extends Project {
   story?: string;
   categories: Exclude<Category, "all">[];
   pullRequest?: string;
+  walkthrough?: {
+    flow: [string, string, string];
+    decision: string;
+    example: string;
+  };
 }
 
 // Array order determines rank within each group.
@@ -210,7 +216,12 @@ export const projects: PortfolioProject[] = [
   {
     id: "zkmulticloud",
     field: "cloud infrastructure",
-    story: "I wanted to see the whole deployment before running it. ZkMultiCloud lets you draw a pipeline and deploy it across AWS, Azure and Google Cloud.",
+    story: "Draw a deployment across AWS, Azure or Google Cloud. ZkMultiCloud turns the repository and network settings into a Terraform plan you can review and run from your own cloud shell.",
+    walkthrough: {
+      flow: ["Repository", "Terraform plan", "Cloud shell"],
+      decision: "The visual editor collects the repository, cloud provider and network settings. It generates Terraform configuration so the team can inspect the infrastructure before running anything in its own cloud account.",
+      example: "For a web service, review the network, load balancer and database together. A pipeline diagram shows their relationships. The Terraform plan tells you which resources will change.",
+    },
     group: "featured",
     categories: ["systems", "web"],
     title: "ZkMultiCloud",
@@ -240,7 +251,12 @@ export const projects: PortfolioProject[] = [
   {
     id: "spendsense",
     field: "AI spending",
-    story: "Which AI subscriptions are worth keeping? Enter your tools, plans and team size to find overlapping costs and see what a switch would save.",
+    story: "Enter your team’s AI plans and seat counts. A TypeScript rules engine compares them with vendor pricing and calculates savings from specific changes. Supabase stores the shareable audit.",
+    walkthrough: {
+      flow: ["Plans & seats", "Pricing rules", "Shared audit"],
+      decision: "The Next.js form collects plans, seat counts and spend. TypeScript rules calculate savings using published prices. Supabase stores a shareable report so a teammate can inspect the same numbers.",
+      example: "If a team pays for ten seats and needs seven, the report can show the cost of those three seats separately from a plan downgrade. That distinction matters when both changes affect the same subscription.",
+    },
     group: "featured",
     categories: ["web"],
     title: "SpendSense",
@@ -258,7 +274,7 @@ export const projects: PortfolioProject[] = [
       "Shareable report generated in under 3 minutes",
       "No auth required — frictionless lead-gen style UX",
     ],
-    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel", "Product Analytics", "Vercel OG"],
+    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel", "Supabase", "Product Analytics", "Vercel OG"],
     type: "Web Application",
     thumbnail: "/projects/spend.jpg",
     liveUrl: "https://credex-intern.vercel.app/",
@@ -267,7 +283,12 @@ export const projects: PortfolioProject[] = [
   {
     id: "verifyr",
     field: "mobile testing",
-    story: "A price on the web should match the one in the app. Verifyr navigates Android screens, reads the values and checks them against a website or API.",
+    story: "Verifyr reads Android screenshots and the accessibility tree, then drives an emulator through Appium. It compares values against a website or API and saves step-by-step evidence when they differ.",
+    walkthrough: {
+      flow: ["Screen & UI tree", "Appium action", "Value check"],
+      decision: "A vision-language model chooses one action at a time. Appium carries it out and the Python loop captures the next screen. Step limits and repeated-state checks keep a stuck run from continuing indefinitely.",
+      example: "A checkout test can reach the right screen and still fail. Verifyr compares the displayed price with the web or API value and saves the steps leading to the mismatch.",
+    },
     group: "featured",
     categories: ["mobile", "ai/ml", "cli", "web"],
     title: "Verifyr",
@@ -306,7 +327,12 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: "ensure",
-    story: "How do you know a site is the version its owner approved? We built a publishing flow from Git to IPFS that lets anyone check the release behind an ENS name.",
+    story: "At ETHGlobal Mumbai, we split publishing from approval. A Git build and its file hashes go to IPFS. The owner signs a release, and visitors can verify every file against the manifest behind the ENS name.",
+    walkthrough: {
+      flow: ["Git commit", "IPFS preview", "ENS approval"],
+      decision: "On protected names, a publisher can stage a build without permission to replace the live site. The owner reviews the preview and signs the release. A manifest on IPFS records the hash of each file.",
+      example: "A visitor can resolve the ENS name, check the approval and compare the files with the manifest. A changed script fails that comparison. The owner can roll back to an approved version without rebuilding it.",
+    },
     group: "featured",
     categories: ["blockchain", "web", "systems"],
     title: "ENSure",
@@ -320,6 +346,26 @@ export const projects: PortfolioProject[] = [
     solution: "A publisher builds a Git commit and pins its files and manifest to IPFS. The owner reviews a preview and signs off before promotion.",
     highlights: ["The check verifies the approved release. It does not assess the safety of its contents."],
     githubUrl: "https://github.com/chaitu0608/ENSure",
+  },
+  {
+    id: "trustwipe",
+    walkthrough: {
+      flow: ["Device", "Erase & verify", "Signed certificate"],
+      decision: "The erasure method depends on the operating system and storage device. The device runs the wipe. A separate Node.js service signs a certificate that records the result.",
+      example: "When a device changes hands, the recipient can check the certificate signature offline. The signature detects changes to the record. Confidence in the wipe itself depends on the method and the verification performed on the device.",
+    },
+    group: "featured",
+    categories: ["desktop", "systems", "mobile"],
+    title: "TrustWipe",
+    event: "SIH 2025 · Smart India Hackathon",
+    subtitle: "Verifiable data destruction across operating systems.",
+    story: "How can you prove a device was wiped before it changes hands? TrustWipe pairs platform-specific erasure on Windows, Linux and Android with a Node.js service that signs tamper-evident certificates of destruction.",
+    description: "The erasure workflow follows NIST SP 800-88 guidance. Each certificate uses SHA-256 and a digital signature so a recipient can check its integrity.",
+    tech: ["Python", "Node.js", "Electron", "PKI", "React Native", "Bash", "PowerShell"],
+    type: "Device security",
+    thumbnail: cloudinaryAssets.trustwipe,
+    liveUrl: "https://trustwipe.vercel.app/",
+    githubUrl: "https://github.com/vivekjain488/TrustWipe",
   },
   {
     id: "marg",
@@ -354,6 +400,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: "reprove",
+    thumbnail: "/projects/reprove.svg",
     group: "systems & ML",
     categories: ["cli", "systems", "package"],
     title: "Reprove",
@@ -368,14 +415,21 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: "countersign",
-    group: "systems & ML",
+    group: "featured",
+    field: "Credit underwriting · prototype",
+    story: "How much of a business’s deposits are sales? Countersign checks bank statements against GST returns, flags money moving in circles and gives a partner bank a signed record it can verify.",
+    walkthrough: {
+      flow: ["Bank & GST records", "Cash flow analysis", "Signed file"],
+      decision: "MiniLM and LightGBM classify transactions. A NetworkX graph traces transfers that return to the borrower. The system runs 5,000 repayment scenarios and signs a Merkle root with Ed25519 so another lender can check the evidence.",
+      example: "A shop transfers money to a related account and receives it back. The analyst can trace the loop before counting the deposit as revenue. The demo uses synthetic borrowers and statements.",
+    },
     categories: ["web", "ai/ml"],
     title: "Countersign",
     summary: "Compares bank statements with GST returns, flags circular transfers and produces a credit assessment a second lender can verify.",
     type: "systems & ML",
     subtitle: "Compares bank statements with GST returns, flags circular transfers and produces a credit assessment a second lender can verify.",
     description: "Transfers between related accounts can inflate a business’s apparent revenue. Countersign reconciles deposits with GST returns before estimating repayment capacity.",
-    tech: ["LightGBM", "MiniLM", "GST"],
+    tech: ["LightGBM", "MiniLM", "NetworkX", "Ed25519"],
     solution: "It flags money moving in circles, stress-tests cash flow and seals the evidence so a partner bank can verify the calculation.",
     highlights: ["The demo uses fictional borrowers and synthetic bank statements."],
     thumbnail: "/projects/countersign.jpg",
@@ -397,6 +451,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: "go-agent-harness",
+    thumbnail: "/projects/go-agent-harness.svg",
     group: "building now",
     categories: ["systems", "cli", "ai/ml"],
     title: "Go Agent Harness",
@@ -408,6 +463,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: "friday",
+    thumbnail: "/projects/friday.svg",
     group: "building now",
     categories: ["desktop", "ai/ml"],
     title: "FRIDAY",
@@ -419,6 +475,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: "proofgraph",
+    thumbnail: "/projects/proofgraph.svg",
     group: "building now",
     categories: ["systems", "cli", "ai/ml"],
     title: "ProofGraph",
@@ -430,6 +487,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: "swarmui",
+    thumbnail: "/projects/swarmui.svg",
     group: "building now",
     categories: ["extension", "web"],
     title: "SwarmUI",
@@ -457,6 +515,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: "gemini-tooling",
+    thumbnail: "/projects/gemini-tooling.svg",
     group: "open source",
     categories: ["ai/ml", "cli", "package", "extension"],
     title: "Gemini tooling",
@@ -468,6 +527,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: "clinqy",
+    thumbnail: "/projects/clinqy.svg",
     group: "open source",
     categories: ["desktop", "ai/ml"],
     title: "Clinqy",
@@ -476,10 +536,12 @@ export const projects: PortfolioProject[] = [
     subtitle: "Proposed a shared way to connect AI providers across platforms in Clinqy.",
     description: "Proposed a shared way to connect AI providers across platforms in Clinqy.",
     tech: ["desktop", "ai/ml"],
+    liveUrl: "https://clinqy.xyz/",
     pullRequest: "https://github.com/Amrit-Nigam/clinqy/pull/23",
   },
   {
     id: "tensorwitness",
+    thumbnail: "/projects/tensorwitness.svg",
     group: "experiments",
     categories: ["systems", "ai/ml", "package"],
     title: "TensorWitness",
@@ -506,18 +568,20 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: "argus",
+    thumbnail: "/projects/argus.svg",
     group: "experiments",
     categories: ["ai/ml", "systems", "cli"],
     title: "Argus",
-    summary: "Gives coding agents a searchable index of a codebase and exposes repository tools through MCP.",
+    summary: "Checks transactions before an agent wallet signs, combining static checks with cited DeFi incident reports.",
     type: "experiments",
-    subtitle: "Gives coding agents a searchable index of a codebase and exposes repository tools through MCP.",
-    description: "Gives coding agents a searchable index of a codebase and exposes repository tools through MCP.",
+    subtitle: "Checks transactions before an agent wallet signs, combining static checks with cited DeFi incident reports.",
+    description: "Checks transactions before an agent wallet signs, combining static checks with cited DeFi incident reports.",
     tech: ["ai/ml", "systems", "cli"],
     githubUrl: "https://github.com/chaitu0608/Argus",
   },
   {
     id: "forescale",
+    thumbnail: "/projects/forescale.svg",
     group: "experiments",
     categories: ["ai/ml", "systems", "web"],
     title: "ForeScale",
@@ -529,6 +593,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: "signet",
+    thumbnail: "/projects/signet.svg",
     group: "experiments",
     categories: ["blockchain", "web", "ai/ml"],
     title: "Signet",
@@ -541,6 +606,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: "jobpilot",
+    thumbnail: "/projects/jobpilot.svg",
     group: "experiments",
     categories: ["web", "cli", "systems"],
     title: "JobPilot",
@@ -552,33 +618,8 @@ export const projects: PortfolioProject[] = [
     githubUrl: "https://github.com/chaitu0608/jobpilot",
   },
   {
-    id: "trustwipe",
-    group: "earlier work",
-    categories: ["desktop", "systems", "mobile"],
-    title: "TrustWipe",
-    event: "SIH 2025 · Smart India Hackathon",
-    summary: "Wipes devices across Windows, Linux and Android and issues a tamper-evident certificate of destruction.",
-    size: "wide",
-    subtitle: "Secure Data Wiping System",
-    description:
-      "Designed a secure wiping engine informed by NIST SP 800-88 with overwrite, secure-erase, and crypto-erase methods. Developed a user-friendly React frontend for easy interaction and status monitoring. Built a robust Node.js backend to manage wipe requests, schedule tasks, and log activities.",
-    problem:
-      "Organizations need verifiable, standards-compliant data erasure before device resale or disposal.",
-    solution:
-      "Engineered a wipe engine informed by NIST SP 800-88 with overwrite, secure-erase, and crypto-erase paths plus a React + Electron control UI.",
-    impact: [
-      "Multiple wipe methods aligned to NIST SP 800-88",
-      "Cross-platform desktop shell with status monitoring",
-      "Open-source on GitHub with live demo deployment",
-    ],
-    tech: ["C++", "Python", "Kotlin", "Swift", "Electron", "Node.js", "Express", "PostgreSQL", "MongoDB", "Firebase", "OpenSSL"],
-    type: "Desktop Application",
-    thumbnail: cloudinaryAssets.trustwipe,
-    liveUrl: "https://trustwipe.vercel.app/",
-    githubUrl: "https://github.com/vivekjain488/TrustWipe",
-  },
-  {
     id: "aurafit",
+    thumbnail: "/projects/aurafit.svg",
     group: "earlier work",
     categories: ["mobile"],
     title: "AuraFit",
@@ -620,7 +661,9 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: "tutelage",
-    group: "earlier work",
+    group: "featured",
+    field: "Mobile learning",
+    story: "A shared study library for CA, CS and CMA students. Find notes by book or topic, save them for revision and discuss questions with mentors.",
     categories: ["mobile"],
     title: "Tutelage",
     summary: "A study community where CA, CS and CMA students can search, share and bookmark materials.",
@@ -680,6 +723,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: "journalmate",
+    thumbnail: "/projects/journalmate.svg",
     group: "earlier work",
     categories: ["desktop"],
     title: "JournalMate",
@@ -690,7 +734,6 @@ export const projects: PortfolioProject[] = [
       "Built a secure and user-friendly digital diary application with a dynamic JavaFX interface, focusing on smooth navigation and interactivity. Implemented robust features like password-protected access and rich-text content editing.",
     tech: ["JavaFX", "Java", "SQLite", "CSS", "OOPM"],
     type: "Desktop Application",
-    thumbnail: githubOgPreview("chaitu0608", "JournalMate"),
     githubUrl: "https://github.com/chaitu0608/JournalMate",
   },
 ];

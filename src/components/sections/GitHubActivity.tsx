@@ -1,8 +1,9 @@
+import { LinkMark } from "@/components/sections/LinkMark";
+import { ActivityModel } from "./SectionMiniatures";
 import { headings } from "@/data/editorial";
 import { useEffect, useRef, useState } from "react";
 import { Reveal, Sketch } from "./Sketch";
 import { useInView } from "motion/react";
-import { contactInfo } from "@/data/portfolio";
 
 type Day = { date: string; count: number; level: number };
 
@@ -12,6 +13,7 @@ export function GitHubActivity() {
   const ref = useRef<HTMLDivElement>(null);
   const nearby = useInView(ref, { once: true, margin: "400px" });
   const [repos, setRepos] = useState<Map<string, string[]>>(new Map());
+  const [unavailable, setUnavailable] = useState(false);
   const [days, setDays] = useState<Day[]>([]);
   useEffect(() => {
     if (!nearby) return;
@@ -21,9 +23,10 @@ export function GitHubActivity() {
     })
       .then(response => response.ok ? response.json() : null)
       .then(data => {
-        if (Array.isArray(data?.contributions)) setDays(data.contributions);
+        if (Array.isArray(data?.contributions) && data.contributions.length) setDays(data.contributions);
+        else setUnavailable(true);
       })
-      .catch(() => {}); // The GitHub link remains available offline.
+      .catch(() => { if (!controller.signal.aborted) setUnavailable(true); });
     async function loadRepos() {
       const dates = new Map<string, string[]>();
       for (let page = 1; ; page++) {
@@ -46,37 +49,66 @@ export function GitHubActivity() {
     return () => controller.abort();
   }, [nearby]);
 
+  // Only the readout changes as the pointer crosses the year.
+  const readout = useRef<HTMLSpanElement>(null);
+  function inspect(index?: number) {
+    if (!readout.current) return;
+    const day = index === undefined ? undefined : days[index];
+    readout.current.textContent = day
+      ? [day.date, day.count + (day.count === 1 ? " contribution" : " contributions"),
+          ...(repos.get(day.date) ?? [])].join(" · ")
+      : "Past year";
+  }
   const total = days.reduce((sum, day) => sum + day.count, 0);
   const offset = days.length ? new Date(days[0].date).getUTCDay() : 0;
   const weeks = Math.ceil((days.length + offset) / 7);
+  const activeDays = days.filter(day => day.count > 0).length;
   const hasRepos = days.some(day => repos.has(day.date));
   return (
     <div ref={ref} className="activity-log">
-      <a href={contactInfo.githubUrl}><Reveal text={headings.activity[0]} /> <Sketch>{headings.activity[1]}</Sketch> ↗</a>
+      <div className="activity-heading">
+        <h3>{days.length > 0 && <ActivityModel days={days} />}<span><Reveal text={headings.activity[0]} /> <Sketch>{headings.activity[1]}</Sketch></span></h3>
+        {unavailable && <a className="bracket-link" href="https://github.com/chaitu0608?tab=overview">View activity on GitHub<LinkMark /></a>}
+        {!!days.length && <span>{total.toLocaleString()} contributions · {activeDays} active days</span>}
+      </div>
       {days.length > 0 && (
         <>
-          <div className="activity-weeks" style={{ gridTemplateColumns: `repeat(${weeks}, 1fr)` }}>
+          <div className="activity-weeks" role="group" aria-label="Daily contributions"
+            onPointerLeave={event => { if (event.pointerType === "mouse") inspect(); }}
+            style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}>
             {days.map(({ date, count, level }, index) => {
               const day = new Date(date);
               const column = Math.floor((index + offset) / 7) + 1;
               const names = repos.get(date);
               return (
-                <div key={date} data-level={level}
-                  title={`${date} · ${count} contributions${names ? " · New repo: " + names.join(", ") : ""}`}
+                <button key={date} type="button" data-level={level}
+                  tabIndex={index === days.length - 1 ? 0 : -1}
+                  onPointerEnter={() => inspect(index)}
+                  onFocus={() => inspect(index)}
+                  onBlur={() => inspect()}
+                  onClick={() => inspect(index)}
+                  onKeyDown={event => {
+                    const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[event.key];
+                    if (!step) return;
+                    event.preventDefault();
+                    const target = event.currentTarget.parentElement?.children[index + step];
+                    if (target instanceof HTMLButtonElement) target.focus({ preventScroll: true });
+                  }}
+                  aria-label={`${date} · ${count} contributions${names ? " · New repo: " + names.join(", ") : ""}`}
                   style={{ gridColumn: column, gridRow: day.getUTCDay() + 2 }}>
                   {day.getUTCDate() <= 7 && day.getUTCDay() === 0 && column < weeks - 1 &&
                     <span>{day.toLocaleString("en", { month: "short", timeZone: "UTC" })}</span>}
                   {names && <b aria-hidden="true">✳</b>}
-                </div>
+                </button>
               );
             })}
           </div>
-          <div className="activity-key">
-            Less {[0, 1, 2, 3, 4].map(level => <i key={level} data-level={level} />)} More
-            {hasRepos && <span><b aria-hidden="true">✳</b> New repo</span>}
-          </div>
-          <div title={`${days[0].date} – ${days[days.length - 1].date}`}>
-            <Reveal text={`${total.toLocaleString()} contributions in the last year`} />
+          <div className="activity-footer">
+            <span ref={readout}>Past year</span>
+            <div className="activity-key">
+              Less {[0, 1, 2, 3, 4].map(level => <i key={level} data-level={level} />)} More
+              {hasRepos && <span><b aria-hidden="true">✳</b> New repo</span>}
+            </div>
           </div>
         </>
       )}

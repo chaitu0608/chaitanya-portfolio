@@ -1,24 +1,46 @@
+import { ToolboxModel } from "./SectionMiniatures";
+import { useEffect, useRef, useState } from "react";
+import { useInView } from "motion/react";
 import { headings } from "@/data/editorial";
-import { Reveal, Sketch } from "@/components/sections/Sketch";
+import { ChapterHeading } from "@/components/sections/Sketch";
 import { skillCategories } from "@/data/skills";
-import { getSkillIcon, SkillIcon } from "@/lib/skill-icons";
+
 
 /** One line per group: the group on the left, its tools as a quiet inline list. */
 export function SkillsSection() {
+  const root = useRef<HTMLElement>(null);
+  const nearby = useInView(root, { once: true, margin: "600px" });
+  const [icons, setIcons] = useState<typeof import("@/lib/skill-icons")>();
+  useEffect(() => {
+    if (nearby) import("@/lib/skill-icons").then(setIcons).catch(() => {
+      // Text labels remain available when the icon chunk cannot load.
+    });
+  }, [nearby]);
+  const [query, setQuery] = useState("");
+  const search = query.trim().toLowerCase();
+  const groups = skillCategories.map(group => ({
+    ...group,
+    skills: group.skills.filter(tool => (group.label + " " + tool).toLowerCase().includes(search)),
+  })).filter(group => group.skills.length);
   return (
-    <section id="skills" className="chapter mx-auto max-w-6xl">
-      <header>
-        <h2><Sketch>{headings.skills[0]}</Sketch> <Reveal text={headings.skills[1]} /></h2>
-      </header>
+    <section ref={root} id="skills" className="chapter mx-auto max-w-6xl">
+      <ChapterHeading title={headings.skills} index={3} />
+      <div className="tool-search">
+        <ToolboxModel />
+        <input type="search" aria-label="Filter tools" placeholder="Search the toolbox…" value={query}
+          onChange={event => setQuery(event.target.value)} />
+        {query && <button type="button" onClick={() => setQuery("")}>clear ×</button>}
+      </div>
+      {!groups.length && <p role="status">No tools match “{query}”.</p>}
       <dl className="sk-list">
-        {skillCategories.map((group) => (
+        {groups.map((group) => (
           <div className="sk-row" key={group.id}>
-            <dt>{group.label}</dt>
+            <dt>{group.label} <small>{String(group.skills.length).padStart(2, "0")}</small></dt>
             <dd>
               {group.skills.map((skill) => (
                 <span key={skill} className="sk-item">
-                  {getSkillIcon(skill) && (
-                    <SkillIcon skillName={skill} className="sk-icon" />
+                  {icons?.getSkillIcon(skill) && (
+                    <icons.SkillIcon skillName={skill} className="sk-icon" />
                   )}
                   {skill}
                 </span>

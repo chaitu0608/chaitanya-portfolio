@@ -1,9 +1,10 @@
+import { LinkMark } from "@/components/sections/LinkMark";
 import { headings } from "@/data/editorial";
-import { Reveal, Sketch } from "@/components/sections/Sketch";
+import { ChapterHeading, Reveal } from "@/components/sections/Sketch";
 import { Skeleton } from "@/components/fabricui/skeleton";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/fabricui/button";
-import { Folder } from "@/components/fabricui/folder";
+import { useInView } from "motion/react";
 import { Dialog } from "@/components/fabricui/dialog";
 import {
   categories,
@@ -18,7 +19,7 @@ import {
 } from "@/data/portfolio";
 
 
-function Preview({ project }: { project: Project }) {
+function Preview({ project, nearby = true }: { project: Project; nearby?: boolean }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [owner, repo] = project.githubUrl?.split("/").slice(3) ?? [];
@@ -26,12 +27,14 @@ function Preview({ project }: { project: Project }) {
     project.thumbnail || (owner && repo && githubOgPreview(owner, repo));
   return (
     <div className="preview" data-loaded={loaded}>
-      {src && !failed && !loaded && (
+      {nearby && src && !failed && !loaded && (
         <Skeleton shape="block" height="100%" aria-hidden="true" />
       )}
-      {src && !failed ? (
+      {!nearby && !loaded ? null : src && !failed ? (
         <img
           src={src}
+          width={project.id === "tutelage" ? 1024 : 960}
+          height={project.id === "tutelage" ? 1536 : 600}
           loading="lazy"
           decoding="async"
           onLoad={() => setLoaded(true)}
@@ -50,17 +53,17 @@ function Links({ project }: { project: Project }) {
     <>
       {project.pullRequest && (
         <a className="bracket-link" href={project.pullRequest} target="_blank" rel="noreferrer">
-          PR #23 ↗
+          PR #{project.pullRequest.split("/").pop()}<LinkMark />
         </a>
       )}
       {project.liveUrl && (
         <a className="bracket-link" href={project.liveUrl} target="_blank" rel="noreferrer">
-          live ↗
+          Live<LinkMark />
         </a>
       )}
       {project.githubUrl && (
         <a className="bracket-link" href={project.githubUrl} target="_blank" rel="noreferrer">
-          code ↗
+          Code<LinkMark />
         </a>
       )}
     </>
@@ -89,8 +92,8 @@ function Sources({ id }: { id: string }) {
         return (
           <div key={source}>
             <strong>{name}</strong>
-            <a href={`https://github.com/chaitu0608/${name}/blob/main/CHANGES-FROM-UPSTREAM.md`} target="_blank" rel="noreferrer">my changes ↗</a>
-            <a href={`https://github.com/${source}`} target="_blank" rel="noreferrer">upstream ↗</a>
+            <a href={`https://github.com/chaitu0608/${name}/blob/main/CHANGES-FROM-UPSTREAM.md`} target="_blank" rel="noreferrer">my changes<LinkMark /></a>
+            <a href={`https://github.com/${source}`} target="_blank" rel="noreferrer">upstream<LinkMark /></a>
           </div>
         );
       })}
@@ -101,15 +104,15 @@ function Sources({ id }: { id: string }) {
     <div className="pj-sources">
       <div>
         <strong>my work</strong>
-        <a href="https://github.com/chaitu0608/agent-stack-tools" target="_blank" rel="noreferrer">scripts ↗</a>
-        <a href="https://github.com/chaitu0608/agent-stack-workbench" target="_blank" rel="noreferrer">workbench ↗</a>
+        <a href="https://github.com/chaitu0608/agent-stack-tools" target="_blank" rel="noreferrer">Scripts<LinkMark /></a>
+        <a href="https://github.com/chaitu0608/agent-stack-workbench" target="_blank" rel="noreferrer">workbench<LinkMark /></a>
       </div>
       <h3>upstream projects</h3>
       {Object.entries(layers).map(([layer, repos]) => (
         <div key={layer}>
           <strong>{layer}</strong>
           {repos.map(repo => (
-            <a key={repo} href={`https://github.com/${repo}`} target="_blank" rel="noreferrer">{repo.split("/")[1]} ↗</a>
+            <a key={repo} href={`https://github.com/${repo}`} target="_blank" rel="noreferrer">{repo.split("/")[1]}<LinkMark /></a>
           ))}
         </div>
       ))}
@@ -125,7 +128,7 @@ function SourceLinks({ project }: { project: Project }) {
       onOpenChange={setOpen}
       trigger={
         <button type="button" className="bracket-link">
-          {project.id === "gemini-tooling" ? "changes" : "sources"}
+          {project.id === "gemini-tooling" ? "Changes" : "Sources"}
         </button>
       }
     >
@@ -141,6 +144,41 @@ function SourceLinks({ project }: { project: Project }) {
   );
 }
 
+function TechnicalNotes({ project }: { project: Project }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const notes = project.walkthrough;
+  if (!notes) return null;
+  const heading = project.id + "-architecture";
+  return (
+    <>
+      <button type="button" className="notes-trigger" aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}>
+        How it works<LinkMark direction="right" />
+      </button>
+      <dialog ref={dialog} className="technical-notes" aria-labelledby={heading}
+        onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+        <article>
+          <header>
+            <span>Engineering notes</span>
+            <button type="button" aria-label="Close engineering notes" onClick={() => dialog.current?.close()}>Close ×</button>
+          </header>
+          <h3 id={heading}>{project.title}</h3>
+          <ol className="system-flow" aria-label="How data moves through the project">
+            {notes.flow.map((step, index) => (
+              <li key={step}><span aria-hidden="true">0{index + 1}</span>{step}</li>
+            ))}
+          </ol>
+          <h4>Design decision</h4>
+          <p>{notes.decision}</p>
+          <h4>In practice</h4>
+          <p>{notes.example}</p>
+          <div className="notes-stack">{project.tech.join(" · ")}</div>
+        </article>
+      </dialog>
+    </>
+  );
+}
+
 function FeaturedWork({ items }: { items: Project[] }) {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -151,29 +189,49 @@ function FeaturedWork({ items }: { items: Project[] }) {
     let frame = 0;
     let visible = false;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const indicator = root.querySelector<HTMLElement>(".pj-progress i")!;
     let inset = 76;
+    let distance = 0;
+    let previous = -1;
+    let showProgress = false;
+    let reading = false;
     function measure() {
-      const room = window.innerHeight - stage.offsetHeight;
+      const height = stage.offsetHeight;
+      const room = window.innerHeight - height;
+      const canPin = !reduced.matches && items.length > 1 && room >= 76;
+      distance = canPin ? root.offsetHeight - height : 0;
+      showProgress = indicator.offsetWidth > 0;
+      previous = -1;
       inset = Math.max(76, Math.round((room + 76) / 2));
       root.style.setProperty("--stage-top", inset + "px");
-      setPinned(!reduced.matches && items.length > 1 && room >= 76);
+      setPinned(canPin);
       queue();
     }
     function update() {
       frame = 0;
-      const distance = root.offsetHeight - stage.offsetHeight;
-      if (distance <= 0) return;
-      const progress = (inset - root.getBoundingClientRect().top) / distance;
-      setActive(Math.round(Math.max(0, Math.min(1, progress)) * (items.length - 1)));
+      if (distance <= 0 || reading || reduced.matches) return;
+      const progress = Math.max(0, Math.min(1, (inset - root.getBoundingClientRect().top) / distance));
+      const next = Math.min(items.length - 1, Math.floor(progress * items.length));
+      if (showProgress) indicator.style.transform = `scaleX(${progress})`;
+      if (previous !== next) {
+        previous = next;
+        setActive(next);
+      }
     }
     function queue() {
-      if (visible && !frame) frame = requestAnimationFrame(update);
+      if (visible && distance > 0 && !reading && !frame) frame = requestAnimationFrame(update);
     }
     const intersection = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       queue();
     }, { rootMargin: "240px" });
     intersection.observe(root);
+    function onDialogToggle() {
+      reading = !!root.querySelector(".technical-notes[open]");
+      if (!reading) queue();
+    }
+    root.addEventListener("toggle", onDialogToggle, true);
+    root.addEventListener("close", onDialogToggle, true);
     const resize = new ResizeObserver(measure);
     reduced.addEventListener("change", measure);
     resize.observe(stage);
@@ -182,6 +240,8 @@ function FeaturedWork({ items }: { items: Project[] }) {
     window.addEventListener("resize", measure);
     return () => {
       reduced.removeEventListener("change", measure);
+      root.removeEventListener("toggle", onDialogToggle, true);
+      root.removeEventListener("close", onDialogToggle, true);
       intersection.disconnect();
       resize.disconnect();
       cancelAnimationFrame(frame);
@@ -190,40 +250,26 @@ function FeaturedWork({ items }: { items: Project[] }) {
     };
   }, [items.length]);
 
+  // On narrow screens move only the horizontal index, never the page.
+  useEffect(() => {
+    const selector = track.current?.querySelector<HTMLElement>(".pj-selector");
+    const selected = selector?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!selector || !selected || selector.scrollWidth <= selector.clientWidth) return;
+    selector.scrollLeft = selected.offsetLeft - (selector.clientWidth - selected.offsetWidth) / 2;
+  }, [active]);
+
   return (
     <div ref={track} className="pj-track" data-pinned={pinned}>
     <ol className="pj-journey" aria-label="Featured work">
-      {items.map((project, index) => {
-        const href = project.liveUrl ?? project.githubUrl;
-        return (
-          <li key={project.id} inert={index !== active} data-active={index === active}>
-            <div className="pj-stage">
-              <div className="pj-story">
-                <div className="pj-caption">
-                  <span>{project.event ?? project.field}</span>
-                </div>
-                <h4>{project.title}</h4>
-                <p>{project.story}</p>
-                <div className="pj-stack">{project.tech.slice(0, 4).join(" · ")}</div>
-                <div className="pj-links"><Links project={project} /></div>
-              </div>
-              {href ? (
-                <a className="pj-screen" href={href} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} ${project.liveUrl ? "demo" : "repository"}`}>
-                  <Preview project={project} />
-                </a>
-              ) : <div className="pj-screen"><Preview project={project} /></div>}
-            </div>
-          </li>
-        );
-      })}
       <li className="pj-selector">
+        <span aria-hidden="true" className="pj-progress"><i /></span>
         {items.map((project, index) => (
           <button key={project.id} type="button" aria-pressed={index === active}
             onClick={() => {
               const root = track.current!;
               if (pinned) {
                 const distance = root.offsetHeight - root.querySelector("ol")!.offsetHeight;
-                window.scrollBy({ top: root.getBoundingClientRect().top - parseFloat(root.style.getPropertyValue("--stage-top")) + distance * index / (items.length - 1), behavior: "instant" });
+                window.scrollBy({ top: root.getBoundingClientRect().top - parseFloat(root.style.getPropertyValue("--stage-top")) + distance * (index + 0.5) / items.length, behavior: "instant" });
               }
               setActive(index);
             }}>
@@ -232,8 +278,39 @@ function FeaturedWork({ items }: { items: Project[] }) {
           </button>
         ))}
       </li>
+      {items.map((project, index) => {
+        const href = project.liveUrl ?? project.pullRequest ?? project.githubUrl;
+        // The slides overlap, so browser lazy loading alone would fetch all seven.
+        const preview = <Preview project={project} nearby={Math.abs(active - index) <= 1} />;
+        return (
+          <li key={project.id} inert={index !== active} data-active={index === active}>
+            <div className="pj-stage">
+              <div className="pj-story">
+                <div className="pj-caption">
+                  <small>{String(index + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}</small>
+                  <span>{project.event ?? project.field}</span>
+                </div>
+                <h4>{project.title}</h4>
+                <p>{project.story}</p>
+                <ul className="pj-stack" aria-label="Built with">
+                  {project.tech.slice(0, 4).map(tool => <li key={tool}>{tool}</li>)}
+                </ul>
+                <div className="pj-links">
+                  <TechnicalNotes project={project} />
+                  <Links project={project} />
+                </div>
+              </div>
+              {href ? (
+                <a className="pj-screen" data-frame={project.id === "tutelage" ? "phone" : undefined} href={href} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} ${project.liveUrl ? "demo" : project.pullRequest ? "pull request" : "repository"}`}>
+                  {preview}
+                </a>
+              ) : <div className="pj-screen" data-frame={project.id === "tutelage" ? "phone" : undefined}>{preview}</div>}
+            </div>
+          </li>
+        );
+      })}
     </ol>
-    {pinned && <div aria-hidden="true" style={{ height: `${(items.length - 1) * 23}svh` }} />}
+    {pinned && <div aria-hidden="true" style={{ height: `${items.length * 29}svh` }} />}
     </div>
   );
 }
@@ -261,23 +338,33 @@ function ProjectList({ items }: { items: Project[] }) {
   );
 }
 
+const Folder = lazy(() => import("@/components/fabricui/folder").then(m => ({ default: m.Folder })));
+
 function ProjectFiles() {
+  const folders = useRef<HTMLDivElement>(null);
+  const nearby = useInView(folders, { once: true, margin: "700px" });
   const [active, setActive] = useState<ProjectFolder | null>(null);
   return (
     <>
-      <div className="pj-folders">
+      <div ref={folders} className="pj-folders">
         {projectFolders.map(name => {
           const count = archiveProjects.filter(p => p.group === name).length;
           const open = active === name;
           return (
             <div key={name} className="pj-file">
-              <Folder
-                label={name + ", " + count + " projects"}
-                files={Math.min(4, count)}
-                aria-controls="project-files"
-                open={open}
-                onOpenChange={value => setActive(value ? name : null)}
-              />
+              <div className="folder-slot">
+                <Suspense fallback={null}>
+                  {nearby && (
+                    <Folder
+                      label={name + ", " + count + " projects"}
+                      files={Math.min(4, count)}
+                      aria-controls="project-files"
+                      open={open}
+                      onOpenChange={value => setActive(value ? name : null)}
+                    />
+                  )}
+                </Suspense>
+              </div>
               <button
                 type="button"
                 aria-controls="project-files"
@@ -304,10 +391,8 @@ export function ProjectsSection() {
   const others = archiveProjects.filter(matches);
   return (
     <section id="projects" className="chapter mx-auto max-w-6xl">
-      <header>
-        <h2><Reveal text={headings.projects[0]} /> <Sketch>{headings.projects[1]}</Sketch></h2>
-      </header>
-      <div className="pj-filters" role="group" aria-label="Filter projects">
+      <ChapterHeading title={headings.projects} index={2} />
+      <div id={featured.length ? undefined : "featured"} className="pj-filters" role="group" aria-label="Filter projects">
         {categories.map(category => (
           <button
             key={category}
@@ -324,17 +409,17 @@ export function ProjectsSection() {
       </div>
       <span className="sr-only" role="status">{featured.length + others.length} matching projects</span>
       {featured.length > 0 && (
-        <div className="pj-group">
+        <div className="pj-group" id="featured">
           <div className="featured-heading">
             <h3><Reveal text="featured work" /></h3>
-            {others.length > 0 && <a href="#archive">skip to archive ↓</a>}
+            {others.length > 0 && <a href="#archive">Skip to archive<LinkMark direction="down" /></a>}
           </div>
           <FeaturedWork key={filter} items={featured} />
         </div>
       )}
       {others.length > 0 && (
         <div className="pj-group" id="archive" tabIndex={-1}>
-          <h3><Reveal text="more things i made" /></h3>
+          <h3><Reveal text="project archive" /> <span>{others.length}</span></h3>
           {filter === "all" ? <ProjectFiles /> : <ProjectList items={others} />}
         </div>
       )}
@@ -345,7 +430,7 @@ export function ProjectsSection() {
           target="_blank"
           rel="noreferrer"
         >
-          all on github ↗
+          All on GitHub<LinkMark />
         </a>
       </nav>
     </section>
