@@ -16,7 +16,7 @@ import { MapPin } from "lucide-react";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
-import { memo, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { CommandMenu } from "@/components/fabricui/command";
 import { TooltipProvider } from "@/components/fabricui/tooltip";
 import { getResumePath } from "@/lib/resume";
@@ -131,10 +131,31 @@ function MusicPill() {
 }
 
 function Footer() {
+  const [visitors, setVisitors] = useState<number>();
+  useEffect(() => {
+    if (!["www.cdhamdhere.xyz", "cdhamdhere.xyz"].includes(location.hostname)) return;
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch("/api/visitors", { method: "POST" });
+        if (response.ok) setVisitors((await response.json()).count);
+      } catch {
+        // The footer stays usable offline.
+      }
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <footer>
       <div className="foot mx-auto max-w-6xl">
-        <span>Made with ❤️ by Chaitu</span>
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span>Made with ❤️ by Chaitanya</span>
+          {visitors !== undefined && (
+            <span className="tabular-nums" title="Approximate total since launch, counted once per browser">
+              {visitors.toLocaleString("en-IN")} {visitors === 1 ? "visitor" : "visitors"}
+            </span>
+          )}
+        </span>
         <a href="#hero">Back to top<LinkMark direction="up" /></a>
       </div>
     </footer>
