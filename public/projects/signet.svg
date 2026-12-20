@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+ <defs>
+ <radialGradient id="sky" cx=".28" cy="0" r="1.18"><stop stop-color="#669dff" stop-opacity=".45"/><stop offset="1" stop-color="#669dff" stop-opacity=".025"/></radialGradient>
+ <linearGradient id="metal" x2="0.32" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#669dff"/><stop offset="1" stop-color="#669dff" stop-opacity=".44"/></linearGradient>
+ <pattern id="p" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1" fill="#ffffff" opacity=".24"/></pattern>
+ </defs>
+ <path fill="#0b101a" d="M0 0H480V300H0Z"/><path fill="url(#sky)" d="M0 0H480V300H0Z"/><path fill="url(#p)" d="M0 0H480V300H0Z"/><path d="M240 99l152 75-152 76-152-76Z" transform="translate(0 0)" fill="#1e3864" stroke="#9bbfff" stroke-width="2"/><path d="M240 78l152 75-152 76-152-76Z" transform="translate(0 -19)" fill="#254f9a" stroke="#9bbfff" stroke-width="2"/><path d="M240 57l152 75-152 76-152-76Z" transform="translate(0 -38)" fill="#3671d1" stroke="#9bbfff" stroke-width="2"/><path d="M240 36l152 75-152 76-152-76Z" transform="translate(0 -57)" fill="url(#metal)" stroke="#9bbfff" stroke-width="2"/><path d="M184 106l44 24 79-44" stroke="#101624" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" /></svg>

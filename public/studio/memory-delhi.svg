@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+ <style>@media(prefers-reduced-motion:no-preference){.badge{animation:sway 2s ease-in-out alternate infinite;transform-origin:168px 45px}@keyframes sway{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}}</style>
+ <defs>
+ <linearGradient id="metal" x2=".25" y2="1"><stop stop-color="#8d9fac"/><stop offset="1" stop-color="#1d2732"/></linearGradient>
+ <linearGradient id="wood" x2=".4" y2="1"><stop stop-color="#ffd99b"/><stop offset="1" stop-color="#985834"/></linearGradient>
+ <linearGradient id="light" x2="0" y2="1"><stop stop-color="#fff2b8" stop-opacity=".72"/><stop offset="1" stop-color="#ffa54b" stop-opacity=".09"/></linearGradient>
+ <radialGradient id="head" cx=".3" cy=".2" r=".8"><stop stop-color="#ffe0a6"/><stop offset="1" stop-color="#bd6946"/></radialGradient>
+ <g id="person"><rect x="-10" y="-20" width="20" height="22" rx="6" fill="currentColor"/><circle cy="-28" r="10" fill="url(#head)"/><path d="M-10-27Q-14-41 0-40Q12-39 10-29L5-34Q0-29-10-27" fill="#241920"/><path d="M-4-27v2m8-2v2" stroke="#352520" stroke-width="2" stroke-linecap="round"/></g>
+ </defs>
+ <path d="M9 127l85-37 137 25v12l-83 44L9 140Z" fill="#141b26"/>
+ <path d="M9 127l85-46 137 34-83 43Z" fill="url(#metal)"/>
+ <path d="M36 128V26L202 11V112Z" fill="#823a32"/><path d="M53 127V71Q110-17 185 57V110Z" fill="#332331" stroke="#efb552" stroke-width="6"/>
+<text x="65" y="68" font-family="sans-serif" font-size="17" font-weight="bold" fill="#fbe2b4" transform="rotate(-5 65 68)">ETHGlobal</text>
+<text x="77" y="82" font-family="sans-serif" font-size="11" fill="white">NEW DELHI</text><use href="#person" x="102" y="122" color="#48556e"/><use href="#person" x="131" y="124" color="#ededed"/><g class="badge"><path d="M150 45L168 76L185 45" stroke="#93cafa" fill="none" stroke-width="7"/><circle cx="168" cy="84" r="18" stroke="#bd7622" stroke-width="4" fill="#ffcf59"/><path d="M168 71L176 84L168 95L160 84Z" fill="#935223"/></g></svg>
