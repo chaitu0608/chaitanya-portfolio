@@ -1,8 +1,9 @@
-import { stories } from "@/data/editorial";
+import { LinkMark } from "@/components/sections/LinkMark";
+import { useState } from "react";
+import { WorkScene } from "./Miniatures";
+import { stories, headings } from "@/data/editorial";
 import { Gallery } from "./Gallery";
-import { headings } from "@/data/editorial";
-import { Reveal, Sketch } from "@/components/sections/Sketch";
-import { Globe } from "lucide-react";
+import { ChapterHeading, Reveal } from "@/components/sections/Sketch";
 import { experiences, education } from "@/data/portfolio";
 
 type Entry = {
@@ -55,23 +56,32 @@ const groups: { label: string; items: Entry[] }[] = [
   },
 ];
 
-function StoryDetails({ company }: { company: string }) {
-  const story = stories[company];
-  if (!story) return null;
-  const achievements = experiences.find(role => role.company === company)?.achievements ?? [];
+function RoleStory({ item }: { item: Entry }) {
+  const [open, setOpen] = useState(false);
+  const story = stories[item.id];
+  const achievements = experiences.find(role => role.company === item.id)?.achievements ?? [];
+  const toggle = () => setOpen(value => !value);
+  const id = "role-" + item.id.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   return (
     <>
-      {story.photos && <Gallery label={company} photos={story.photos} />}
-      <details className="xp-story">
-        <summary>{story.title}</summary>
-        <div>
-          {[...story.notes, ...achievements].map(note => <p key={note}>{note}</p>)}
-          {story.metrics?.map(metric => (
-            <a key={metric.label} href={metric.source}><strong>{metric.value}</strong> {metric.label} ↗</a>
-          ))}
-          {story.insights && <Gallery label="Analytics" photos={story.insights} insights />}
+      <WorkScene name={item.id} expanded={open} controls={id} onToggle={toggle} />
+      {item.line && <p>{item.line}</p>}
+      <small className="xp-place">{item.place}</small>
+      {story && (
+        <div className="xp-story">
+          <button type="button" aria-expanded={open} aria-controls={id} onClick={toggle}>
+            {story.title}
+          </button>
+          <div id={id} hidden={!open}>
+            {[...story.notes, ...achievements].map(note => <p key={note}>{note}</p>)}
+            {open && story.photos && <Gallery label={item.id} photos={story.photos} />}
+            {story.metrics?.map(metric => (
+              <a key={metric.label} href={metric.source}><strong>{metric.value}</strong> {metric.label}<LinkMark /></a>
+            ))}
+            {open && story.insights && <Gallery label="Analytics" photos={story.insights} insights />}
+          </div>
         </div>
-      </details>
+      )}
     </>
   );
 }
@@ -79,9 +89,7 @@ function StoryDetails({ company }: { company: string }) {
 export function ExperienceSection() {
   return (
     <section id="experience" className="chapter mx-auto max-w-6xl">
-      <header>
-        <h2><Reveal text={headings.experience[0]} /> <Sketch>{headings.experience[1]}</Sketch></h2>
-      </header>
+      <ChapterHeading title={headings.experience} index={1} />
       {groups.map((group) => (
         <div className="xp-group" key={group.label}>
           <h3 className="xp-group-label"><Reveal text={group.label} /></h3>
@@ -101,16 +109,16 @@ export function ExperienceSection() {
                     aria-hidden="true"
                   >
                     {/^(https:|\/)/.test(item.logo) ? (
-                      <img src={item.logo.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_88,c_limit/")} alt="" loading="lazy" decoding="async" />
+                      <img width="44" height="44" src={item.logo.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_88,c_limit/")} alt="" loading="lazy" decoding="async" />
                     ) : (
                       item.logo
                     )}
                   </span>
                   <h4>
-                    {item.website ? (
+                    {item.website && item.id !== "Fresh@Home" ? (
                       <a href={item.website} className="xp-link">
                         {item.title}
-                        <span aria-hidden="true"> ↗</span>
+                        <LinkMark />
                       </a>
                     ) : (
                       item.title
@@ -119,21 +127,7 @@ export function ExperienceSection() {
                   <span className="xp-role">{item.role}</span>
                   <span className="xp-date">{item.period}</span>
                 </div>
-                {item.line && <p>{item.line}</p>}
-                <small className="xp-place">
-                  {item.place}
-                  {item.website && (
-                    <a
-                      href={item.website}
-                      className="xp-site"
-                      aria-label={item.title + " website"}
-                    >
-                      <Globe aria-hidden="true" />
-                      website
-                    </a>
-                  )}
-                </small>
-                <StoryDetails company={item.id} />
+                <RoleStory item={item} />
               </li>
             ))}
           </ol>

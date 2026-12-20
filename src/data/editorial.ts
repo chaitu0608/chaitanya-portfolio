@@ -4,13 +4,13 @@ export const headings = {
   about: ["a little about", "me"],
   experience: ["where i’ve", "worked"],
   projects: ["things i", "made"],
-  skills: ["tools", "i reach for"],
-  beyond: ["life beyond", "code"],
+  skills: ["tools &", "technologies"],
+  beyond: ["Along the", "Way"],
   contact: ["let’s", "talk"],
   activity: ["GitHub", "activity"],
 } as const;
 
-export type Photo = { src?: string; caption: string; position?: string; type?: "image" | "video" };
+export type Photo = { src?: string; miniature?: string; landscape?: boolean; ratio?: number; caption: string; position?: string; type?: "image" | "video" };
 export type Metric = { value: string; label: string; source: string };
 export type Story = {
   title: string;
@@ -27,26 +27,30 @@ export function albumPhoto(id: number): Photo {
 
 export const stories: Record<string, Story> = {
   OviGuide: {
-    title: "Building OviGuide",
+    title: "How OviGuide works",
     notes: [
-      "I’m working with the founding team on the first version of the product.",
-      "On the go-to-market side, I’m interested in how people find OviGuide and what brings them back.",
+      "Students enter their rank, category and home state. OviGuide compares those details with past JoSAA cutoffs to show which college and branch combinations were within reach in each round.",
+      "Once a student gets a seat, the dashboard helps them weigh three choices. They can accept it, aim for a preferred branch at the same college or keep higher preferences open across colleges.",
     ],
-    // Add a verified value, label and evidence URL before publishing a metric.
-    metrics: [],
-    insights: [{ caption: "Distribution analytics" }],
   },
-  RxGPT: { title: "Engineering details", notes: [] },
+  "RxGPT – HireX": { title: "What I built at HireX", notes: [] },
   "Jio Platforms Limited": {
     title: "Technical contributions",
     notes: [],
-    photos: [{ caption: "At Jio Platforms" }],
+  },
+  "Fresh@Home": { title: "From wholesale to delivery", notes: [] },
+  "K.J. Somaiya College of Engineering": {
+    title: "Beyond the classroom",
+    notes: [
+      "At KJSCE I’ve spent time on both sides of a hackathon. I built ENSure with my team at ETHGlobal Mumbai and helped organise DEVOPIA and HACK 8 through CodeCell.",
+    ],
   },
   "KJSCE CodeCell": {
     title: "Organising events",
     notes: ["My work included community outreach, sponsorship and organising events."],
     photos: [
-      albumPhoto(2),
+      { src: "/journal/codecell.jpg", caption: "KJSCE CodeCell" },
+      { src: "/journal/classmates.jpg", caption: "CodeCell family" },
       { caption: "Speaking at CodeCell" },
       { caption: "HackX" },
       { caption: "Hack 8" },
@@ -56,30 +60,37 @@ export const stories: Record<string, Story> = {
 };
 
 export const personal = {
-  intro: "I love playing football, swimming, hiking, and spending time with friends and family.",
+  intro: "Mostly powered by weekend football, long swims, and any decent excuse to leave the city for the hills. Everything else comes second to a slow evening with friends and family.",
   fruit: {
     title: "Mangoes and strawberries",
     url: "https://chaitanya-fruit-next.vercel.app/",
-    note: "I’ve spent time trading fruit with my family, from buying strawberries wholesale to getting mangoes to people’s doors.",
-    photos: [albumPhoto(6), albumPhoto(5), { caption: "At the market" }],
+    note: "I’ve spent time on the commercial side of the F&V industry, handling B2B wholesale operations alongside perishable imports and exports.",
+    photos: [
+      { src: "/journal/strawberries.jpg", caption: "Fresh off the plant" },
+      { src: "/journal/market.jpg", caption: "At the market" },
+      { ...albumPhoto(5), caption: "Mango season" },
+    ],
   },
   experiment: {
-    title: "Why Not Technologies",
+    title: "WhyNot Technologies",
     url: "https://whynot-technologies-mu.vercel.app/",
-    note: "A small experiment I made for fun.",
+    note: "Two KJSCE engineers building useful digital products — and caring about every detail that makes them work.",
   },
   journal: {
-    title: "Friends & late-night builds",
-    note: "I got over my stage fright in 2024. Grateful for the friends behind the late-night builds and the hackathons, especially ETHGlobal New Delhi.",
-    community: "On the core team at KJSCE CodeCell I’ve mentored 200+ students in competitive programming, development and Web3, and co-led DEVOPIA and HACK 8, two national hackathons with 500+ participants and 10K+ reach.",
+    title: "From my camera roll",
     photos: [
-      { ...albumPhoto(4), position: "right center" },
-      albumPhoto(2),
-      { ...albumPhoto(3), caption: "At the workbench · 2025" },
-      { ...albumPhoto(1), caption: "ETHGlobal New Delhi" },
+      { src: "/journal/devfest-mumbai.jpg", ratio: 1280 / 823, miniature: "/studio/mini-devfest.webp", caption: "DevFest Mumbai · 2024" },
+      { src: "/journal/delhi.jpg", ratio: 16 / 9, miniature: "/studio/mini-delhi.webp", caption: "ETHGlobal New Delhi · 2025" },
+      { src: "/journal/ethglobal.jpg", miniature: "/studio/mini-eth.webp", caption: "ETHGlobal Mumbai · 2026" },
+      { src: "/journal/stage.jpg", ratio: 600 / 293, miniature: "/studio/mini-stage.webp", caption: "Coffee with CodeCell · ’24 & ’25" },
+      { src: "/journal/classmates.jpg", miniature: "/studio/mini-campus.webp", caption: "CodeCell family · KJSCE" },
+      { src: "/journal/workbench.jpg", landscape: true, miniature: "/studio/mini-bench.webp", caption: "At the workbench · 2025" },
+      { src: "/journal/new-delhi.jpg", ratio: 3 / 4, miniature: "/studio/mini-badge.webp", caption: "ETHGlobal New Delhi · 2025" },
     ],
   },
 };
 export const moments: Photo[] = [
-  { caption: "Turf" }, { caption: "Swimming" }, { caption: "Friends" }, { caption: "Hiking" },
+  { src: "/journal/mountain.jpg", ratio: 3 / 4, miniature: "/studio/mini-mountain.webp", caption: "mountain love", position: "center 54%" },
+  { src: "/journal/lunch.jpg", miniature: "/studio/mini-cafe.webp", caption: "my fav" },
+  { src: "/journal/dinner.jpg", ratio: 3 / 4, miniature: "/studio/mini-dinner.webp", caption: "the h gang" },
 ];

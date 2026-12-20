@@ -1,21 +1,40 @@
 // Transparent Blender renders sized for high-density screens.
-export function FruitCrate() {
+export function FruitTruck() {
   return (
-    <img className="fruit-crate" src="/studio/mini-fruit.webp" alt=""
-      width={440} height={350} loading="lazy" decoding="async" />
+    <img className="fruit-truck" src="/studio/mini-delivery.webp" alt="A delivery truck carrying crates of mangoes and strawberries"
+      width={760} height={520} loading="lazy" decoding="async" />
   );
 }
 
 export function Laptop() {
   return (
-    <img className="life-laptop" src="/studio/mini-laptop.webp" alt=""
-      width={380} height={320} loading="lazy" decoding="async" />
+    <img className="life-laptop" src="/studio/mini-whynot.webp" alt=""
+      width={620} height={496} loading="lazy" decoding="async" />
   );
 }
 
-export function EventPass() {
+const scenes: Record<string, string> = {
+  OviGuide: "mini-ovi",
+  "RxGPT – HireX": "mini-hirex",
+  "Jio Platforms Limited": "mini-jio",
+  "KJSCE CodeCell": "codecell",
+  "Fresh@Home": "mini-mango",
+  "K.J. Somaiya College of Engineering": "mini-class",
+};
+
+export function WorkScene({ name, expanded, controls, onToggle }: {
+  name: string; expanded: boolean; controls: string; onToggle: () => void;
+}) {
+  const scene = scenes[name];
+  if (!scene) return null;
   return (
-    <img className="life-pass" src="/studio/mini-pass.webp" alt=""
-      width={260} height={390} loading="lazy" decoding="async" />
+    <button type="button" className="work-scene" aria-expanded={expanded}
+      aria-controls={controls} aria-label={`Details for ${name}`} onClick={onToggle}>
+      <span className="scene-object">
+        <img width="320" height="240" src={`/studio/${scene}.webp`} loading="lazy" decoding="async" alt="" />
+        {scene === "codecell" && <span className="theatre-screen" />}
+      </span>
+      <span className="scene-toggle" aria-hidden="true">{expanded ? "−" : "+"}</span>
+    </button>
   );
 }

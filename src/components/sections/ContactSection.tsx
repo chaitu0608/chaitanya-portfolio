@@ -1,29 +1,19 @@
+import { LinkMark } from "@/components/sections/LinkMark";
 import { headings } from "@/data/editorial";
-import { Reveal, Sketch } from "@/components/sections/Sketch";
+import { ChapterHeading } from "@/components/sections/Sketch";
 import { useState, type FormEvent } from "react";
-import { Button } from "@/components/fabricui/button";
-import { Field, FieldLabel, Input } from "@/components/fabricui/input";
-import { Textarea } from "@/components/fabricui/textarea";
 import { toast } from "@/lib/fabricui/toast";
 import { contactInfo } from "@/data/portfolio";
 import { MEET_URL } from "@/data/links";
-import { getResumePath } from "@/lib/resume";
-
-const channels = [
-  ["github", contactInfo.githubUrl],
-  ["linkedin", contactInfo.linkedinUrl],
-  ["x", contactInfo.twitterUrl],
-  ["book a call", MEET_URL],
-  ["résumé", getResumePath()],
-] as const;
 
 function ContactForm() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [mailto, setMailto] = useState("mailto:" + contactInfo.email);
+  const [mailto, setMailto] = useState("");
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setMailto("");
     const form = event.currentTarget;
     const fields = new FormData(form);
     const read = (key: string) => String(fields.get(key) ?? "").trim();
@@ -38,7 +28,6 @@ function ContactForm() {
     );
     const draft =
       "mailto:" + contactInfo.email + "?subject=" + subject + "&body=" + body;
-    setMailto(draft);
     setBusy(true);
     setNotice("");
     try {
@@ -54,18 +43,20 @@ function ContactForm() {
       });
       const data = await response.json().catch(() => ({}));
       if (response.status === 503 && data.fallback === "mailto") {
+        setMailto(draft);
         setNotice("Send the draft in your email app.");
         window.location.href = draft;
       } else if (response.ok && data.ok) {
         toast({ kind: "success", title: "message sent" });
         form.reset();
-        setMailto("mailto:" + contactInfo.email);
       } else {
+        setMailto(draft);
         setNotice(
           data.error || "Couldn’t send. Open your email app to send the draft.",
         );
       }
     } catch {
+      setMailto(draft);
       setNotice("Connection failed. Try again or send the draft by email.");
     } finally {
       setBusy(false);
@@ -73,33 +64,25 @@ function ContactForm() {
   }
 
   return (
-    <form className="ct-form" onSubmit={send}>
-      <Field>
-        <FieldLabel>Name</FieldLabel>
-        <Input name="name" autoComplete="name" maxLength={120} required />
-      </Field>
-      <Field>
-        <FieldLabel>Email</FieldLabel>
-        <Input
-          type="email"
-          name="email"
-          autoComplete="email"
-          maxLength={254}
-          required
-        />
-      </Field>
-      <Field>
-        <FieldLabel>Message</FieldLabel>
-        <Textarea rows={4} resizable name="message" maxLength={5000} required />
-      </Field>
+    <form className="ct-form" onSubmit={send} onInput={() => { setMailto(""); setNotice(""); }}>
+      <label>
+        <span>From</span>
+        <input name="name" placeholder="Your name" autoComplete="name" maxLength={120} required />
+      </label>
+      <label>
+        <span>Reply to</span>
+        <input type="email" name="email" placeholder="you@example.com" autoComplete="email" maxLength={254} required />
+      </label>
+      <label className="ct-letter">
+        <span>Note</span>
+        <textarea name="message" placeholder="Hi Chaitanya, …" rows={4} maxLength={5000} required />
+      </label>
       <input name="website" hidden tabIndex={-1} autoComplete="off" />
       <div className="actions">
-        <Button type="submit" disabled={busy}>
-          {busy ? "sending…" : "send message"}
-        </Button>
-        <a className="bracket-link" href={mailto}>
-          open in mail app
-        </a>
+        <button type="submit" disabled={busy}>
+          {busy ? "Sending…" : "Send message"}
+        </button>
+        {mailto && <a href={mailto}>Open draft in email<LinkMark /></a>}
       </div>
       <small role="status">{notice}</small>
     </form>
@@ -118,49 +101,35 @@ async function copyEmail() {
 export function ContactSection() {
   return (
     <section id="contact" className="chapter mx-auto max-w-6xl">
-      <header>
-        <h2><Reveal text={headings.contact[0]} /> <Sketch>{headings.contact[1]}</Sketch></h2>
-      </header>
+      <ChapterHeading title={headings.contact} index={5} />
       <div className="ct-single">
-        <p className="ct-lead">
-          Building something, hiring, or just want to talk shop? I reply within
-          a day.
-        </p>
-        <div className="ct-mail">
-          <a href={"mailto:" + contactInfo.email}>{contactInfo.email}</a>
-          <button
-            type="button"
-            className="bracket-link"
-            onClick={copyEmail}
-            aria-label="Copy email"
-          >
-            copy
-          </button>
+        <div className="ct-address">
+          <p className="ct-lead">
+            What are you working on? Send me a few lines. I usually reply within a day.
+          </p>
+          <div className="ct-mail">
+            <a href={"mailto:" + contactInfo.email}>{contactInfo.email}</a>
+            <button
+              type="button"
+              className="bracket-link"
+              onClick={copyEmail}
+              aria-label="Copy email"
+            >
+              Copy
+            </button>
+          </div>
+          <nav className="channels ct-links">
+            <a className="bracket-link" href={MEET_URL} target="_blank" rel="noreferrer">Google Meet<LinkMark /></a>
+            <a
+              className="bracket-link"
+              href={"https://wa.me/" + contactInfo.phone.replace(/\D/g, "")}
+              target="_blank"
+              rel="noreferrer"
+            >
+              WhatsApp<LinkMark />
+            </a>
+          </nav>
         </div>
-        <nav className="channels ct-links">
-          {channels.map(
-            ([label, url]) =>
-              url && (
-                <a
-                  key={label}
-                  className="bracket-link"
-                  href={url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {label}
-                </a>
-              ),
-          )}
-          <a
-            className="bracket-link"
-            href={"https://wa.me/" + contactInfo.phone.replace(/\D/g, "")}
-            target="_blank"
-            rel="noreferrer"
-          >
-            whatsapp
-          </a>
-        </nav>
         <ContactForm />
       </div>
     </section>

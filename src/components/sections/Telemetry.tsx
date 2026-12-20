@@ -48,6 +48,7 @@ export function NightSky() {
     const cloud = sky.previousElementSibling as HTMLElement | null;
     const imprint = document.querySelector<HTMLElement>(".imprint");
     let lastColor = "";
+    let lastScroll = -1;
     let frame = 0;
     let range = 1;
     let previous = scrollY;
@@ -80,7 +81,9 @@ export function NightSky() {
     }
     function paint(time: number) {
       frame = 0;
+      const moved = layoutDirty || lastScroll !== scrollY;
       if (layoutDirty) readLayout();
+      lastScroll = scrollY;
       const progress = Math.max(0, Math.min(range, scrollY)) / range;
       // The nebula follows the same heat ramp as the stars.
       const [r, g, b] = heat(progress);
@@ -98,11 +101,11 @@ export function NightSky() {
       lastTime = time;
       speed = motion.matches ? 0 : Math.max(velocity, speed * Math.exp(-dt / 135));
       if (!motion.matches) {
-        ink.draw(progress * range);
+        if (moved) ink.draw(progress * range);
         trail.style.setProperty("--spark", speed.toFixed(2));
       }
       const travel = motion.matches ? 0 : progress;
-      cloud?.style.setProperty("--sky-pan", (Math.sin(travel * 9) * 12).toFixed(2) + "vw");
+      if (moved) cloud?.style.setProperty("--sky-pan", (Math.sin(travel * 9) * 12).toFixed(2) + "vw");
       field?.draw(travel, [r / 255, g / 255, b / 255], speed);
       if (speed > 0.02) queue();
     }
@@ -147,7 +150,14 @@ export function NightSky() {
       />
       <svg ref={pen} className="scroll-ink" aria-hidden="true" data-swarm-exclude="">
         <g fill="none" strokeLinecap="round" />
-        <text textAnchor="middle" dominantBaseline="central">✦<tspan dx="-3" dy="-10">✧</tspan></text>
+        <g className="pen-tip">
+          <text textAnchor="middle" dominantBaseline="central">✦</text>
+          <g className="pen-orbit">
+            <ellipse rx="16" ry="6" fill="none" stroke="currentColor" opacity=".4" />
+            <circle cx="16" r="2" fill="currentColor" />
+            <circle cx="-16" r="1.2" fill="currentColor" />
+          </g>
+        </g>
       </svg>
     </>
   );

@@ -1,3 +1,4 @@
+import { LinkMark } from "@/components/sections/LinkMark";
 import { GitHubActivity } from "@/components/sections/GitHubActivity";
 import { Sketch } from "@/components/sections/Sketch";
 import { Friday } from "@/components/Friday";
@@ -12,12 +13,10 @@ import { BeyondSection } from "@/components/sections/BeyondSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { Toaster } from "@/components/fabricui/toast";
 import { MapPin } from "lucide-react";
-import { contactInfo } from "@/data/portfolio";
-import { AboutSection, SocialLinks } from "@/components/sections/AboutSection";
+import { AboutSection } from "@/components/sections/AboutSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
 import { lazy, Suspense, useState } from "react";
-import { Avatar } from "@/components/fabricui/avatar";
 import { CommandMenu } from "@/components/fabricui/command";
 import { TooltipProvider } from "@/components/fabricui/tooltip";
 import { getResumePath } from "@/lib/resume";
@@ -28,10 +27,10 @@ const IdCard = lazy(() =>
 const sections = [
   { id: "about", label: "About" },
   { id: "experience", label: "Work" },
-  { id: "projects", label: "things i made" },
+  { id: "projects", label: "Projects" },
   { id: "skills", label: "Tools" },
-  { id: "beyond", label: "Beyond code" },
-  { id: "contact", label: "say hi" },
+  { id: "beyond", label: "Along the Way" },
+  { id: "contact", label: "Say hi" },
 ];
 const groups = [
   { name: "Navigate", items: [{ id: "hero", label: "Home" }, ...sections] },
@@ -42,20 +41,7 @@ function Navbar({ active }: { active: string }) {
   return (
     <header className="site-header">
       <nav aria-label="Portfolio">
-        <a
-          href="#hero"
-          className="flex items-center gap-3 font-medium"
-          aria-label="Chaitanya Dhamdhere, home"
-        >
-          <Avatar size="sm" decorative status="online">
-            <img
-              src="/avatar.png"
-              className="size-8 rounded-full object-cover"
-              alt=""
-            />
-          </Avatar>
-          <span className="hidden md:inline">chaitu0608</span>
-        </a>
+        <a href="#hero" className="nav-signature" aria-label="Chaitu0608, home">Chaitu0608</a>
         <div className="nav-links">
           {sections.slice(0, -1).map(({ id, label }) => (
             <a
@@ -63,7 +49,7 @@ function Navbar({ active }: { active: string }) {
               aria-current={active === id ? "location" : undefined}
               href={"#" + id}
             >
-              {id === "projects" ? "Projects" : label}
+              {label}
             </a>
           ))}
         </div>
@@ -74,8 +60,7 @@ function Navbar({ active }: { active: string }) {
             window.location.hash = id;
           }}
         />
-        <a className="nav-action" href={getResumePath()}>resume</a>
-        <a className="nav-action" href="#contact">say hi</a>
+        <a className="nav-action" href="#contact">Say hi</a>
       </nav>
     </header>
   );
@@ -88,33 +73,27 @@ function Hero() {
         <div className="hero-copy">
           <div className="friday-home" data-friday-home="" aria-hidden="true" />
           <p data-swarm-block="" className="hero-name">
-            Chaitanya Dhamdhere,{" "}
+            Chaitanya Dhamdhere{" "}
             <span className="hero-name__place">
               <MapPin aria-hidden="true" />
               Mumbai
             </span>
           </p>
           <div data-swarm-block="" className="telemetry">
-            <MumbaiClock /> <span>Open to Work</span>
+            <MumbaiClock /> <span>Open to work</span>
           </div>
           <h1>
-            Building with AI,
+            Engineering, AI,
             <br />
-            <em>from logic to <Sketch>leverage.</Sketch></em>
+            <em>Building with emerging tech. Thinking in <Sketch>markets.</Sketch></em>
           </h1>
           <p className="intro">
-            Into AI, enterprise tech, go-to-market, and turning ideas into
-            things people actually use.
+            Somewhere between AI engineering and go-to-market.
           </p>
           <div className="hero-links">
-            <a className="hero-link hero-link--primary" href="#projects">
-              <span>see featured work</span> <span aria-hidden="true">↓</span>
-            </a>
-            <a className="hero-link" href="#contact">
-              <span>say hi</span> <span aria-hidden="true">→</span>
-            </a>
+            <a href={getResumePath()} target="_blank" rel="noreferrer">Resume<LinkMark /></a>
+            <a href="#featured">Featured work<LinkMark direction="down" /></a>
           </div>
-          <SocialLinks />
         </div>
         <div className="pass">
           <Imprint />
@@ -175,14 +154,8 @@ function Footer() {
   return (
     <footer>
       <div className="foot mx-auto max-w-6xl">
-        <span>Chaitanya Dhamdhere · Mumbai · 2026</span>
-        <nav aria-label="Elsewhere">
-          <a href="#hero">back to top ↑</a>
-          <a href={"mailto:" + contactInfo.email}>{contactInfo.email}</a>
-          <a href={contactInfo.githubUrl}>github</a>
-          <a href={contactInfo.linkedinUrl}>linkedin</a>
-          <a href={contactInfo.twitterUrl}>x</a>
-        </nav>
+        <span>Made with ❤️ by Chaitu</span>
+        <a href="#hero">Back to top<LinkMark direction="up" /></a>
       </div>
     </footer>
   );

@@ -7,7 +7,13 @@ import { useEffect, useRef } from "react";
  * --signal, so she follows its theme.
  */
 
-const POKES = ["Hey!", "Boop.", "Hehe.", "Yo.", "Okay okay!"];
+const REPLIES = [
+  "I’m Friday. Chaitu gave me the window seat.",
+  "Grab the ID card. I’ll watch it swing.",
+  "My pick? Countersign. Follow the money in circles.",
+  "Look for the tiny truck. That’s the family fruit business.",
+  "You found all five. I owe you a mango.",
+];
 
 export function Friday() {
   const root = useRef<HTMLDivElement>(null);
@@ -39,7 +45,6 @@ export function Friday() {
     let raf = 0;
     let last = performance.now();
     let pokeCount = 0;
-    let lastPoke = 0;
     let cardTouched = false;
     let welcomed = false;
     let lastScroll = window.scrollY;
@@ -59,9 +64,9 @@ export function Friday() {
         speaking = false;
       }
       queue.push(line);
-      if (!speaking) next();
+      if (!speaking) next(urgent);
     };
-    const next = () => {
+    const next = (urgent = false) => {
       const line = queue.shift();
       if (!line) {
         speaking = false;
@@ -70,6 +75,13 @@ export function Friday() {
       }
       speaking = true;
       bub.dataset.show = "true";
+      if (urgent || reduce) {
+        bub.dataset.thinking = "false";
+        out.textContent = line;
+        bub.setAttribute("aria-label", line);
+        hideTimer = window.setTimeout(next, 2400 + line.length * 36);
+        return;
+      }
       bub.dataset.thinking = "true";
       out.textContent = "";
       bub.setAttribute("aria-label", line);
@@ -87,9 +99,9 @@ export function Friday() {
             hideTimer = window.setTimeout(next, 1500 + line.length * 40);
           }
         },
-        reduce ? 0 : 32,
+        32,
       );
-      }, reduce ? 0 : 480);
+      }, 480);
     };
 
     /* ---------------- sound: tiny synthesized blips, only once you've clicked her ---------------- */
@@ -132,9 +144,9 @@ export function Friday() {
     };
 
     /* ---------------- where home is: beside the ID card ---------------- */
-    const anchor = () => document.querySelector<HTMLElement>("[data-friday-home]");
+    const anchor = document.querySelector<HTMLElement>("[data-friday-home]");
     const homePoint = () => {
-      const a = anchor();
+      const a = anchor;
       if (!a) return { x: 40, y: window.innerHeight - 40 };
       const r = a.getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -181,14 +193,17 @@ export function Friday() {
     const onClick = () => {
       unlockAudio();
       poke();
-      bounce = 1;
-      el.classList.remove("is-poked");
-      void el.offsetWidth;
-      el.classList.add("is-poked");
-      const now = performance.now();
-      pokeCount = now - lastPoke < 1600 ? pokeCount + 1 : 1;
-      lastPoke = now;
-      say(pokeCount >= 4 ? POKES[4] : POKES[Math.floor(Math.random() * 4)], true);
+      if (!reduce) {
+        bounce = 1;
+        const ring = orb.querySelector(".friday__ring");
+        ring?.getAnimations().forEach(animation => animation.cancel());
+        ring?.animate([
+          { opacity: .8, transform: "scale(1)" },
+          { opacity: 0, transform: "scale(1.85)" },
+        ], { duration: 550, easing: "ease-out" });
+      }
+      say(REPLIES[pokeCount % REPLIES.length], true);
+      pokeCount++;
     };
     const onEnter = () => (hovered = true);
     const onExit = () => (hovered = false);
@@ -206,11 +221,10 @@ export function Friday() {
       welcomed = true;
       timers.push(
         window.setTimeout(() => {
-          say("Yo! I'm Friday.");
-          say("Click me.");
+          if (!pokeCount) say("Hi, I’m Friday. Tap me!");
         }, 900),
         window.setTimeout(() => {
-          if (!cardTouched && !speaking) say("Psst, grab the card.");
+          if (!pokeCount && !cardTouched && !speaking) say("Psst, grab the card.");
         }, 20000),
       );
     };
@@ -226,7 +240,8 @@ export function Friday() {
 
       // scroll: how far down the page, and how fast it's moving
       const sy = window.scrollY;
-      const sv = (sy - lastScroll) / Math.max(dt, 1 / 240);
+      const delta = sy - lastScroll;
+      const sv = delta / Math.max(dt, 1 / 240);
       lastScroll = sy;
       scrollVel += (sv - scrollVel) * Math.min(1, dt * 10);
       if (Math.abs(sv) > 20) scrolled = now;
@@ -236,13 +251,15 @@ export function Friday() {
       const tx = h.x;
       const ty = h.y;
       const offscreen = ty < -60 || ty > window.innerHeight + 60;
+      // Carry scroll displacement directly. Spring only toward layout changes.
+      if (placed) pos.y -= delta;
       if (!placed) {
         pos.x = tx;
         pos.y = ty;
         placed = true;
       }
       // home rides with the page exactly; following is a soft spring
-      if (Math.hypot(tx - pos.x, ty - pos.y) < 2 || offscreen) {
+      if (reduce || Math.hypot(tx - pos.x, ty - pos.y) < 2 || offscreen) {
         pos.x = tx;
         pos.y = ty;
         vel.x = vel.y = 0;
@@ -264,14 +281,20 @@ export function Friday() {
       const angle = Math.atan2(vel.y, vel.x);
       const squash = bounce > 0 ? 1 + Math.sin(bounce * Math.PI * 4) * 0.1 * bounce : 1 + (reduce ? 0 : Math.sin(t * 1.8 + 1) * 0.02);
       const lean = reduce ? 0 : Math.max(-14, Math.min(14, vel.x / 40));
-      const grow = hovered ? 1.1 : 1;
+      const grow = hovered && !reduce ? 1.08 : 1;
 
       el.style.transform = `translate3d(${pos.x - SIZE / 2}px, ${pos.y - SIZE / 2 + float + hop}px, 0)`;
       orb.style.transform =
         `rotate(${angle}rad) scale(${(1 + stretch) * grow}, ${(1 - stretch * 0.7) * grow * squash}) rotate(${-angle}rad) rotate(${lean}deg)`;
 
       // bubble on whichever side has room
-      bub.dataset.side = pos.x > window.innerWidth - 260 ? "left" : "right";
+      const side = pos.x > window.innerWidth / 2 ? "left" : "right";
+      const placement = pos.y < 175 ? "below" : "above";
+      if (bub.dataset.placement !== placement) bub.dataset.placement = placement;
+      const space = Math.floor(Math.max(pos.x, window.innerWidth - pos.x) - 42);
+      const width = Math.min(230, space) + "px";
+      if (bub.style.maxWidth !== width) bub.style.maxWidth = width;
+      if (bub.dataset.side !== side) bub.dataset.side = side;
 
       // eyes look where you're scrolling; otherwise at the cursor
       const scrolling = Math.abs(scrollVel) > 160;
@@ -303,9 +326,11 @@ export function Friday() {
     };
     const homeObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      el.hidden = !visible;
+      placed = false;
       onVis();
     }, { rootMargin: "90px" });
-    homeObserver.observe(anchor() ?? document.body);
+    homeObserver.observe(anchor ?? document.body);
     document.addEventListener("visibilitychange", onVis);
 
     return () => {
@@ -340,7 +365,7 @@ export function Friday() {
         className="friday__body"
         role="button"
         tabIndex={0}
-        aria-label="Friday, your guide. Click to say hi."
+        aria-label="Friday, your guide. Show the next message."
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
@@ -349,6 +374,7 @@ export function Friday() {
         }}
       >
         <span className="friday__ring" />
+        <span className="friday__glint" aria-hidden="true" />
         <div ref={face} className="friday__face">
           <i className="friday__eye" />
           <i className="friday__eye" />

@@ -1,59 +1,51 @@
-import { useState } from "react";
+import { LinkMark } from "@/components/sections/LinkMark";
+import { FruitPreview } from "./FruitPreview";
 import { headings, moments, personal } from "@/data/editorial";
-import { Reveal, Sketch } from "./Sketch";
+import { ChapterHeading } from "./Sketch";
 import { Gallery } from "./Gallery";
+import { FruitTruck, Laptop } from "./Miniatures";
 
-import { FruitCrate, Laptop, EventPass } from "./Miniatures";
-
-function CodeCellTheatre({ next }: { next: () => void }) {
-  const [missing, setMissing] = useState(false);
-  if (missing) return null;
+function JournalTrail() {
+  const curve = "M0 25 C130 68 242 -8 387 27 S616 53 576 18 C542 -10 498 49 625 33 S850 5 1000 38";
   return (
-    <button type="button" className="codecell-theatre" onClick={next}
-      aria-label="Next journal photo" title="Next journal photo">
-      <img src="/studio/codecell.webp" alt="KJSCE CodeCell auditorium" width="960" height="730"
-        loading="lazy" decoding="async" onError={() => setMissing(true)} />
-      <span className="theatre-screen" aria-hidden="true" />
-    </button>
+    <svg className="journal-trail" aria-hidden="true" viewBox="0 0 1000 60" fill="none" preserveAspectRatio="none">
+      <path d={curve} stroke="currentColor" strokeOpacity=".32" strokeDasharray="3 7" />
+      <path className="trail-lead" d={curve} stroke="currentColor" pathLength="1" strokeLinecap="round" />
+      <path className="trail-spark" d={curve} stroke="#ffe9c2" pathLength="1" strokeWidth="5" strokeLinecap="round" />
+    </svg>
   );
 }
 
 export function BeyondSection() {
-  const [slide, setSlide] = useState(0);
   const { fruit, experiment, journal } = personal;
   return (
     <section id="beyond" className="chapter mx-auto max-w-6xl">
-      <header>
-        <h2><Reveal text={headings.beyond[0]} /> <Sketch>{headings.beyond[1]}</Sketch></h2>
-      </header>
+      <ChapterHeading title={headings.beyond} index={4} />
+      <article className="journal">
+        <h3>{journal.title}</h3>
+        <p>{personal.intro}</p>
+        <Gallery photos={[...moments, ...journal.photos.slice(0, 1)]} label="Friends and travel" prints />
+        <JournalTrail />
+        <Gallery photos={journal.photos.slice(1, 4)} label="Events and hackathons" prints />
+        <JournalTrail />
+        <Gallery photos={journal.photos.slice(4)} label="Campus and the workbench" prints />
+      </article>
       <article className="life-row">
         <div>
-          <FruitCrate />
+          <FruitTruck />
           <h3>{fruit.title}</h3>
           <p>{fruit.note}</p>
-          <a className="bracket-link" href={fruit.url}>Fresh@Home ↗</a>
+          <FruitPreview />
         </div>
-        <Gallery photos={fruit.photos} label={fruit.title} />
+        <Gallery photos={fruit.photos} label={fruit.title} prints />
       </article>
       <aside className="life-aside">
         <Laptop />
-        <a href={experiment.url}>{experiment.title} ↗</a> {experiment.note}
-      </aside>
-      <article className="life-row journal">
         <div>
-          <h3>{journal.title}</h3>
-          <p>{journal.note}</p>
-          <div className="journal-stage">
-            <CodeCellTheatre next={() => setSlide(value => value + 1)} />
-            <p>{journal.community}</p>
-          </div>
+          <a href={experiment.url}>{experiment.title}<LinkMark /></a>
+          <p>{experiment.note}</p>
         </div>
-        <div className="journal-reel">
-          <EventPass />
-          <Gallery photos={[...moments, ...journal.photos]} label="Personal photo journal"
-            carousel={{ slide, setSlide }} />
-        </div>
-      </article>
+      </aside>
     </section>
   );
 }

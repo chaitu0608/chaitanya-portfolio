@@ -1,21 +1,17 @@
-import { Gallery } from "./Gallery";
-import { headings, moments, personal } from "@/data/editorial";
-import { useState } from "react";
-import { Reveal, Sketch } from "./Sketch";
-import { ArrowUpRight } from "lucide-react";
-import { getResumePath } from "@/lib/resume";
+import { LinkMark } from "@/components/sections/LinkMark";
+import { useEffect, useRef, useState } from "react";
+import { useInView } from "motion/react";
+import { headings } from "@/data/editorial";
+import { ChapterHeading } from "./Sketch";
 import { contactInfo } from "@/data/portfolio";
-import { siGithub, siX } from "simple-icons";
+import githubLogo from "simple-icons/icons/github.svg";
+import xLogo from "simple-icons/icons/x.svg";
 
-const heroProfiles = [
+const profileIcons = [
   {
-    label: "github",
-    href: contactInfo.githubUrl,
-    icon: <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={siGithub.path} /></svg>,
+    icon: <span aria-hidden="true" style={{ maskImage: `url(${githubLogo})` }} />,
   },
   {
-    label: "linkedin",
-    href: contactInfo.linkedinUrl,
     icon: (
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path
@@ -26,124 +22,74 @@ const heroProfiles = [
     ),
   },
   {
-    label: "twitter",
-    href: contactInfo.twitterUrl,
-    icon: <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={siX.path} /></svg>,
+    icon: <span aria-hidden="true" style={{ maskImage: `url(${xLogo})` }} />,
   },
-  { label: "resume.pdf", href: getResumePath() },
 ] as const;
-
-/** Small, familiar links in the hero; the larger profile treatment lives in About. */
-export function SocialLinks() {
-  return (
-    <nav className="social social--plain" aria-label="Social profiles and résumé">
-      {heroProfiles.map(({ label, href }) => (
-        <a key={label} href={href} className="social-link">
-          <span>{label}</span>
-        </a>
-      ))}
-    </nav>
-  );
-}
 
 const profiles = [
-  {
-    label: "GitHub",
-    handle: "@chaitu0608",
-    href: contactInfo.githubUrl,
-    description: "I build software and explore AI, distribution, and product economics.",
-    icon: () => heroProfiles[0].icon,
-  },
-  {
-    label: "LinkedIn",
-    handle: "in/chaitanya-dhamdhere",
-    href: contactInfo.linkedinUrl,
-    description: "Computer Engineering undergrad in Mumbai exploring AI and go-to-market.",
-    icon: () => heroProfiles[1].icon,
-  },
-  {
-    label: "X",
-    handle: "@chaitu0608",
-    href: contactInfo.twitterUrl ?? "https://x.com/chaitu0608",
-    description: "Equally fascinated by how things work and what makes them commercially viable.",
-    icon: () => heroProfiles[2].icon,
-  },
-] as const;
+  { label: "GitHub", handle: "@chaitu0608", href: contactInfo.githubUrl },
+  { label: "LinkedIn", handle: "in/chaitanya-dhamdhere", href: contactInfo.linkedinUrl },
+  { label: "X", handle: "@chaitu0608", href: contactInfo.twitterUrl ?? "https://x.com/chaitu0608" },
+];
 
 function AboutSocialProfiles() {
+  const [active, setActive] = useState(0);
+  const profile = profiles[active];
+  const ref = useRef<HTMLElement>(null);
+  const nearby = useInView(ref, { once: true, margin: "200px" });
+  const [stats, setStats] = useState("");
+  useEffect(() => {
+    if (!nearby) return;
+    const controller = new AbortController();
+    fetch("https://api.github.com/users/chaitu0608", { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (typeof data?.public_repos === "number" && typeof data.followers === "number")
+          setStats(data.public_repos + " public repos · " + data.followers + " followers");
+      })
+      .catch(() => {}); // Identity and profile link work without the API.
+    return () => controller.abort();
+  }, [nearby]);
   return (
-    <nav className="about-socials" aria-label="Social profiles">
-      {profiles.map(({ label, handle, href, description, icon: Icon }) => (
-        <a
-          key={label}
-          className="about-social-card"
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${label}, ${handle}. ${description}`}
-        >
-          <span className="about-social-card__preview" aria-hidden="true">
-            <span className="about-social-card__preview-top">
-              <img width="44" height="44" loading="lazy" alt=""
-                src={label === "GitHub" ? "https://avatars.githubusercontent.com/u/133601468?s=96" : "/avatar.png"}
-                onError={event => {
-                  if (event.currentTarget.getAttribute("src") !== "/avatar.png") event.currentTarget.src = "/avatar.png";
-                }}
-              />
-              Chaitanya Dhamdhere
-              <Icon />
-            </span>
-            <span className="about-social-card__handle">{handle}</span>
-            <span className="about-social-card__description">{description}</span>
-            <span className="about-social-card__visit">
-              Visit profile <ArrowUpRight aria-hidden="true" />
-            </span>
-          </span>
-          <span className="about-social-card__main">
-            <span className="about-social-card__icon">
-              <Icon />
-            </span>
-            <span className="about-social-card__name">{label}</span>
-            <ArrowUpRight className="about-social-card__arrow" aria-hidden="true" />
-          </span>
-        </a>
-      ))}
+    <nav ref={ref} className="profile-strip" aria-label="Social profiles">
+      <div role="group" aria-label="Preview a profile">
+        {profiles.map(({ label }, index) => (
+          <button type="button" key={label} aria-label={label} aria-pressed={active === index}
+            onPointerEnter={e => { if (e.pointerType === "mouse") setActive(index); }}
+            onClick={() => setActive(index)}>
+            {profileIcons[index].icon}
+          </button>
+        ))}
+      </div>
+      <a href={profile.href} target="_blank" rel="noopener noreferrer">
+        <img src={active === 0 ? "https://avatars.githubusercontent.com/u/133601468?s=96" : "/avatar.png"}
+          onError={e => { if (e.currentTarget.getAttribute("src") !== "/avatar.png") e.currentTarget.src = "/avatar.png"; }}
+          alt="" width="40" height="40" loading="lazy" />
+        <span aria-live="polite">
+          <span className="sr-only">{profile.label} profile </span>
+          <strong>{profile.handle}</strong>
+          <small>{active === 0 && stats ? stats : "Chaitanya Dhamdhere · " + profile.label}</small>
+        </span>
+        <LinkMark />
+      </a>
     </nav>
   );
 }
 
 export function AboutSection() {
-  const [fun, setFun] = useState(false);
   return (
     <section id="about" aria-label="About me" className="chapter mx-auto max-w-6xl">
-      <header>
-        <h2><Reveal text={headings.about[0]} /> <Sketch>{headings.about[1]}</Sketch></h2>
-        <img src="/avatar.png" width="44" height="44" alt="" loading="lazy" className="rounded-full" />
-      </header>
+      <ChapterHeading title={headings.about} index={0} />
       <div className="xp-group about-profile">
         <div className="about-label">
-          <h3 className="xp-group-label" aria-live="polite">
-            <Reveal text={fun ? "Fun" : "Professional"} />
-          </h3>
-          <button type="button" className="bracket-link" aria-controls="about-content"
-            aria-label={fun ? "Professional" : "Outside work"}
-            onClick={() => setFun(current => !current)}>
-            {fun ? "← professional" : "outside work ↗"}
-          </button>
+          <img src="/avatar.png" width="76" height="76" alt="" loading="lazy" className="about-avatar rounded-full" />
+          <span>Chaitanya Dhamdhere</span>
+          <small>Computer Engineering · KJSCE</small>
         </div>
         <div className="about-note">
-          <div id="about-content">
-            <div inert={!fun}>
-                <p>{personal.intro}</p>
-                <Gallery photos={moments.some(photo => photo.src) ? moments : personal.journal.photos} label="Personal photos" limit={3} />
-                <a className="bracket-link" href="#beyond">more photos ↓</a>
-            </div>
-            <div inert={fun}>
-                <p>I'm a Computer Engineering undergrad based in Mumbai. <strong>Equally fascinated by how things work and what makes them commercially viable.</strong></p>
-                <p>Fascinated by AI, go-to-market (GTM), distribution, and the economics behind good products, I care as much about what happens after deployment as what goes into building it.</p>
-                <p>Curiosity drives most of what I build, and I rarely see a problem through just one lens.</p>
-            </div>
-          </div>
+          <p>I’m a Computer Engineering undergrad in Mumbai.</p>
+          <p>I gravitate toward engineering and emerging tech, with AI being the thing that holds my attention the most. I like figuring out go-to-market, and I treat business as something I’m always trying to understand a little better.</p>
+          <p>Curiosity drives most of what I build. I rarely see a problem through just one lens.</p>
           <AboutSocialProfiles />
         </div>
       </div>
