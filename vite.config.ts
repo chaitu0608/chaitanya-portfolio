@@ -40,6 +40,7 @@ export default defineConfig({
   },
   build: {
     rolldownOptions: { output: { codeSplitting: { groups: [
+      { name: "react-runtime", test: /node_modules\/(react|react-dom|scheduler)\//, priority: 20 },
       { name: "three-core", test: /three\/build\/three\.core\.js$/, priority: 20 },
       { name: "three-renderer", test: /three\/build\/three\.module\.js$/, priority: 20 },
     ] } } },

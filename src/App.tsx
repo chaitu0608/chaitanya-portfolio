@@ -3,8 +3,7 @@ import { ThemeSonner } from "@/components/ThemeSonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary";
-
-const Index = lazy(() => import("./pages/Index"));
+import Index from "./pages/Index";
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const App = () => {

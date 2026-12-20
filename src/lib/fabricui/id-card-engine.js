@@ -377,9 +377,9 @@ export function createIdCard(stage, opts = {}) {
   let ready = false;
   const family = fontFamily(root);
 
-  // The card first appears with a quick 1024-wide bake, then the full 2048 one (sharp up close)
-  // is baked a few milliseconds at a time between frames and swapped in: no wait, no stall.
-  const FULL = 2048, QUICK = 1024;
+  // Narrow displays need fewer texels for the same apparent detail.
+  const compact = matchMedia('(max-width: 600px)').matches;
+  const FULL = compact ? 1024 : 2048, QUICK = compact ? 768 : 1024;
   const texSize = (w) => [w, Math.round((w * CARD_H) / CARD_W)];
   function finishTex(tex) {
     const maxAniso = renderer.capabilities.getMaxAnisotropy();

@@ -56,8 +56,7 @@ export class CommandMenu {
       tuck: 0,
       onHidden: () => { this.#reset(); this.veil.prerender(); },
     });
-    this.#reset();
-    this.veil.prerender();
+
 
     trigger.addEventListener("click", () => this.open());
     backdrop.addEventListener("click", () => this.close());
@@ -95,6 +94,7 @@ export class CommandMenu {
     this.root.setAttribute("data-open", "");
     // a dialog only while it's open (closed, it's nothing to find)
     this.root.setAttribute("role", "dialog");
+    this.root.setAttribute("aria-label", "Command menu");
     this.root.setAttribute("aria-modal", "true");
     this.backdrop.dataset.state = "open";
     this.inner.inert = false;
@@ -109,6 +109,7 @@ export class CommandMenu {
     if (!this.isOpen) return;
     this.root.removeAttribute("data-open");
     this.root.removeAttribute("role");
+    this.root.removeAttribute("aria-label");
     this.root.removeAttribute("aria-modal");
     this.backdrop.dataset.state = "closed";
     this.inner.inert = true;
@@ -179,7 +180,7 @@ export class CommandMenu {
     }
     this.groups.forEach(g => { g.hidden = !g.querySelector(".cmd__option:not([hidden])"); });
     this.empty.hidden = this.visible.length > 0;
-    this.#setActive(0, true);
+    this.#setActive(0, !instant);
     this.#fitHeight(instant);
   }
 

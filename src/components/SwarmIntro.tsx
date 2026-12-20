@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 const SCRIPT_ID = "portfolio-original-swarm";
-const LOAD_FAIL_SAFE_MS = 12_000;
+const LOAD_FAIL_SAFE_MS = 3_000;
 const STALL_TIMEOUT_MS = 9_000;
 const COVER_FADE_MS = 650;
 const REVEAL_FAIL_SAFE_MS = 1_600;
@@ -26,9 +26,10 @@ function shouldPlayIntro() {
     return false;
 
   const connection = (
-    navigator as Navigator & { connection?: { saveData?: boolean } }
+    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
   ).connection;
-  return !connection?.saveData;
+  // On constrained connections let the first paint be the usable portfolio.
+  return !connection?.saveData && !["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "");
 }
 
 export function SwarmIntro() {
@@ -114,9 +115,11 @@ export function SwarmIntro() {
 
     const stopIfStalled = () => {
       swarmWindow.__swarmIntroCancelled = true;
+      window.cancelAnimationFrame(startFrame);
       script?.remove();
       swarmWindow.__swarmRebuild?.stop(false);
       onFinished();
+      settleIntro();
     };
 
     window.addEventListener("portfolio-swarm-ready", onReady);

@@ -113,13 +113,13 @@ export function CommandMenu({
         <span className="keys" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
       </button>
       <div ref={backdrop} className={cls("cmd-backdrop")} data-state="closed" />
-      <div ref={root} className={cls("cmd")} aria-label="Command menu">
+      <div ref={root} className={cls("cmd")}>
         <div className="cloth cmd__cloth" aria-hidden="true"><canvas /></div>
         <div className="cmd__body">
           <div className="cmd__inner" inert>
             <div className="cmd__search">
               <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">{SEARCH.map(d => <path key={d} d={d} />)}</svg>
-              <input className="cmd__input" type="text" role="combobox" aria-expanded="true" aria-controls={listId} aria-autocomplete="list"
+              <input className="cmd__input" type="text" role="combobox" aria-label="Search commands" aria-expanded="true" aria-controls={listId} aria-autocomplete="list"
                 placeholder={placeholder} autoComplete="off" spellCheck="false" />
               <kbd aria-hidden="true">esc</kbd>
             </div>
