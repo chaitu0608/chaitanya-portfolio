@@ -2,7 +2,7 @@ import { LinkMark } from "@/components/sections/LinkMark";
 import { GitHubActivity } from "@/components/sections/GitHubActivity";
 import { Sketch } from "@/components/sections/Sketch";
 import { Friday } from "@/components/Friday";
-import { Imprint } from "@/components/Imprint";
+import { HeroPass } from "@/components/HeroPass";
 import { SwarmIntro } from "@/components/SwarmIntro";
 import { useChapterMotion } from "@/hooks/useChapterMotion";
 
@@ -16,14 +16,11 @@ import { MapPin } from "lucide-react";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
-import { lazy, Suspense, useState } from "react";
+import { memo, useState } from "react";
 import { CommandMenu } from "@/components/fabricui/command";
 import { TooltipProvider } from "@/components/fabricui/tooltip";
 import { getResumePath } from "@/lib/resume";
 
-const IdCard = lazy(() =>
-  import("@/components/fabricui/id-card").then((m) => ({ default: m.IdCard })),
-);
 const sections = [
   { id: "about", label: "About" },
   { id: "experience", label: "Work" },
@@ -95,24 +92,7 @@ function Hero() {
             <a href="#featured">Featured work<LinkMark direction="down" /></a>
           </div>
         </div>
-        <div className="pass">
-          <Imprint />
-          <Suspense fallback={null}>
-            <IdCard
-              name="Chaitanya Dhamdhere"
-              role="Software Engineer · Builder"
-              org="KJSCE · Mumbai"
-              year="2026"
-              member="CD / 0608"
-              access="Portfolio"
-              photo="/id-photo.jpg"
-              scale={1.3}
-              spin
-              zoom={false}
-              entrance={false}
-            />
-          </Suspense>
-        </div>
+        <HeroPass />
       </div>
     </section>
   );
@@ -161,15 +141,10 @@ function Footer() {
   );
 }
 
-export default function Index() {
-  useChapterMotion();
-  const active = useSectionSpy(ids);
+// Navigation state changes on scroll. Keep the chapter trees mounted and stable.
+const Chapters = memo(function Chapters() {
   return (
-    <TooltipProvider className="fui portfolio font-mono">
-      <SwarmIntro />
-      <NightSky />
-      <Navbar active={active} />
-      <main data-chapter={active}>
+    <>
         <Hero />
         <AboutSection />
         <p className="ink-note mx-auto max-w-6xl">
@@ -184,6 +159,20 @@ export default function Index() {
         <SkillsSection />
         <BeyondSection />
         <ContactSection />
+    </>
+  );
+});
+
+export default function Index() {
+  useChapterMotion();
+  const active = useSectionSpy(ids);
+  return (
+    <TooltipProvider className="fui portfolio font-mono">
+      <SwarmIntro />
+      <NightSky />
+      <Navbar active={active} />
+      <main data-chapter={active}>
+        <Chapters />
       </main>
       <Footer />
       {SHOW_MUSIC && <MusicPill />}

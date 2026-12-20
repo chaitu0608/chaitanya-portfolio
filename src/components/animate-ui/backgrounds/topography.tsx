@@ -600,7 +600,7 @@ function TopographyBackgroundContent({
         const rect = container.getBoundingClientRect();
         width = rect.width;
         height = rect.height;
-        dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+        dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 1.5));
         canvas.width = Math.max(1, Math.round(width * dpr));
         canvas.height = Math.max(1, Math.round(height * dpr));
         canvas.style.width = `${width}px`;
@@ -683,7 +683,7 @@ function TopographyBackgroundContent({
       const rect = container.getBoundingClientRect();
       width = rect.width;
       height = rect.height;
-      dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+      dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 1.5));
       canvas.width = Math.max(1, Math.round(width * dpr));
       canvas.height = Math.max(1, Math.round(height * dpr));
       canvas.style.width = `${width}px`;

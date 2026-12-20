@@ -8,6 +8,7 @@ export function createIdCard(stage: HTMLElement, opts?: {
     zoom?: boolean;
     entrance?: boolean;
     autoplay?: boolean;
+    onUnavailable?: () => void;
     onReady?: () => void;
 }): {
     setText: (next: any) => void;

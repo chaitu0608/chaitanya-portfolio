@@ -958,7 +958,12 @@ export function createIdCard(stage, opts = {}) {
     for (const a of ['data-ready', 'data-hint', 'data-grab', 'data-grabbing']) root.removeAttribute(a);
   }
 
-  init();
+  on(canvas, 'webglcontextlost', () => { if (!destroyed) opts.onUnavailable?.(); });
+  init().catch(error => {
+    if (destroyed) return;
+    if (opts.onUnavailable) opts.onUnavailable();
+    else console.error(error);
+  });
 
   return { setText, setZoom, destroy, get ready() { return ready; } };
 }

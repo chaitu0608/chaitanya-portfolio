@@ -37,6 +37,7 @@ export type IdCardProps = Omit<React.HTMLAttributes<HTMLDivElement>, "children">
   spin?: boolean;
   /** Called once the card is woven and hanging. */
   onReady?: () => void;
+  onUnavailable?: () => void;
 };
 
 /**
@@ -59,14 +60,15 @@ export function IdCard({
   scale,
   spin,
   onReady,
+  onUnavailable,
   className,
   ...props
 }: IdCardProps) {
   const root = React.useRef<HTMLDivElement>(null);
   const stage = React.useRef<HTMLDivElement>(null);
   const engine = React.useRef<Engine | null>(null);
-  const latest = React.useRef({ text: { name, role, org, year, member, access }, zoom, entrance, autoplay, photo, scale, spin, onReady });
-  useIsoLayoutEffect(() => { latest.current = { text: { name, role, org, year, member, access }, zoom, entrance, autoplay, photo, scale, spin, onReady }; });
+  const latest = React.useRef({ text: { name, role, org, year, member, access }, zoom, entrance, autoplay, photo, scale, spin, onReady, onUnavailable });
+  useIsoLayoutEffect(() => { latest.current = { text: { name, role, org, year, member, access }, zoom, entrance, autoplay, photo, scale, spin, onReady, onUnavailable }; });
 
   useIsoLayoutEffect(() => {
     const { text, zoom, entrance, autoplay, photo, scale, spin } = latest.current;
@@ -81,6 +83,7 @@ export function IdCard({
       entrance,
       autoplay,
       onReady: () => latest.current.onReady?.(),
+      onUnavailable: () => latest.current.onUnavailable?.(),
     }));
     engine.current = m.instance;
     return () => { m.dispose(); engine.current = null; };

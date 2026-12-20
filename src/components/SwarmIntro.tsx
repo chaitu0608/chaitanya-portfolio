@@ -1,3 +1,4 @@
+import { lightGraphics } from "@/lib/graphics";
 import { useEffect, useRef, useState } from "react";
 
 const SCRIPT_ID = "portfolio-original-swarm";
@@ -22,14 +23,7 @@ function shouldPlayIntro() {
     (location.hash && location.hash !== "#hero")
   )
     return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-    return false;
-
-  const connection = (
-    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
-  ).connection;
-  // On constrained connections let the first paint be the usable portfolio.
-  return !connection?.saveData && !["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "");
+  return !lightGraphics;
 }
 
 export function SwarmIntro() {

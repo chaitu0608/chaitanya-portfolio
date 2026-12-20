@@ -1,3 +1,4 @@
+import { lightGraphics } from "@/lib/graphics";
 import { createScrollInk } from "./scrollInk";
 import { useEffect, useRef, useState } from "react";
 
@@ -46,7 +47,7 @@ export function NightSky() {
     const trail = pen.current!;
     const ink = createScrollInk(trail);
     const cloud = sky.previousElementSibling as HTMLElement | null;
-    const imprint = document.querySelector<HTMLElement>(".imprint");
+    const imprint = document.querySelector<HTMLElement>(".pass");
     let lastColor = "";
     let lastScroll = -1;
     let frame = 0;
@@ -62,6 +63,24 @@ export function NightSky() {
     let disposed = false;
 
     let layoutDirty = true;
+    let starColor = "";
+    let flat = lightGraphics;
+    function paintStars(color: string) {
+      const ctx = sky.getContext("2d");
+      if (!ctx) return;
+      starColor = color;
+      const w = sky.width, h = sky.height;
+      ctx.clearRect(0, 0, w, h);
+      let seed = 608;
+      const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      for (let i = 0; i < Math.min(1200, w * h / 1050); i++) {
+        ctx.fillStyle = i % 6 ? color : "#fff";
+        ctx.globalAlpha = .18 + .64 * random();
+        ctx.beginPath();
+        ctx.arc(w * random(), h * random(), .35 + random() ** 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     function measure() {
       layoutDirty = true;
       queue();
@@ -72,6 +91,13 @@ export function NightSky() {
       const height = innerHeight;
       range = Math.max(1, document.documentElement.scrollHeight - height);
       if (!motion.matches) ink.measure(range);
+      if (flat && (width !== viewportWidth || Math.abs(height - viewportHeight) > 145)) {
+        sky.width = width;
+        sky.height = height;
+        starColor = "";
+        viewportWidth = width;
+        viewportHeight = height;
+      }
       if (field && (width !== viewportWidth || height !== viewportHeight)) {
         field.resize(width, height);
         viewportWidth = width;
@@ -85,9 +111,14 @@ export function NightSky() {
       if (layoutDirty) readLayout();
       lastScroll = scrollY;
       const progress = Math.max(0, Math.min(range, scrollY)) / range;
+      if (moved && !motion.matches) ink.draw(progress * range);
       // The nebula follows the same heat ramp as the stars.
       const [r, g, b] = heat(progress);
       const color = `${r} ${g} ${b}`;
+      if (flat) {
+        const tint = "rgb(" + [r, g, b].map(v => Math.round(v / 24) * 24).join(" ") + ")";
+        if (starColor !== tint) paintStars(tint);
+      }
       if (color !== lastColor) {
         lastColor = color;
         cloud?.style.setProperty("--heat", color);
@@ -101,12 +132,13 @@ export function NightSky() {
       lastTime = time;
       speed = motion.matches ? 0 : Math.max(velocity, speed * Math.exp(-dt / 135));
       if (!motion.matches) {
-        if (moved) ink.draw(progress * range);
         trail.style.setProperty("--spark", speed.toFixed(2));
       }
       const travel = motion.matches ? 0 : progress;
       if (moved) cloud?.style.setProperty("--sky-pan", (Math.sin(travel * 9) * 12).toFixed(2) + "vw");
       field?.draw(travel, [r / 255, g / 255, b / 255], speed);
+      if (flat && moved && !motion.matches)
+        sky.style.transform = `scale(1.07) translateY(${Math.sin(travel * 12) * 2}%)`;
       if (speed > 0.02) queue();
     }
     function queue() {
@@ -120,11 +152,12 @@ export function NightSky() {
     window.addEventListener("scroll", queue, { passive: true });
     motion.addEventListener("change", measure);
     measure();
-    import("./starfield").then(({ createStarfield }) => {
+    if (!lightGraphics) import("./starfield").then(({ createStarfield }) => {
       if (disposed) return;
       field = createStarfield(sky);
+      flat = !field;
       measure();
-    });
+    }).catch(() => { if (!disposed) { flat = true; measure(); } });
     return () => {
       disposed = true;
       observer.disconnect();
