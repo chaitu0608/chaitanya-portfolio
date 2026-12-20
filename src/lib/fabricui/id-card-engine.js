@@ -114,7 +114,9 @@ export function createIdCard(stage, opts = {}) {
   key.position.set(-7, 11, 16);
   key.target.position.set(0, -0.5, 0);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  const compact = view.h < 500 || view.w < 400;
+  const shadowSize = compact ? 512 : 2048;
+  key.shadow.mapSize.set(shadowSize, shadowSize);
   key.shadow.camera.near = 8;
   key.shadow.camera.far = 50;
   key.shadow.bias = -0.0002;
@@ -378,8 +380,7 @@ export function createIdCard(stage, opts = {}) {
   const family = fontFamily(root);
 
   // Narrow displays need fewer texels for the same apparent detail.
-  const compact = matchMedia('(max-width: 600px)').matches;
-  const FULL = compact ? 1024 : 2048, QUICK = compact ? 768 : 1024;
+  const QUICK = compact ? 768 : 1024, FULL = compact ? QUICK : 2048;
   const texSize = (w) => [w, Math.round((w * CARD_H) / CARD_W)];
   function finishTex(tex) {
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
@@ -459,16 +460,19 @@ export function createIdCard(stage, opts = {}) {
 
   async function init() {
     await Promise.all([fontsReady(family), photoReady]);
-    buildPhotoTex();
     if (destroyed) return;
+    buildPhotoTex();
     // Everything heavy here runs a few milliseconds at a time between frames (the bakes, the
     // settling, the shaders' compile), so the page around it never stalls while the card gets ready.
     const gone = () => destroyed;
     await yieldToPage();
     if (destroyed) return;
-    bakeEnvironment();
-    await yieldToPage();
-    if (destroyed) return;
+    // Small passes use the same key and rim lights without baking a reflection map.
+    if (!compact) {
+      bakeEnvironment();
+      await yieldToPage();
+      if (destroyed) return;
+    }
     const quick = await buildCardTexturesSliced(...texSize(QUICK), { text, family, photo }, gone);
     if (!quick || destroyed) return;
     cardTex = finishTex(quick);
@@ -531,12 +535,14 @@ export function createIdCard(stage, opts = {}) {
     // the shaders compile off the main thread where the browser can (no hitch on the first frame)
     try { await renderer.compileAsync(scene, camera); } catch {}
     if (destroyed) return;
+    await yieldToPage();
+    if (destroyed) return;
     ready = true;
     root.dataset.ready = '';
     loop();
     opts.onReady?.();
     window.dispatchEvent(new Event("pass-ready"));
-    bakeFull();
+    if (FULL !== QUICK) bakeFull();
   }
 
   /* ------------------------------------------------------------------ */
@@ -818,12 +824,45 @@ export function createIdCard(stage, opts = {}) {
   let scrollingUntil = 0;
   on(window, 'scroll', () => { scrollingUntil = performance.now() + 140; }, { passive: true });
 
+  // Ignore startup, scrolling, background tabs and gestures. Only sustained
+  // slow rendering warrants giving up the cloth simulation.
+  let sampleStart = 0, frames = 0, slowWindows = 0, scaledDown = false;
+  function resetSample() {
+    sampleStart = 0;
+    slowWindows = 0;
+  }
+  function checkBudget(now) {
+    if (!opts.onUnavailable) return;
+    if (!sampleStart) {
+      sampleStart = now;
+      frames = 0;
+      return;
+    }
+    const elapsed = now - sampleStart;
+    frames++;
+    if (elapsed < 2000) return;
+    const fps = frames * 1000 / elapsed;
+    sampleStart = now;
+    frames = 0;
+    slowWindows = fps < 18 ? slowWindows + 1 : 0;
+    if (slowWindows < 2) return;
+    resetSample();
+    if (!scaledDown) {
+      scaledDown = true;
+      renderer.setPixelRatio(Math.min(1, renderer.getPixelRatio() * 0.8));
+    } else {
+      opts.onUnavailable();
+    }
+  }
+
   function tick(now) {
-    if (window.__portfolioIntroPreparing && ready) { timer.update(now); return; }
-    if (!dragging && !entering && performance.now() < scrollingUntil) { timer.update(now); return; }
+    if (window.__portfolioIntroPreparing && ready) { resetSample(); timer.update(now); return; }
+    if (!dragging && !entering && performance.now() < scrollingUntil) { resetSample(); timer.update(now); return; }
     timer.update(now);
     update(Math.max(0, Math.min(timer.getDelta(), 1 / 20)), timer.getElapsed());
     renderer.render(scene, camera);
+    if (dragging || entering || turning.on || pinch.on) resetSample();
+    else checkBudget(now);
   }
 
   /** Advance everything by dt (s) at app time t. `fixedSteps` forces exact sim steps. */
@@ -907,6 +946,7 @@ export function createIdCard(stage, opts = {}) {
   function loop() {
     const want = ready && onScreen && !document.hidden && !destroyed;
     if (want === running) return;
+    resetSample();
     running = want;
     if (want) timer.reset();
     renderer.setAnimationLoop(want ? tick : null);

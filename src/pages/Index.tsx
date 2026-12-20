@@ -38,7 +38,7 @@ function Navbar({ active }: { active: string }) {
   return (
     <header className="site-header">
       <nav aria-label="Portfolio">
-        <a href="#hero" className="nav-signature" aria-label="Chaitu0608, home">Chaitu0608</a>
+        <a href="#hero" className="nav-signature" aria-label="chaitu0608, home">chaitu0608</a>
         <div className="nav-links">
           {sections.slice(0, -1).map(({ id, label }) => (
             <a

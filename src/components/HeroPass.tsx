@@ -1,6 +1,4 @@
-import { Component, lazy, Suspense, useRef, useState, type ReactNode } from "react";
-import { MediaImage } from "./MediaImage";
-import { lightGraphics } from "@/lib/graphics";
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 
 const IdCard = lazy(() => import("./fabricui/id-card").then(m => ({ default: m.IdCard })));
 const Imprint = lazy(() => import("./Imprint").then(m => ({ default: m.Imprint })));
@@ -18,12 +16,12 @@ class CardBoundary extends Component<{ children: ReactNode; fallback: ReactNode 
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-function LightPass() {
+function LightPass({ hidden }: { hidden: boolean }) {
   const [back, setBack] = useState(false);
   const moved = useRef(false);
   const drag = useRef<{ x: number; y: number } | null>(null);
   return (
-    <div className="pass-light" data-swarm-exclude="">
+    <div className="pass-light" inert={hidden} data-swarm-exclude="">
       <svg className="pass-contours" viewBox="0 0 500 400" aria-hidden="true">
         <defs>
           <linearGradient id="terrain-ink">
@@ -67,13 +65,8 @@ function LightPass() {
         }}>
         <span className="sr-only">Flip ID card </span>
         <span className="pass-turn">
-          <span className="pass-front">
-            <span>{identity.org} <span>{identity.year}</span></span>
-            <MediaImage pixels={lightGraphics ? 400 : 800} width="320" height="400" src={identity.photo} alt="" crossOrigin="anonymous" draggable={false} fetchPriority="high" />
-            <strong>{identity.name}</strong>
-            <span>{identity.role}</span>
-            <span>{identity.member} <span>{identity.access}</span></span>
-          </span>
+          <img className="pass-front" src="/fabric-pass.webp" width="384" height="762"
+            alt={identity.name + ", " + identity.role} draggable={false} fetchPriority="high" />
           <span className="pass-back">
             <svg viewBox="-20 -23 40 46" aria-hidden="true">
               <path fill="currentColor" d="M1 -11Q3 -18 12 -16Q8 -11 1 -11" />
@@ -90,26 +83,39 @@ function LightPass() {
 }
 
 export function HeroPass() {
-  const [full, setFull] = useState(!lightGraphics);
+  const supported = typeof WebGL2RenderingContext !== "undefined";
+  const [active, setActive] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const compact = <LightPass />;
+
+  // Paint the page first. Screen width and touch support never veto the fabric card.
+  useEffect(() => {
+    if (!supported) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setActive(true));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [supported]);
+
   return (
     <div className="pass">
-      {(!ready || !full || failed) && compact}
-      {full && !failed && (
-        <CardBoundary fallback={ready ? compact : null}>
+      <LightPass hidden={ready && !failed} />
+      {active && !failed && (
+        <CardBoundary fallback={ready ? <LightPass hidden={false} /> : null}>
+          <CardBoundary fallback={null}>
+            <Suspense fallback={null}><Imprint /></Suspense>
+          </CardBoundary>
           <Suspense fallback={null}>
-            <Imprint />
             <IdCard {...identity} scale={1.3} spin zoom={false} entrance={false}
               onReady={() => setReady(true)} onUnavailable={() => setFailed(true)} />
           </Suspense>
         </CardBoundary>
       )}
-      {lightGraphics && !failed && typeof WebGL2RenderingContext !== "undefined" &&
-        <button type="button" className="pass-mode" onClick={() => { setReady(false); setFull(!full); }}>
-          {full ? ready ? "Lite" : "Cancel" : "3D"}<span className="sr-only"> card mode</span>
-        </button>}
+      {failed && (
+        <button type="button" className="pass-mode" onClick={() => { setReady(false); setFailed(false); }}>
+          Retry 3D<span className="sr-only"> card</span>
+        </button>
+      )}
     </div>
   );
 }
