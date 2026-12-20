@@ -57,6 +57,29 @@ npm run lint
 
 **Contact API locally:** `npx vercel dev` (plain `npm run dev` does not serve `/api/contact`).
 
+## Cloudinary image delivery
+
+The site uses cloud `dlejfav7z`. Images without a verified upload still load from
+`public/`. The browser asks for a size appropriate to each component and retries
+the original file if the optimized version fails. The gallery video already uses
+Cloudinary. Keep the resume, metadata, fonts and application files on the site.
+
+1. Run `npm run media:plan` with Node 22.1+ to check the image list and size without uploading.
+2. In [Cloudinary API Keys](https://console.cloudinary.com/settings/api-keys), copy
+   the environment variable for this cloud into the Git-ignored `.env.local` at the
+   project root. Use `CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@dlejfav7z`.
+   Never use a `VITE_` prefix or commit credentials. An existing unsigned preset
+   that accepts custom public IDs also works via `CLOUDINARY_UPLOAD_PRESET`.
+3. Run `npm run media:upload` to publish the listed portfolio images. The script
+   uses content hashes, disables overwrites and verifies image delivery before
+   updating `src/data/cloudinary.json`. Rerun after an interruption to resume.
+4. Run `npm run media:plan` again, then `npm run build`. Commit the updated
+   manifest alongside any changed images. The deployed site needs no upload secrets.
+
+To add a photo, include its public path in `scripts/cloudinary.mjs` and render it
+with `MediaImage`. To revert one image to local delivery, remove its manifest entry.
+This does not delete the cloud copy.
+
 ## Deployment (Vercel)
 
 1. Connect repo to Vercel

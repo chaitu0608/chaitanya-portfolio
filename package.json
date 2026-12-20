@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "media:plan": "node scripts/cloudinary.mjs",
+    "media:upload": "node scripts/cloudinary.mjs --upload",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
