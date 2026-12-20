@@ -1,0 +1,16 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "identifier": "urn:air:cdhamdhere.xyz:portfolio",
+      "displayName": "Chaitanya Dhamdhere’s portfolio index",
+      "type": "text/plain",
+      "url": "https://www.cdhamdhere.xyz/llms.txt",
+      "description": "A guide to projects, work experience, skills and contact information.",
+      "representativeQueries": [
+        "What has Chaitanya Dhamdhere built?",
+        "Where can I find Chaitanya Dhamdhere’s resume?"
+      ]
+    }
+  ]
+}

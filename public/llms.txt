@@ -1,0 +1,17 @@
+# Chaitanya Dhamdhere
+
+> Computer Engineering student in Mumbai building AI products and developer tools.
+
+## Portfolio
+
+- [About](https://www.cdhamdhere.xyz/#about): Background and social profiles.
+- [Experience](https://www.cdhamdhere.xyz/#experience): Engineering work and education.
+- [Projects](https://www.cdhamdhere.xyz/#projects): Featured builds, technical explanations and open source.
+- [Tools](https://www.cdhamdhere.xyz/#skills): Languages, frameworks and infrastructure.
+- [Resume](https://www.cdhamdhere.xyz/ChaitanyaResumeEngg.pdf): Resume in PDF format.
+- [Contact](https://www.cdhamdhere.xyz/#contact): Contact details and meeting options.
+
+## Optional
+
+- [Along the Way](https://www.cdhamdhere.xyz/#beyond): Personal interests and photographs.
+- [GitHub](https://github.com/chaitu0608): Public repositories.
