@@ -15,7 +15,7 @@ export function getResumeHref(): string {
   if (typeof window !== "undefined" && window.location?.origin) {
     return new URL(path, window.location.origin).href;
   }
-  return `${SITE_ORIGIN}${path}`;
+  return new URL(path, SITE_ORIGIN).href;
 }
 
 /** Google Meet destination for cdhamdhere.xyz/meet */

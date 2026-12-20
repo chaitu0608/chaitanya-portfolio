@@ -8,7 +8,7 @@
 - [Experience](https://www.cdhamdhere.xyz/#experience): Engineering work and education.
 - [Projects](https://www.cdhamdhere.xyz/#projects): Featured builds, technical explanations and open source.
 - [Tools](https://www.cdhamdhere.xyz/#skills): Languages, frameworks and infrastructure.
-- [Resume](https://www.cdhamdhere.xyz/ChaitanyaResumeEngg.pdf): Resume in PDF format.
+- [Resume](https://www.cdhamdhere.xyz/resume): Resume in PDF format.
 - [Contact](https://www.cdhamdhere.xyz/#contact): Contact details and meeting options.
 
 ## Optional

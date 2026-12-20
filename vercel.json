@@ -6,13 +6,18 @@
   "redirects": [
     {
       "source": "/resume",
-      "destination": "/ChaitanyaResumeEngg.pdf",
+      "destination": "https://res.cloudinary.com/dlejfav7z/raw/upload/v1797760970/portfolio/resume/Chaitanya-Dhamdhere-964ea158.pdf",
       "permanent": false
     },
     {
       "source": "/ChaitanyaResume.pdf",
-      "destination": "/ChaitanyaResumeEngg.pdf",
-      "permanent": true
+      "destination": "https://res.cloudinary.com/dlejfav7z/raw/upload/v1797760970/portfolio/resume/Chaitanya-Dhamdhere-964ea158.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/ChaitanyaResumeEngg.pdf",
+      "destination": "https://res.cloudinary.com/dlejfav7z/raw/upload/v1797760970/portfolio/resume/Chaitanya-Dhamdhere-964ea158.pdf",
+      "permanent": false
     },
     {
       "source": "/meet",
