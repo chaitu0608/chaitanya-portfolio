@@ -1,1 +1,258 @@
-{}
+{
+  "/id-photo.jpg": {
+    "hash": "e335dcf99fed32c81ca0036dfb48822bc6def37ef8e9999a02153db656e03a58",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748553/portfolio/id-photo-e335dcf99fed32c8.jpg"
+  },
+  "/avatar.png": {
+    "hash": "a63f929fda3f233634d3afbe06de9f0ceb277ed9898457cd3b9e6edc565c7d79",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748555/portfolio/avatar-a63f929fda3f2336.jpg"
+  },
+  "/verifyr-preview.png": {
+    "hash": "573a9efb42e10b2808e8473ed847c310545f39b0736b9909a77f391fb3fe80f7",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748557/portfolio/verifyr-preview-573a9efb42e10b28.png"
+  },
+  "/logos/oviguide.jpeg": {
+    "hash": "46c780a2c20c491af8265cc507310dd44e49f6b0986a7a61d356bd0d6d48c556",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748559/portfolio/logos/oviguide-46c780a2c20c491a.jpg"
+  },
+  "/logos/fresh-at-home.svg": {
+    "hash": "da01bc341ec408f26d1927d72857cb7b57843852a8c786a8fa1f6cda128c568e",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748561/portfolio/logos/fresh-at-home-da01bc341ec408f2.svg"
+  },
+  "/logos/kjsce.svg": {
+    "hash": "1260d23562d2d98f4d4e02f242c3b0c24962c584589658751f1a567b4d745990",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748564/portfolio/logos/kjsce-1260d23562d2d98f.svg"
+  },
+  "/projects/countersign.jpg": {
+    "hash": "cec1d13c1a81ae50183e45b42f7e9c580916540a6add2de363dc78ed5f8d8fcb",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748567/portfolio/projects/countersign-cec1d13c1a81ae50.jpg"
+  },
+  "/projects/ensure.jpg": {
+    "hash": "f6b4114bb812aa3921606821c3297374fac86c4b9b66f4d2d810ee5696b84404",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748568/portfolio/projects/ensure-f6b4114bb812aa39.jpg"
+  },
+  "/projects/fresh-at-home.jpg": {
+    "hash": "88fa9c894c8ee8eb0a67ab2b86db6fb9ba7e0242fc72d2fb1ee13dd69361f33d",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748570/portfolio/projects/fresh-at-home-88fa9c894c8ee8eb.jpg"
+  },
+  "/projects/marg.jpg": {
+    "hash": "50c5c6341d1e7f921c0c9f8faefa6d39b6428ee3d100ebaa7641e303df4e9a43",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748571/portfolio/projects/marg-50c5c6341d1e7f92.jpg"
+  },
+  "/projects/nigrani.jpg": {
+    "hash": "a61d10ff954bc4d58a5bf78b058796946c80937a6f83c46d02853ba2a465d66b",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748572/portfolio/projects/nigrani-a61d10ff954bc4d5.jpg"
+  },
+  "/projects/spend.jpg": {
+    "hash": "19eac58e809313caf861b5cc60a0f7dd33e2aa396a4703653ec69e3909756878",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748573/portfolio/projects/spend-19eac58e809313ca.jpg"
+  },
+  "/projects/stack.jpg": {
+    "hash": "5ec7711f5e94906f29f8006e5ad3c4df4134b60e950057ab796dde769224a310",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748574/portfolio/projects/stack-5ec7711f5e94906f.jpg"
+  },
+  "/projects/vocal.jpg": {
+    "hash": "2e7cab56e4c95a6590d3be2ae11b604ece15e692759ae98a85373791f404a638",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748575/portfolio/projects/vocal-2e7cab56e4c95a65.jpg"
+  },
+  "/projects/vouch.jpg": {
+    "hash": "01bdde5d2996969bceb594f81a4eba6686f9bff96498269796f0d360c8f5bf4f",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748576/portfolio/projects/vouch-01bdde5d2996969b.jpg"
+  },
+  "/projects/argus.svg": {
+    "hash": "b97a81824a1c580a5597467d1abe490d7bb4b850a5060b17954edcadc102212d",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748577/portfolio/projects/argus-b97a81824a1c580a.svg"
+  },
+  "/projects/aurafit.svg": {
+    "hash": "875c50bbad4178ad53c96741f70eeb3546b1fe3923e4fd699af9b9fcb1ca36ec",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748590/portfolio/projects/aurafit-875c50bbad4178ad.svg"
+  },
+  "/projects/clinqy.svg": {
+    "hash": "f78ebe5cad5a447d64a574d35c3c14f7438793cad5d5ba30f97b9ad0a00e0a41",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748596/portfolio/projects/clinqy-f78ebe5cad5a447d.svg"
+  },
+  "/projects/forescale.svg": {
+    "hash": "1eeeb73175ca8e774911caa840ff7623c5b92a7f576fd7f3c6b36f775be05507",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748602/portfolio/projects/forescale-1eeeb73175ca8e77.svg"
+  },
+  "/projects/friday.svg": {
+    "hash": "1511f6e646548ab4a4b5cbf3eed39def5e5c5c2c1c0cf37a2490e6937176acbf",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748608/portfolio/projects/friday-1511f6e646548ab4.svg"
+  },
+  "/projects/gemini-tooling.svg": {
+    "hash": "ebfbe334cbb7977b114084f23b27bc476c32563e6d56360979081530db86fea7",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748615/portfolio/projects/gemini-tooling-ebfbe334cbb7977b.svg"
+  },
+  "/projects/go-agent-harness.svg": {
+    "hash": "a05714e75e1e19fea262c914ed52aadd8bff2f283cfed77c4660151f06759f9e",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748623/portfolio/projects/go-agent-harness-a05714e75e1e19fe.svg"
+  },
+  "/projects/jobpilot.svg": {
+    "hash": "848282703c775dd89661dcee11deb4f0ffcfbbd5f47d2d79510af6a28eb65226",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748630/portfolio/projects/jobpilot-848282703c775dd8.svg"
+  },
+  "/projects/journalmate.svg": {
+    "hash": "9e20987beb38955a4391d01ea25608c3cc561d2c1e1897bff17d9496ed61ff30",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748637/portfolio/projects/journalmate-9e20987beb38955a.svg"
+  },
+  "/projects/proofgraph.svg": {
+    "hash": "f11b976a546fb0a5f4f55494381e3cc13cba651665d44ef56b0a5f58f2c08773",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748645/portfolio/projects/proofgraph-f11b976a546fb0a5.svg"
+  },
+  "/projects/reprove.svg": {
+    "hash": "8e8f94c7d6dc99b0ef9666a2dca9dfb6a9c7c6346bae66c66e0e12b2a1e0a524",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748652/portfolio/projects/reprove-8e8f94c7d6dc99b0.svg"
+  },
+  "/projects/signet.svg": {
+    "hash": "4c11d5a6bfd2caa56a3f8813673672e9e49c5c21ff0f3be9c1ec8355ab0d6564",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748659/portfolio/projects/signet-4c11d5a6bfd2caa5.svg"
+  },
+  "/projects/swarmui.svg": {
+    "hash": "f557e489944e4e8f326b30fca862cd30e9c68ce5748768ca2b54781abf872817",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748668/portfolio/projects/swarmui-f557e489944e4e8f.svg"
+  },
+  "/projects/tensorwitness.svg": {
+    "hash": "3f2acc63ec0e808979b07b7d85c7ed222d025c1ab2400bf7b0cd03ef0eebe096",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748677/portfolio/projects/tensorwitness-3f2acc63ec0e8089.svg"
+  },
+  "/journal/classmates.jpg": {
+    "hash": "0076dc2e4adb898b8740cf21f36eb158ce3a7c4b448cf5b9f28a41a09a4b268b",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748683/portfolio/journal/classmates-0076dc2e4adb898b.jpg"
+  },
+  "/journal/codecell.jpg": {
+    "hash": "68efca85810da7885a1488ad2a8bd3eb349b51452fdea7827acaee7893d7d009",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748685/portfolio/journal/codecell-68efca85810da788.jpg"
+  },
+  "/journal/delhi.jpg": {
+    "hash": "019a4b9e3e7ad487095bbee43c55eb6419f794dcf866865696963d7129f130b9",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748686/portfolio/journal/delhi-019a4b9e3e7ad487.jpg"
+  },
+  "/journal/devfest-mumbai.jpg": {
+    "hash": "6a284bdd85b4f2c1f03378e7ea2efd56c68a6bdb8fc1ae54ab99b9df90ff7655",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748687/portfolio/journal/devfest-mumbai-6a284bdd85b4f2c1.jpg"
+  },
+  "/journal/dinner.jpg": {
+    "hash": "191d0754fb90b15807d509fd7dc8f75c60d07ed80f5e2980e3097bd35d5e3d70",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748688/portfolio/journal/dinner-191d0754fb90b158.jpg"
+  },
+  "/journal/ethglobal.jpg": {
+    "hash": "84af894c876dd8a36501b804a1d8cb79afef1d13cfd7e29b16a32ad646e044e8",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748689/portfolio/journal/ethglobal-84af894c876dd8a3.jpg"
+  },
+  "/journal/lunch.jpg": {
+    "hash": "03d966e5c8c808df1b6e461ca5a080efeac9335cabd6be14e2346d869958ad4e",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748690/portfolio/journal/lunch-03d966e5c8c808df.jpg"
+  },
+  "/journal/market.jpg": {
+    "hash": "c0d83d662f8d91aaa7ba0d8c8bdb80cef8b7e6d743ceba7397e10ed29f3dfdb8",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748691/portfolio/journal/market-c0d83d662f8d91aa.jpg"
+  },
+  "/journal/mountain.jpg": {
+    "hash": "873380f5cd9846df31835e86d49612d03445977b452f2a78f36eb68427fcbe5c",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748693/portfolio/journal/mountain-873380f5cd9846df.jpg"
+  },
+  "/journal/new-delhi.jpg": {
+    "hash": "3cd83fca1b962edc0c56c8d1bfca038506a17c04233fcb14b1797e54f5772ecc",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748695/portfolio/journal/new-delhi-3cd83fca1b962edc.jpg"
+  },
+  "/journal/stage.jpg": {
+    "hash": "6862a04852f65c42dffd42b3315d8757cc465c504c0813d555be3f60cb798db6",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748696/portfolio/journal/stage-6862a04852f65c42.jpg"
+  },
+  "/journal/strawberries.jpg": {
+    "hash": "ca573bb997d1598f2f345d859ae37b950db8bf684a10e44b116427df511badf6",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748697/portfolio/journal/strawberries-ca573bb997d1598f.jpg"
+  },
+  "/journal/workbench.jpg": {
+    "hash": "0e9074e15c4637289b560d791de28ca4ab5236941e5a8814bebad15b10fd442c",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748699/portfolio/journal/workbench-0e9074e15c463728.jpg"
+  },
+  "/studio/codecell.webp": {
+    "hash": "a15bd274439540153617e7b192ad2e5454b2da3b962f16cb81fb56c9ee96db52",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748701/portfolio/studio/codecell-a15bd27443954015.webp"
+  },
+  "/studio/mini-badge.webp": {
+    "hash": "ca5864f48507fbae4fccaa83d06ba8a463bf2af0d41b61384d24dc69392c297a",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748702/portfolio/studio/mini-badge-ca5864f48507fbae.webp"
+  },
+  "/studio/mini-bench.webp": {
+    "hash": "28cf868370319508645bd336a5bb2cebe3391b1d8cddc2fc594b69c5fe21c88a",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748703/portfolio/studio/mini-bench-28cf868370319508.webp"
+  },
+  "/studio/mini-cafe.webp": {
+    "hash": "2ab85659f67a16390148d5b4c5fbe1a2b68c532e524c0a2432fb60e50dd7b4ff",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748704/portfolio/studio/mini-cafe-2ab85659f67a1639.webp"
+  },
+  "/studio/mini-camera.webp": {
+    "hash": "8347c0020fe2e74b6c38cef2c33eb1cafd8d90cf55744fbc2e99f6f40033fd76",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748705/portfolio/studio/mini-camera-8347c0020fe2e74b.webp"
+  },
+  "/studio/mini-campus.webp": {
+    "hash": "1c088a4c0f206db78f08db1a3c5cc64bd1ff92938989521865f98467c69e2a68",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748707/portfolio/studio/mini-campus-1c088a4c0f206db7.webp"
+  },
+  "/studio/mini-class.webp": {
+    "hash": "55dbdad9ef807ea674bc68cfe8cb1f0bba2299d346dc76be6d4dbf5816b0bff9",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748708/portfolio/studio/mini-class-55dbdad9ef807ea6.webp"
+  },
+  "/studio/mini-delhi.webp": {
+    "hash": "6b373e5aa4a624909f7039c9a2cdd01f832d445d04f6f30953c27c86ca6804b1",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748710/portfolio/studio/mini-delhi-6b373e5aa4a62490.webp"
+  },
+  "/studio/mini-delivery.webp": {
+    "hash": "662752673d193cbe0d50c7f3ec06931ddc4ec00b4f259e2e126762058c1c6aea",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748711/portfolio/studio/mini-delivery-662752673d193cbe.webp"
+  },
+  "/studio/mini-devfest.webp": {
+    "hash": "26b39b9c87a8a3ca5752ec110b5b65b528e4567d208d3901fad451c6ab30a62b",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748713/portfolio/studio/mini-devfest-26b39b9c87a8a3ca.webp"
+  },
+  "/studio/mini-dinner.webp": {
+    "hash": "83e677c424ba44efed19b8a3d28e5a39a75d7c81bd6a3967ad7a0201020c9c49",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748714/portfolio/studio/mini-dinner-83e677c424ba44ef.webp"
+  },
+  "/studio/mini-disks.webp": {
+    "hash": "4e047a5b92ff521502827e27b2a29b2b0bc3a4eed4cb7aef6c0ed18d4642be20",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748715/portfolio/studio/mini-disks-4e047a5b92ff5215.webp"
+  },
+  "/studio/mini-eth.webp": {
+    "hash": "211eb7c61bff3d653515bb51655714b837e9e1be224b7b60549366f894321845",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748716/portfolio/studio/mini-eth-211eb7c61bff3d65.webp"
+  },
+  "/studio/mini-headset.webp": {
+    "hash": "4909b57e2fe8e5a73ac222d54b0b76c02709188018c6af86fd655337d4b27be9",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748717/portfolio/studio/mini-headset-4909b57e2fe8e5a7.webp"
+  },
+  "/studio/mini-hirex.webp": {
+    "hash": "1590f6bf4f7b216706656e9aa7de32fe1e690936de87292e4259e00286a15096",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748719/portfolio/studio/mini-hirex-1590f6bf4f7b2167.webp"
+  },
+  "/studio/mini-jio.webp": {
+    "hash": "5d1c8214f79beef17b7b1737f71227c9ea9aeb5977e60b42d51890f88896a777",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748720/portfolio/studio/mini-jio-5d1c8214f79beef1.webp"
+  },
+  "/studio/mini-mail.webp": {
+    "hash": "410771bee3f36f5f431a1b061a8b53f1deba1cac20eb21714c18b1ff0cfc70d4",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748722/portfolio/studio/mini-mail-410771bee3f36f5f.webp"
+  },
+  "/studio/mini-mango.webp": {
+    "hash": "2a120362f72f6ebe42fd550b459b4834c2fa295ec7a226d66c80c6dac8232e31",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748723/portfolio/studio/mini-mango-2a120362f72f6ebe.webp"
+  },
+  "/studio/mini-mountain.webp": {
+    "hash": "6b8ff08107d26f5b3fa5434927dc0dc5bda2f7f6a8f40bffad3cb469730d59d7",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748724/portfolio/studio/mini-mountain-6b8ff08107d26f5b.webp"
+  },
+  "/studio/mini-ovi.webp": {
+    "hash": "3cc838c96bb169ea5727325c2fb025451fdb6c551d684b263975e9fd2308ca75",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748725/portfolio/studio/mini-ovi-3cc838c96bb169ea.webp"
+  },
+  "/studio/mini-stage.webp": {
+    "hash": "616e06149b058838138306435b36ee38156678b10f35d817bdd045b38ce36769",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748726/portfolio/studio/mini-stage-616e06149b058838.webp"
+  },
+  "/studio/mini-whynot.webp": {
+    "hash": "4254c018604a793eebd1e67b59d0f93d3b63e27c42f077761a51b1bb44e2f2ad",
+    "url": "https://res.cloudinary.com/dlejfav7z/image/upload/v1797748727/portfolio/studio/mini-whynot-4254c018604a793e.webp"
+  }
+}

@@ -67,7 +67,9 @@ async function upload({ path, bytes, hash }) {
     throw new Error("Unexpected public ID or URL for " + path + ". Check preset settings.");
   const width = path === "/id-photo.jpg" ? 800 : path.startsWith("/studio/") ? 400
     : path.startsWith("/journal/") ? 720 : path.startsWith("/logos/") ? 88 : 960;
-  const check = await fetch(url.replace(base, base + "f_auto,q_auto:good,c_limit,w_" + width + "/"), {
+  const delivery = path.startsWith("/projects/") && path.endsWith(".svg")
+    ? url : url.replace(base, base + "f_auto,q_auto:good,c_limit,w_" + width + "/");
+  const check = await fetch(delivery, {
     headers: { Accept: "image/avif,image/webp,image/*" }, signal: AbortSignal.timeout(30000)
   });
   if (!check.ok || !check.headers.get("content-type")?.startsWith("image/") || !(await check.arrayBuffer()).byteLength)
