@@ -53,7 +53,7 @@ export function createScrollInk(svg: SVGSVGElement) {
   const group = svg.querySelector("g")!;
   const tip = svg.querySelector<SVGGElement>(".pen-tip")!;
   const orbit = svg.querySelector<SVGGElement>(".pen-orbit")!;
-  const segments: { path: SVGPathElement; start: number; end: number; points: Point[]; progress: number }[] = [];
+  const segments: { path: SVGPathElement; start: number; end: number; length: number; progress: number }[] = [];
   let previous = -1;
   let lastLayout = "";
   let lastRange = 0;
@@ -67,7 +67,7 @@ export function createScrollInk(svg: SVGSVGElement) {
     path.setAttribute("pathLength", "1");
     path.setAttribute("stroke-dasharray", "1 1");
     group.append(path);
-    segments.push({ path, start, end, points: [], progress: -1 });
+    segments.push({ path, start, end, length: 0, progress: -1 });
   }
 
   function measure(range: number) {
@@ -117,40 +117,30 @@ export function createScrollInk(svg: SVGSVGElement) {
       }
       add(`M${x} ${y} Q${(x + right) / 2} ${y + 3} ${right} ${y - 1}`, start, end, color, width, .23);
     });
-    // Sample off the scroll path so a frame never needs an SVG geometry read.
-    for (const { path, points } of segments) {
-      const length = path.getTotalLength();
-      const steps = Math.max(24, Math.ceil(length / 12));
-      for (let i = 0; i <= steps; i++) {
-        const { x, y } = path.getPointAtLength(length * i / steps);
-        points.push({ x, y });
-      }
-    }
+    // Only the active segment needs a point. Avoid sampling the entire page
+    // every time a gallery or the contribution calendar changes height.
+    for (const segment of segments) segment.length = segment.path.getTotalLength();
   }
 
   function draw(position: number) {
     if (position === previous || !segments.length) return;
     previous = position;
-    tip.style.visibility = position < 2 ? "hidden" : "visible";
+    const active = segments.find(s => s.start <= position && position <= s.end && s.end > s.start);
+    const point = active?.path.getPointAtLength(active.length * (position - active.start) / (active.end - active.start));
+    tip.style.visibility = !point || position < 2 ? "hidden" : "visible";
     group.setAttribute("transform", `translate(0 ${-position})`);
     for (const segment of segments) {
-      const { path, start, end, points } = segment;
-      const t = Math.min(1, Math.max(0, (position - start) / (end - start)));
+      const { path, start, end } = segment;
+      const t = Math.min(1, Math.max(0, (position - start) / Math.max(.001, end - start)));
       if (t !== segment.progress) {
         segment.progress = t;
         path.style.strokeDashoffset = String(1 - t);
         path.style.visibility = t ? "visible" : "hidden";
       }
-      if (position < start || position > end) continue;
-      const sample = t * (points.length - 1);
-      const index = Math.min(Math.floor(sample), points.length - 2);
-      const from = points[index];
-      const to = points[index + 1];
-      const x = from.x + (to.x - from.x) * (sample - index);
-      const y = from.y + (to.y - from.y) * (sample - index);
+    }
+    if (point) {
       orbit.setAttribute("transform", `rotate(${position * .35})`);
-      tip.setAttribute("transform", `translate(${x} ${y - position})`);
-
+      tip.setAttribute("transform", `translate(${point.x} ${point.y - position})`);
     }
   }
   return { measure, draw };

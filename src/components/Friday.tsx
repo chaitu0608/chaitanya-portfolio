@@ -145,12 +145,19 @@ export function Friday() {
 
     /* ---------------- where home is: beside the ID card ---------------- */
     const anchor = document.querySelector<HTMLElement>("[data-friday-home]");
-    const homePoint = () => {
+    let homeX = 40, homeY = 0;
+    const measureHome = () => {
       const a = anchor;
-      if (!a) return { x: 40, y: window.innerHeight - 40 };
+      if (!a) { homeY = innerHeight - 40; return; }
       const r = a.getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      homeX = r.left + r.width / 2;
+      homeY = r.top + r.height / 2 + scrollY;
     };
+    const layout = new ResizeObserver(measureHome);
+    if (anchor) layout.observe(anchor.closest(".hero-grid") ?? anchor);
+    if (anchor?.parentElement) layout.observe(anchor.parentElement);
+    window.addEventListener("resize", measureHome);
+    measureHome();
 
     /* ---------------- colours from the section in view ---------------- */
     let activeId = "hero";
@@ -247,9 +254,8 @@ export function Friday() {
       if (Math.abs(sv) > 20) scrolled = now;
 
       // she lives in the hero, above the time, and scrolls away with it
-      const h = homePoint();
-      const tx = h.x;
-      const ty = h.y;
+      const tx = homeX;
+      const ty = homeY - sy;
       const offscreen = ty < -60 || ty > window.innerHeight + 60;
       // Carry scroll displacement directly. Spring only toward layout changes.
       if (placed) pos.y -= delta;
@@ -336,6 +342,8 @@ export function Friday() {
     return () => {
       cancelAnimationFrame(raf);
       homeObserver.disconnect();
+      layout.disconnect();
+      window.removeEventListener("resize", measureHome);
       io.disconnect();
       timers.forEach((id) => window.clearTimeout(id));
       window.clearInterval(typing);

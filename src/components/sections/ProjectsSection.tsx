@@ -2,7 +2,6 @@ import { MediaImage } from "@/components/MediaImage";
 import { LinkMark } from "@/components/sections/LinkMark";
 import { headings } from "@/data/editorial";
 import { ChapterHeading, Reveal } from "@/components/sections/Sketch";
-import { Skeleton } from "@/components/fabricui/skeleton";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/fabricui/button";
 import { useInView } from "motion/react";
@@ -29,7 +28,7 @@ function Preview({ project, nearby = true }: { project: Project; nearby?: boolea
   return (
     <div className="preview" data-loaded={loaded}>
       {nearby && src && !failed && !loaded && (
-        <Skeleton shape="block" height="100%" aria-hidden="true" />
+        <span className="preview-shimmer" aria-hidden="true" />
       )}
       {!nearby && !loaded ? null : src && !failed ? (
         <MediaImage

@@ -1,3 +1,4 @@
+import { lightGraphics } from "../graphics";
 import { ClothDrop } from "./cloth-drop";
 import { snapshot } from "./snapshot";
 
@@ -516,6 +517,7 @@ export class Folder {
 
   /** Make the front's picture, if it's out of date (a moment later, unless it's needed now). */
   #warm(now = false) {
+    if (lightGraphics || (!now && !this.gl)) return;
     clearTimeout(this.warmT);
     this.warmT = setTimeout(() => this.#picture(), now ? 0 : 150);
   }

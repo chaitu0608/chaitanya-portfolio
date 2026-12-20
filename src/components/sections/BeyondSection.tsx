@@ -1,4 +1,6 @@
 import { LinkMark } from "@/components/sections/LinkMark";
+import { useEffect, useRef } from "react";
+import { useInView } from "motion/react";
 import { FruitPreview } from "./FruitPreview";
 import { headings, moments, personal } from "@/data/editorial";
 import { ChapterHeading } from "./Sketch";
@@ -18,8 +20,18 @@ function JournalTrail() {
 
 export function BeyondSection() {
   const { fruit, experiment, journal } = personal;
+  const section = useRef<HTMLElement>(null);
+  const nearby = useInView(section, { once: true, margin: "900px" });
+  useEffect(() => {
+    if (!nearby) return;
+    const captions = document.createElement("link");
+    captions.rel = "stylesheet";
+    captions.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap";
+    document.head.append(captions);
+    return () => captions.remove();
+  }, [nearby]);
   return (
-    <section id="beyond" className="chapter mx-auto max-w-6xl">
+    <section ref={section} id="beyond" className="chapter mx-auto max-w-6xl">
       <ChapterHeading title={headings.beyond} index={4} />
       <article className="journal">
         <h3>{journal.title}</h3>
