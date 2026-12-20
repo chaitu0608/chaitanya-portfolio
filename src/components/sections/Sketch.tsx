@@ -1,3 +1,4 @@
+import { MediaImage } from "@/components/MediaImage";
 import { HeatMap } from "../HeatMap";
 import { Fragment, useRef } from "react";
 import { useInView, useReducedMotion } from "motion/react";
@@ -47,7 +48,7 @@ export function ChapterHeading({ title, index }: {
     <header>
       <h2><Reveal text={title[0]} /> <Sketch>{title[1]}</Sketch></h2>
       {model ? (
-        <img className="chapter-model" src={`/studio/mini-${model}.webp`}
+        <MediaImage pixels={208} className="chapter-model" src={`/studio/mini-${model}.webp`}
           width="320" height="300" loading="lazy" decoding="async" alt="" />
       ) : <span className="chapter-route" aria-hidden="true">
         <svg viewBox="0 0 112 32" fill="none">

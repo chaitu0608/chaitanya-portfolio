@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { imageUrl } from "@/lib/imageUrl";
 import { mount } from "@/lib/fabricui/mount";
 import { createIdCard, CARD_TEXT } from "@/lib/fabricui/id-card-engine";
 import "./id-card.css";
@@ -72,7 +73,8 @@ export function IdCard({
     const m = mount(() => createIdCard(stage.current!, {
       root: root.current!,
       text,
-      photo,
+      photo: photo && imageUrl(photo, 800),
+      fallbackPhoto: photo,
       scale,
       spin,
       zoom,

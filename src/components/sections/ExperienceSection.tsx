@@ -1,3 +1,4 @@
+import { MediaImage } from "@/components/MediaImage";
 import { LinkMark } from "@/components/sections/LinkMark";
 import { useState } from "react";
 import { WorkScene } from "./Miniatures";
@@ -109,7 +110,7 @@ export function ExperienceSection() {
                     aria-hidden="true"
                   >
                     {/^(https:|\/)/.test(item.logo) ? (
-                      <img width="44" height="44" src={item.logo.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_88,c_limit/")} alt="" loading="lazy" decoding="async" />
+                      <MediaImage pixels={88} width="44" height="44" src={item.logo} alt="" loading="lazy" decoding="async" />
                     ) : (
                       item.logo
                     )}

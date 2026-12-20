@@ -1,3 +1,4 @@
+import { MediaImage } from "@/components/MediaImage";
 import { LinkMark } from "@/components/sections/LinkMark";
 import { useEffect, useState } from "react";
 import { personal } from "@/data/editorial";
@@ -22,7 +23,7 @@ export function FruitPreview() {
       Fresh@Home<LinkMark />
       {visible && (
         <span className="fruit-window" aria-hidden="true">
-          <img width="1366" height="850" loading="lazy" decoding="async" src="/projects/fresh-at-home.jpg" alt="" />
+          <MediaImage pixels={720} width="1366" height="850" loading="lazy" decoding="async" src="/projects/fresh-at-home.jpg" alt="" />
           <span>Chaitanya Fruit Agency<LinkMark /></span>
         </span>
       )}

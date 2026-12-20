@@ -1,3 +1,4 @@
+import { MediaImage } from "@/components/MediaImage";
 import { LinkMark } from "@/components/sections/LinkMark";
 import { useEffect, useRef, useState } from "react";
 import type { Photo } from "@/data/editorial";
@@ -81,7 +82,7 @@ export function Gallery({ photos, label, limit = 4, insights = false, prints = f
         <div className="story-gallery" role="group" aria-label={label}>
           {items.slice(0, expanded ? items.length : limit).map(photo => (
             <button key={photo.src} onClick={() => open(photo)}>
-              <img width="320" height="240" src={source(photo, false)} alt={photo.caption} style={{ objectPosition: photo.position }} loading="lazy" decoding="async"
+              <MediaImage pixels={600} width="320" height="240" src={source(photo, false)} alt={photo.caption} style={{ objectPosition: photo.position }} loading="lazy" decoding="async"
                 onError={() => setFailed(old => [...old, photo.src!])} />
               <span>{photo.type === "video" && "▶ "}{photo.caption}</span>
             </button>
@@ -132,7 +133,7 @@ function JournalPrint({ photo, open, onError }: {
           neighbor?.querySelector<HTMLButtonElement>(".print-face")?.focus();
         }} aria-label={`Enlarge ${photo.caption}`}
         onClick={() => open(photo, flipped)}>
-        <img width={Math.round(300 * ratio)} height="300" key={front} src={front} alt="" loading="lazy" decoding="async"
+        <MediaImage pixels={flipped ? 640 : 720} width={Math.round(300 * ratio)} height="300" key={front} src={front} alt="" loading="lazy" decoding="async"
           className={photo.landscape && !flipped ? "turned-print" : undefined}
           style={{ aspectRatio: ratio }}
           onLoad={({ currentTarget: image }) => {
@@ -148,7 +149,7 @@ function JournalPrint({ photo, open, onError }: {
         <span>{photo.type === "video" && "▶ "}{caption}{date && <small>{date}</small>}</span>
         {back && <button type="button" className="print-swap" onClick={() => setFlipped(value => !value)}
           aria-label={`${flipped ? "Show photo" : "Show miniature"} — ${photo.caption}`} title={flipped ? "Show photo" : "Show miniature"}>
-          <img src={back} onError={() => { if (!flipped) setMissing(true); }} alt="" width="92" height="69" loading="lazy" decoding="async" />
+          <MediaImage pixels={192} src={back} onError={() => { if (!flipped) setMissing(true); }} alt="" width="92" height="69" loading="lazy" decoding="async" />
           <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 8a7 7 0 0 1 13-2l1 2m-4-1 4 1 1-4M17 12a7 7 0 0 1-13 2l-1-2m4 1-4-1-1 4" />
           </svg>
@@ -163,5 +164,5 @@ function FullPhoto({ photo }: { photo: Photo }) {
   if (failed) return <p>Media unavailable</p>;
   return photo.type === "video"
     ? <video controls playsInline src={photo.src} onError={() => setFailed(true)} />
-    : <img width={Math.round(900 * (photo.ratio ?? 4 / 3))} height="900" className={photo.landscape ? "turned-full" : undefined} src={source(photo, true)} alt={photo.caption} onError={() => setFailed(true)} />;
+    : <MediaImage pixels={1600} width={Math.round(900 * (photo.ratio ?? 4 / 3))} height="900" className={photo.landscape ? "turned-full" : undefined} src={source(photo, true)} alt={photo.caption} onError={() => setFailed(true)} />;
 }

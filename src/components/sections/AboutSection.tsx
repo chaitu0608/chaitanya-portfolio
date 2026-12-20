@@ -1,3 +1,4 @@
+import { MediaImage } from "@/components/MediaImage";
 import { LinkMark } from "@/components/sections/LinkMark";
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "motion/react";
@@ -62,7 +63,7 @@ function AboutSocialProfiles() {
         ))}
       </div>
       <a href={profile.href} target="_blank" rel="noopener noreferrer">
-        <img src={active === 0 ? "https://avatars.githubusercontent.com/u/133601468?s=96" : "/avatar.png"}
+        <MediaImage pixels={96} src={active === 0 ? "https://avatars.githubusercontent.com/u/133601468?s=96" : "/avatar.png"}
           onError={e => { if (e.currentTarget.getAttribute("src") !== "/avatar.png") e.currentTarget.src = "/avatar.png"; }}
           alt="" width="40" height="40" loading="lazy" />
         <span aria-live="polite">
@@ -82,7 +83,7 @@ export function AboutSection() {
       <ChapterHeading title={headings.about} index={0} />
       <div className="xp-group about-profile">
         <div className="about-label">
-          <img src="/avatar.png" width="76" height="76" alt="" loading="lazy" className="about-avatar rounded-full" />
+          <MediaImage pixels={160} src="/avatar.png" width="76" height="76" alt="" loading="lazy" className="about-avatar rounded-full" />
           <span>Chaitanya Dhamdhere</span>
           <small>Computer Engineering · KJSCE</small>
         </div>

@@ -1,3 +1,4 @@
+import { MediaImage } from "@/components/MediaImage";
 import { LinkMark } from "@/components/sections/LinkMark";
 import { headings } from "@/data/editorial";
 import { ChapterHeading, Reveal } from "@/components/sections/Sketch";
@@ -31,7 +32,8 @@ function Preview({ project, nearby = true }: { project: Project; nearby?: boolea
         <Skeleton shape="block" height="100%" aria-hidden="true" />
       )}
       {!nearby && !loaded ? null : src && !failed ? (
-        <img
+        <MediaImage
+          pixels={project.group === "featured" ? 960 : 480}
           src={src}
           width={project.id === "tutelage" ? 1024 : 960}
           height={project.id === "tutelage" ? 1536 : 600}

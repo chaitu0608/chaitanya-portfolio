@@ -438,7 +438,14 @@ export function createIdCard(stage, opts = {}) {
         const done = () => resolve();
         const timer = setTimeout(done, 4000);
         img.onload = () => { clearTimeout(timer); photo = img; resolve(); };
-        img.onerror = () => { clearTimeout(timer); resolve(); };
+        img.onerror = () => {
+          if (opts.fallbackPhoto && img.getAttribute("src") !== opts.fallbackPhoto) {
+            img.src = opts.fallbackPhoto;
+            return;
+          }
+          clearTimeout(timer);
+          resolve();
+        };
         img.src = opts.photo;
       })
     : Promise.resolve();
