@@ -4,7 +4,7 @@ export function useChapterMotion() {
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const nodes = Array.from(document.querySelectorAll(
-      ".chapter > header, .chapter .frame, .about-grid .tabs, .album, .timeline .acc__item",
+      ".chapter > header, .chapter .frame, .about-grid .tabs, .timeline .acc__item",
     ));
     const observer = new IntersectionObserver(
       (entries) => {

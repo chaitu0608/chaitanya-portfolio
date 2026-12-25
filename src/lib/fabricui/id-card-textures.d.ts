@@ -6,9 +6,9 @@ export function buildCardTextures(W: number, H: number, opts?: {
  * The same, baked a few milliseconds at a time between frames, so the page never stalls.
  * Resolves to null if `isCancelled()` turns true on the way.
  */
-export function buildCardTexturesSliced(W: any, H: any, opts: any, isCancelled?: () => boolean): Promise<any>;
+export function buildCardTexturesSliced(W: any, H: any, opts: any, isCancelled?: () => boolean, pause?: () => Promise<any>): Promise<any>;
 /** The strap's, a few milliseconds at a time. */
-export function buildStrapTexturesSliced(isCancelled?: () => boolean): Promise<any>;
+export function buildStrapTexturesSliced(isCancelled?: () => boolean, pause?: () => Promise<any>): Promise<any>;
 /**
  * Hand the main thread back for a moment (input, a frame) and carry on: a MessageChannel
  * message, which unlike setTimeout(0) isn't held back 4 ms each time.
@@ -22,4 +22,5 @@ export namespace CARD_TEXT {
     let role: string;
     let member: string;
     let access: string;
+    let look: string | undefined;
 }

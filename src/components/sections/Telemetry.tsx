@@ -52,9 +52,11 @@ export function NightSky() {
     let lastScroll = -1;
     let frame = 0;
     let range = 1;
+    let heroReach = 0;
     let previous = scrollY;
     let lastTime = 0;
     let speed = 0;
+    let inked = -1; // Where the pen has got to. It glides after the scroll instead of jumping with the wheel.
     let viewportWidth = 0,
       viewportHeight = 0;
     let field:
@@ -65,21 +67,36 @@ export function NightSky() {
     let layoutDirty = true;
     let starColor = "";
     let flat = lightGraphics;
-    function paintStars(color: string) {
-      const ctx = sky.getContext("2d");
-      if (!ctx) return;
-      starColor = color;
-      const w = sky.width, h = sky.height;
-      ctx.clearRect(0, 0, w, h);
+    // The stars are drawn once per size, tinted and white apart. A new colour only washes over the tinted ones.
+    let layers: HTMLCanvasElement[] = [];
+    function drawLayers(w: number, h: number) {
+      layers = [0, 1].map(() => Object.assign(document.createElement("canvas"), { width: w, height: h }));
+      const inks = layers.map(layer => layer.getContext("2d")!);
       let seed = 608;
       const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
       for (let i = 0; i < Math.min(1200, w * h / 1050); i++) {
-        ctx.fillStyle = i % 6 ? color : "#fff";
+        const ctx = inks[i % 6 ? 0 : 1];
+        ctx.fillStyle = "#fff";
         ctx.globalAlpha = .18 + .64 * random();
         ctx.beginPath();
         ctx.arc(w * random(), h * random(), .35 + random() ** 4, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+    function paintStars(color: string) {
+      const ctx = sky.getContext("2d");
+      if (!ctx) return;
+      starColor = color;
+      const w = sky.width, h = sky.height;
+      if (!w || !h) return;
+      if (layers[0]?.width !== w || layers[0].height !== h) drawLayers(w, h);
+      ctx.globalCompositeOperation = "copy";
+      ctx.drawImage(layers[0], 0, 0);
+      ctx.globalCompositeOperation = "source-in";
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.drawImage(layers[1], 0, 0);
     }
     function measure() {
       layoutDirty = true;
@@ -90,6 +107,7 @@ export function NightSky() {
       const width = document.documentElement.clientWidth;
       const height = innerHeight;
       range = Math.max(1, document.documentElement.scrollHeight - height);
+      heroReach = height * 1.5;
       if (!motion.matches) ink.measure(range);
       if (flat && (width !== viewportWidth || Math.abs(height - viewportHeight) > 145)) {
         sky.width = width;
@@ -105,16 +123,23 @@ export function NightSky() {
       }
       previous = scrollY;
     }
+    function setVar(node: HTMLElement | SVGElement | null, name: string, value: string) {
+      if (node && node.style.getPropertyValue(name) !== value) node.style.setProperty(name, value);
+    }
     function paint(time: number) {
       frame = 0;
-      const moved = layoutDirty || lastScroll !== scrollY;
+      const wasDirty = layoutDirty;
       if (layoutDirty) readLayout();
-      lastScroll = scrollY;
-      const progress = Math.max(0, Math.min(range, scrollY)) / range;
-      if (moved && !motion.matches) ink.draw(progress * range);
+      // Read the scroll position once, before any write: reading it again afterwards forces a layout.
+      const y = scrollY;
+      const moved = wasDirty || lastScroll !== y;
+      lastScroll = y;
+      const progress = Math.max(0, Math.min(range, y)) / range;
       // The nebula follows the same heat ramp as the stars.
       const [r, g, b] = heat(progress);
-      const color = `${r} ${g} ${b}`;
+      // Steps of 3 in 255 can't be seen in glows this faint, and save repainting them every frame.
+      const [cr, cg, cb] = [r, g, b].map(v => Math.min(255, Math.round(v / 3) * 3));
+      const color = `${cr} ${cg} ${cb}`;
       if (flat) {
         const tint = "rgb(" + [r, g, b].map(v => Math.round(v / 24) * 24).join(" ") + ")";
         if (starColor !== tint) paintStars(tint);
@@ -122,17 +147,25 @@ export function NightSky() {
       if (color !== lastColor) {
         lastColor = color;
         cloud?.style.setProperty("--heat", color);
-        cloud?.style.setProperty("--heat-deep", `${Math.round(r * 0.52)} ${Math.round(g * 0.48)} ${Math.round(b * 0.5)}`);
-        imprint?.style.setProperty("--heat", color);
+        cloud?.style.setProperty("--heat-deep", `${Math.round(cr * 0.52)} ${Math.round(cg * 0.48)} ${Math.round(cb * 0.5)}`);
         trail.style.setProperty("--heat", color);
       }
+      // The hero's contours only need the colour while the hero can be seen.
+      if (y < heroReach) setVar(imprint, "--heat", color);
       const dt = Math.max(8, Math.min(50, time - lastTime));
-      const velocity = Math.min(1, Math.abs(scrollY - previous) / (dt * 2));
-      previous = scrollY;
+      const velocity = Math.min(1, Math.abs(y - previous) / (dt * 2));
+      previous = y;
       lastTime = time;
       speed = motion.matches ? 0 : Math.max(velocity, speed * Math.exp(-dt / 135));
       if (!motion.matches) {
-        trail.style.setProperty("--spark", speed.toFixed(2));
+        setVar(trail, "--spark", speed.toFixed(2));
+      }
+      if (!motion.matches) {
+        const target = progress * range;
+        inked = inked < 0 || Math.abs(target - inked) > innerHeight * 1.5 ? target : inked + (target - inked) * (1 - Math.exp(-dt / 85));
+        if (Math.abs(target - inked) < .4) inked = target;
+        ink.draw(inked, y);
+        if (inked !== target) queue();
       }
       const travel = motion.matches ? 0 : progress;
       if (moved) cloud?.style.setProperty("--sky-pan", (Math.sin(travel * 9) * 12).toFixed(2) + "vw");
@@ -182,8 +215,11 @@ export function NightSky() {
         data-swarm-exclude=""
       />
       <svg ref={pen} className="scroll-ink" aria-hidden="true" data-swarm-exclude="">
+        <defs />
         <g fill="none" strokeLinecap="round" />
+        <g className="pen-comet" fill="none" strokeLinecap="round"><path /><path /><path /></g>
         <g className="pen-tip">
+          <circle className="pen-glow" r="15" />
           <text textAnchor="middle" dominantBaseline="central">✦</text>
           <g className="pen-orbit">
             <ellipse rx="16" ry="6" fill="none" stroke="currentColor" opacity=".4" />

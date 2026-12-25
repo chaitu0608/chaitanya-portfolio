@@ -21,7 +21,7 @@ export function useSectionSpy(
         },
         {
           rootMargin:
-            rootMargin ?? `-${top}px 0px -${innerHeight - top - 2}px 0px`,
+            rootMargin ?? `-${top}px 0px -${Math.max(0, innerHeight - top - 2)}px 0px`,
         },
       );
       for (const id of sectionIds) {

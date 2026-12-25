@@ -182,6 +182,15 @@ export function getSkillIcon(skillName: string): IconDef | undefined {
   return SKILL_ICON_MAP[skillName];
 }
 
+/** Black and very dark brand colours vanish on this page, so lift them towards white. */
+function visibleOnBlack(hex: string) {
+  const channels = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const [r, g, b] = channels.map(c => (c / 255) ** 2.2);
+  const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const lift = light < 0.02 ? 0.88 : light < 0.1 ? 0.5 : 0;
+  return `rgb(${channels.map(c => Math.round(c + (255 - c) * lift)).join(" ")})`;
+}
+
 interface SkillIconProps {
   skillName: string;
   className?: string;
@@ -196,7 +205,7 @@ export function SkillIcon({ skillName, className = "h-2.5 w-2.5" }: SkillIconPro
       role="img"
       viewBox="0 0 24 24"
       className={className}
-      fill={`#${icon.hex}`}
+      fill={visibleOnBlack(icon.hex)}
       aria-hidden
     >
       <title>{icon.title}</title>

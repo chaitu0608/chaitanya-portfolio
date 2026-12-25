@@ -10,7 +10,7 @@ import xLogo from "simple-icons/icons/x.svg";
 
 const profileIcons = [
   {
-    icon: <span aria-hidden="true" style={{ maskImage: `url(${githubLogo})` }} />,
+    icon: <span aria-hidden="true" style={{ maskImage: `url("${githubLogo}")` }} />,
   },
   {
     icon: (
@@ -23,7 +23,7 @@ const profileIcons = [
     ),
   },
   {
-    icon: <span aria-hidden="true" style={{ maskImage: `url(${xLogo})` }} />,
+    icon: <span aria-hidden="true" style={{ maskImage: `url("${xLogo}")` }} />,
   },
 ] as const;
 

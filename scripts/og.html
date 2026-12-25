@@ -1,0 +1,64 @@
+<!doctype html>
+<!--
+  Source of the link preview image (1200x630). After editing, run from the repo root:
+
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+    --force-device-scale-factor=2 --window-size=1200,630 --virtual-time-budget=6000 \
+    --allow-file-access-from-files --screenshot=/tmp/og.png "file://$PWD/scripts/og.html"
+  sips -z 630 1200 -s format jpeg -s formatOptions 88 /tmp/og.png --out public/portfolio-share-v3.jpg
+
+  Chat apps cache previews by URL, so give a changed image a new version number in index.html too.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Link preview</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=block" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        position: relative; width: 1200px; height: 630px; overflow: hidden;
+        color: #f7f7f7; font-family: Geist, sans-serif; -webkit-font-smoothing: antialiased;
+        background:
+          radial-gradient(420px 380px at 1010px 560px, rgb(255 106 40 / .3), transparent 72%),
+          radial-gradient(640px 560px at 880px 210px, rgb(28 120 88 / .5), transparent 74%),
+          #020403;
+      }
+      .contours { position: absolute; left: 380px; top: -110px; width: 1040px; height: 832px; mask-image: linear-gradient(90deg, transparent 20%, #000 44%); }
+      .contours g { fill: none; stroke: url(#ink); stroke-width: 1; }
+      .copy { position: absolute; left: 68px; top: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; }
+      h1 { font-size: 112px; font-weight: 600; line-height: .98; letter-spacing: -.05em; margin-left: -5px; }
+      em { display: block; margin-top: 30px; font: italic 400 50px/1.1 Georgia, serif; letter-spacing: -.03em; color: #4fffc0; white-space: nowrap; }
+      p { margin-top: 34px; font-size: 27px; line-height: 1.35; color: #c2c1bd; letter-spacing: -.01em; }
+      .card {
+        position: absolute; width: 374px; left: 730px; bottom: 22px; transform: rotate(4deg); transform-origin: 50% 0;
+        filter: drop-shadow(0 30px 40px rgb(0 0 0 / .65));
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="contours" viewBox="0 0 500 400" aria-hidden="true">
+      <defs>
+        <linearGradient id="ink">
+          <stop stop-color="#58f1be" stop-opacity="0" />
+          <stop offset=".35" stop-color="#77ebae" stop-opacity=".5" />
+          <stop offset=".72" stop-color="#ff985e" stop-opacity=".6" />
+          <stop offset="1" stop-color="#ff985e" stop-opacity=".2" />
+        </linearGradient>
+        <path id="ridge" vector-effect="non-scaling-stroke" d="M-40 228C43 136 59 237 127 139S310 26 340 162S436 325 552 205" />
+      </defs>
+      <g></g>
+    </svg>
+    <div class="copy">
+      <h1>Chaitanya<br />Dhamdhere</h1>
+      <em>Full-stack &amp; AI engineer</em>
+      <p>Founding engineer at OviGuide. Based in Mumbai.</p>
+    </div>
+    <img class="card" src="../public/fabric-pass.webp" alt="" />
+    <script>
+      // The same ridge lines that sit behind the ID card in the hero.
+      document.querySelector(".contours g").innerHTML = Array.from({ length: 22 }, (_, i) =>
+        `<use href="#ridge" transform="translate(0 ${(i - 10) * 12}) rotate(${i - 10} 250 200)" />`).join("");
+    </script>
+  </body>
+</html>

@@ -237,6 +237,17 @@ export class FabricSim {
     }
   }
 
+  /** The furthest any point moved in the last step: near zero once the cloth hangs still. */
+  motion() {
+    const { p, o } = this;
+    let most = 0;
+    for (let i = 0; i < p.length; i++) {
+      const d = Math.abs(p[i] - o[i]);
+      if (d > most) most = d;
+    }
+    return most;
+  }
+
   step(dt) {
     const { p, o, w, cardN } = this;
     this.time += dt;

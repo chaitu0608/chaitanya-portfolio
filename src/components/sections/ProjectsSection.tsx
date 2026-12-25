@@ -1,5 +1,7 @@
 import { MediaImage } from "@/components/MediaImage";
 import { LinkMark } from "@/components/sections/LinkMark";
+import { swarmAllowed } from "@/lib/graphics";
+import { replaySwarm } from "@/lib/swarm";
 import { headings } from "@/data/editorial";
 import { ChapterHeading, Reveal } from "@/components/sections/Sketch";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -19,6 +21,9 @@ import {
 } from "@/data/portfolio";
 
 
+// A featured screenshot is up to 640px wide on a computer and fills the screen on a phone.
+const screenPixels = Math.min(1280, Math.ceil((innerWidth < 800 ? innerWidth : 640) * Math.min(2, Math.max(1, devicePixelRatio)) / 160) * 160);
+
 function Preview({ project, nearby = true }: { project: Project; nearby?: boolean }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -32,7 +37,7 @@ function Preview({ project, nearby = true }: { project: Project; nearby?: boolea
       )}
       {!nearby && !loaded ? null : src && !failed ? (
         <MediaImage
-          pixels={project.group === "featured" ? 960 : 480}
+          pixels={project.group === "featured" ? screenPixels : 480}
           src={src}
           width={project.id === "tutelage" ? 1024 : 960}
           height={project.id === "tutelage" ? 1536 : 600}
@@ -281,7 +286,7 @@ function FeaturedWork({ items }: { items: Project[] }) {
       </li>
       {items.map((project, index) => {
         const href = project.liveUrl ?? project.pullRequest ?? project.githubUrl;
-        // The slides overlap, so browser lazy loading alone would fetch all seven.
+        // The slides overlap, so browser lazy loading alone would fetch them all.
         const preview = <Preview project={project} nearby={Math.abs(active - index) <= 1} />;
         return (
           <li key={project.id} inert={index !== active} data-active={index === active}>
@@ -331,6 +336,11 @@ function ProjectList({ items }: { items: Project[] }) {
             <Links project={project} />
             {(project.id === "gemini-tooling" || project.id === "agent-stack") && (
               <SourceLinks project={project} />
+            )}
+            {project.id === "swarmui" && swarmAllowed && (
+              <button type="button" className="bracket-link" onClick={replaySwarm}>
+                Watch it rebuild this page<LinkMark direction="up" />
+              </button>
             )}
           </div>
         </li>

@@ -192,6 +192,23 @@ export const CARD_TEXT = {
   access: 'All areas',
 };
 
+/** A pair of quavers. */
+function note(g, x, y, s, color) {
+  g.save();
+  g.translate(x, y);
+  g.scale(s, s);
+  g.fillStyle = g.strokeStyle = color;
+  g.lineWidth = 1.7;
+  g.beginPath();
+  g.moveTo(-3.6, 5.6); g.lineTo(-3.6, -5.4); g.lineTo(6, -7.6); g.lineTo(6, 3.4);
+  g.stroke();
+  g.beginPath();
+  g.moveTo(-3.6, -5.4); g.lineTo(6, -7.6); g.lineTo(6, -4.4); g.lineTo(-3.6, -2.2);
+  g.fill();
+  for (const [cx, cy] of [[-5.9, 6], [3.7, 3.8]]) { g.beginPath(); g.ellipse(cx, cy, 3.2, 2.4, -0.35, 0, 7); g.fill(); }
+  g.restore();
+}
+
 /**
  * @param {number} W
  * @param {number} H
@@ -203,7 +220,7 @@ function drawInk(W, H, text = {}, family = 'Geist, system-ui, sans-serif', photo
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
-  const g = c.getContext('2d');
+  const g = c.getContext('2d', { willReadFrequently: true }); // read straight back: keep it off the GPU
   g.fillStyle = '#000';
   g.fillRect(0, 0, W, H);
 
@@ -212,6 +229,20 @@ function drawInk(W, H, text = {}, family = 'Geist, system-ui, sans-serif', photo
   const ink = (a) => `rgba(255,255,255,${a})`;
   const font = (w, px) => `${w} ${px}px ${family}`;
   g.textBaseline = 'alphabetic';
+  if (t.look === 'music') {
+    // the playlist's pass: its name over the cover, a line or two of title under it
+    g.fillStyle = ink(1);
+    g.font = font(600, 2.7 * u);
+    g.letterSpacing = `${-0.02 * 2.7 * u}px`;
+    g.fillText(t.org, pad, pad + 1.6 * u);
+    g.lineCap = g.lineJoin = 'round';
+    note(g, W - pad - 1.9 * u, pad + 0.35 * u, 0.24 * u, ink(0.8));
+    const size = 8.6 * u;
+    g.font = font(500, size);
+    g.letterSpacing = `${-0.05 * size}px`;
+    t.name.split('\n').forEach((line, i, all) => g.fillText(line, pad - 0.4 * u, H - pad - 0.4 * u - (all.length - 1 - i) * size * 0.94));
+    return g.getImageData(0, 0, W, H).data;
+  }
   // a long line shrinks to fit its room (the defaults all fit at their own size)
   const fit = (str, w, px, room, track = 0) => {
     g.font = font(w, px);
@@ -306,25 +337,30 @@ function drawInk(W, H, text = {}, family = 'Geist, system-ui, sans-serif', photo
  * The holder's photo window on the card face, in texture pixels (4:5, centred above the name).
  * fx, fy: the face in the image; at: where in the window it lands; zoom: past a plain cover fit.
  */
-export function photoBox(W, H) {
+export function photoBox(W, H, look) {
   const u = W / 54;
+  if (look === 'music') return { x: 6.2 * u, y: 11.6 * u, w: 41.6 * u, h: 41.6 * u, r: 1.4 * u, fx: 0.5, fy: 0.5, at: 0.5, zoom: 1 };
   const w = 37 * u;
   const h = w * 1.25;
   return { x: (W - w) / 2, y: 10.6 * u, w, h, r: 0, fx: 0.41, fy: 0.57, at: 0.46, zoom: 1 };
 }
 
 /** The mango mark, alone and large, for the back of the card (mirrored, so it reads right from behind). */
-function drawBack(W, H) {
+function drawBack(W, H, look) {
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
-  const g = c.getContext('2d');
+  const g = c.getContext('2d', { willReadFrequently: true }); // read straight back: keep it off the GPU
   g.fillStyle = '#000';
   g.fillRect(0, 0, W, H);
   const u = W / 54;
   g.translate(W, 0);
   g.scale(-1, 1);
   g.translate(W / 2, H * 0.47);
+  if (look === 'music') {
+    note(g, 0, 0, 1.7 * u, '#fff');
+    return g.getImageData(0, 0, W, H).data;
+  }
   g.scale(1.55 * u, 1.55 * u);
   g.fillStyle = '#fff';
   g.beginPath();
@@ -386,13 +422,13 @@ export function buildCardTextures(W, H, opts) {
  * The same, baked a few milliseconds at a time between frames, so the page never stalls.
  * Resolves to null if `isCancelled()` turns true on the way.
  */
-export function buildCardTexturesSliced(W, H, opts, isCancelled = () => false) {
-  return runSliced(cardTextures(W, H, opts), isCancelled);
+export function buildCardTexturesSliced(W, H, opts, isCancelled = () => false, pause = yieldToPage) {
+  return runSliced(cardTextures(W, H, opts), isCancelled, pause);
 }
 
 /** The strap's, a few milliseconds at a time. */
-export function buildStrapTexturesSliced(isCancelled = () => false) {
-  return runSliced(strapTextures(), isCancelled);
+export function buildStrapTexturesSliced(isCancelled = () => false, pause = yieldToPage) {
+  return runSliced(strapTextures(), isCancelled, pause);
 }
 
 /**
@@ -407,7 +443,7 @@ export function yieldToPage() {
   });
 }
 
-async function runSliced(gen, isCancelled) {
+async function runSliced(gen, isCancelled, pause = yieldToPage) {
   for (;;) {
     const until = performance.now() + 8;
     for (;;) {
@@ -415,7 +451,7 @@ async function runSliced(gen, isCancelled) {
       if (r.done) return r.value;
       if (performance.now() > until) break;
     }
-    await yieldToPage();
+    await pause();
     if (isCancelled()) return null;
   }
 }
@@ -424,8 +460,11 @@ function* cardTextures(W, H, { text, family, photo } = {}) {
   const u = W / 54;
   const pitch = W / 118; // ≈ 22 yarns per cm
   const { height, shade, glint } = yield* weaveField(W, H, pitch, 7, { glintRate: 0.0006 });
+  yield;
   const inkData = drawInk(W, H, text, family, photo);
-  const backData = drawBack(W, H);
+  yield;
+  const backData = drawBack(W, H, text?.look);
+  yield;
 
   const detail = new Uint8Array(W * H * 4); // r: shade, g: ink, b: stitch
   const alphaFull = new Uint8Array(W * H);

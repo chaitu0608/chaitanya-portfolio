@@ -1,0 +1,137 @@
+/* Photo prints. Wide screens get full-width rows of equal height; smaller ones get a single rail to swipe. */
+.prints { --print-height: clamp(240px, 68vw, 300px); width: 100%; min-width: 0; }
+.prints-nav { min-height: 44px; display: flex; align-items: center; justify-content: flex-end; color: #bfb7ac; font: 12px "JetBrains Mono", monospace; }
+.prints-nav button { display: grid; place-items: center; width: 44px; height: 44px; font-size: 22px; }
+.prints-nav button:hover, .print-swap:hover { color: var(--ink); }
+.print-rail {
+  position: relative; display: flex; gap: 16px; padding: 10px 4px 30px;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+  scroll-padding: 4px; scrollbar-width: thin; scrollbar-color: #ffffff30 transparent;
+}
+.print-row { display: contents; }
+.print-rail > .journal-trail { display: none; }
+
+.print {
+  --tilt: -.5deg;
+  position: relative; flex: none; width: min(86vw, var(--print-height) * var(--ratio) + 22px); padding: 10px 10px 0;
+  scroll-snap-align: start; rotate: var(--tilt); border: 1px solid #ffffff1f; border-radius: 4px;
+  background: radial-gradient(120% 70% at 18% 0, #ffffff12, transparent 60%), linear-gradient(150deg, #2d2a27, #1b1a18 46%, #131211);
+  box-shadow: inset 0 1px #ffffff2b, inset 0 -1px #000, 0 1px 2px #000a, 0 10px 18px -8px #000c, 0 30px 46px -24px #000;
+}
+.print:nth-child(3n + 2) { --tilt: .55deg; }
+.print:nth-child(3n) { --tilt: -.25deg; }
+
+.print-face { display: block; width: 100%; cursor: zoom-in; }
+/* The picture sits in a cut mat: a dark inner edge, then a thin lit bevel. */
+.print-face > span {
+  position: relative; display: block; height: var(--print-height); overflow: hidden; container-type: size;
+  background: #0d0c0b; border-radius: 1px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #ffffff1a;
+}
+.print-face img { width: 100%; height: 100%; object-fit: cover; }
+.print-face .turned {
+  position: absolute; top: 50%; left: 50%; width: 100cqh; height: 100cqw; max-width: none; translate: -50% -50%; rotate: -90deg;
+}
+.print-face > span::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 42%, #ffffff30 50%, transparent 58%); translate: -101% 0;
+}
+.print[data-flipped="true"] .print-face img { object-fit: contain; padding: 5%; background: radial-gradient(ellipse at 50% 70%, #473b31, #131312 80%); }
+
+.print-caption { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 88px; padding: 4px 2px 4px 6px; }
+#beyond .print-caption p {
+  flex: 1; margin: 0; font: 500 clamp(21px, 1.8vw, 25px)/1.05 Caveat, cursive; color: #f1eae0; overflow-wrap: anywhere; text-wrap: balance;
+}
+.print-caption small { display: block; margin-top: 7px; font: 11.5px/1.2 "JetBrains Mono", monospace; color: #bdb3a7; }
+.print-swap { position: relative; flex: none; width: min(44%, 104px); color: #bbb; }
+.print-swap > img { width: 100%; height: 76px; object-fit: contain; padding: 8px 4px; }
+.print-swap svg { position: absolute; bottom: 4px; right: -3px; color: #e8d8bc; }
+.print[data-flipped="true"] .print-swap svg { color: var(--ink); }
+
+@media (max-width: 700px) {
+  /* Run the rail to the edges of the screen. */
+  .print-rail { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); scroll-padding: 18px; }
+}
+@media (min-width: 960px) {
+  .prints-nav { display: none; }
+  .print-rail { display: block; padding: 18px 0 8px; overflow: visible; }
+  /* Each print grows by its own shape, so a row fills the width at one height. */
+  .print-row { display: flex; gap: clamp(18px, 2vw, 26px); }
+  .print { flex: var(--ratio) 1 22px; width: auto; min-width: 0; max-width: calc(560px * var(--ratio)); }
+  .print-face > span { height: auto; aspect-ratio: var(--ratio); }
+  .print-rail > .journal-trail { display: block; margin-block: 14px 8px; }
+}
+
+/* The full-screen viewer */
+.viewer {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden;
+  background: #070707f5; color: #eee;
+}
+.viewer:focus { outline: none; }
+.viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.viewer::backdrop { background: #000c; }
+body:has(.viewer[open]) { overflow: hidden; }
+.viewer header { display: flex; align-items: center; gap: 20px; min-height: 68px; padding: 8px clamp(12px, 2.4vw, 32px); }
+.viewer-title { flex: 1; min-width: 0; font: 550 18px/1.25 Geist, sans-serif; letter-spacing: -.02em; }
+.viewer header small { display: block; margin-top: 3px; font: 13px/1.3 "JetBrains Mono", monospace; letter-spacing: 0; color: #aaa49b; }
+.viewer header > span { font: 13px/1 "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; color: #aaa49b; }
+.viewer button { cursor: pointer; }
+.viewer-close, .viewer-turn { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; }
+.viewer-close { margin-right: -12px; }
+.viewer-stage { position: relative; margin-inline: clamp(0px, 6vw, 88px); container-type: size; touch-action: pan-y pinch-zoom; }
+.viewer-stage > :is(img, video) { width: 100%; height: 100%; object-fit: contain; }
+.viewer-stage > p { display: grid; place-items: center; height: 100%; margin: 0; }
+.viewer-stage > .turned {
+  position: absolute; top: 50%; left: 50%; width: min(100cqh, 75cqw); height: min(133.333cqh, 100cqw); max-width: none; translate: -50% -50%; rotate: -90deg;
+}
+.viewer-turn { position: absolute; top: 50%; left: calc(clamp(0px, 6vw, 88px) * -.8); translate: 0 -50%; background: #1b1a18d9; font-size: 22px; }
+.viewer-turn + .viewer-turn { left: auto; right: calc(clamp(0px, 6vw, 88px) * -.8); }
+:is(.viewer-close, .viewer-turn):is(:hover, :focus-visible) { background: #34322e; }
+.viewer-strip {
+  display: flex; gap: 8px; justify-content: safe center; padding: 14px clamp(12px, 2.4vw, 32px) max(18px, env(safe-area-inset-bottom)); overflow-x: auto; scrollbar-width: none;
+}
+.viewer-strip button { position: relative; flex: none; width: 68px; height: 52px; overflow: hidden; border-radius: 3px; opacity: .5; container-type: size; }
+.viewer-strip img { width: 100%; height: 100%; object-fit: cover; }
+.viewer-strip .turned { position: absolute; top: 50%; left: 50%; width: 100cqh; height: 100cqw; max-width: none; translate: -50% -50%; rotate: -90deg; }
+.viewer-strip button:is(:hover, :focus-visible) { opacity: .85; }
+.viewer-strip button[aria-current="true"] { opacity: 1; box-shadow: 0 0 0 2px #070707, 0 0 0 3.5px var(--ink, #fff); overflow: visible; }
+.viewer-strip button[aria-current="true"] img { border-radius: 3px; }
+@media (max-width: 700px) {
+  .viewer-turn { top: auto; bottom: 8px; left: 12px; translate: none; }
+  .viewer-turn + .viewer-turn { right: 12px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .print-rail { scroll-behavior: smooth; }
+  .print, .print-swap > :is(.turn, img) { transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+  .print:is(:hover, :focus-within) { transform: translateY(-6px) rotate(calc(-1 * var(--tilt))); }
+  .print:hover .print-face > span::after { translate: 101% 0; transition: translate .8s cubic-bezier(.3, .6, .3, 1); }
+  .print-swap:is(:hover, :focus-visible) > :is(.turn, img) { transform: translateY(-5px) scale(1.12); }
+  .print[data-flipped="true"] .print-face img { animation: pop-model .42s cubic-bezier(.22, .75, .12, 1); }
+  @keyframes pop-model { from { opacity: .4; transform: perspective(530px) rotateY(22deg) scale(.8); } }
+
+  .viewer { transition: opacity .22s ease-out; }
+  @starting-style { .viewer[open] { opacity: 0; } }
+  .viewer-stage > :is(img, video) { animation: develop .3s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes develop { from { opacity: 0; scale: .985; } }
+
+  @supports (animation-timeline: view()) {
+    .print {
+      --lean: -4deg;
+      animation: settle-print linear both; animation-timeline: --roll; animation-range: entry 0% cover 30%;
+    }
+    .print:nth-child(even) { --lean: 4deg; animation-range: entry 6% cover 34%; }
+    .print:nth-child(3) { animation-range: entry 11% cover 37%; }
+    .print-swap { animation: place-model linear both; animation-timeline: --roll; animation-range: cover 12% cover 42%; }
+    @media (max-width: 959px) { .prints { view-timeline: --roll block; } }
+    @media (min-width: 960px) { .print-row { view-timeline: --roll block; } }
+    @keyframes settle-print {
+      from { translate: 0 34px; scale: .93; rotate: var(--lean); opacity: .4; }
+      to { translate: 0 0; scale: 1; rotate: var(--tilt); opacity: 1; }
+    }
+    @keyframes place-model {
+      0% { transform: translateY(15px) scale(.72); opacity: .3; }
+      82% { transform: translateY(-3px) scale(1.05); }
+      100% { transform: none; opacity: 1; }
+    }
+  }
+}

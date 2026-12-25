@@ -1948,7 +1948,8 @@
         const src = it.mode === "master" ? it.copyOf : it;
         if (n._src !== src) {
           const old = n.querySelector(".md");
-          const m = src.media.cloneNode(true);
+          // (a cloned canvas is blank, and each ID card piece is only drawn once)
+          const m = src.media.localName === "canvas" ? src.media : src.media.cloneNode(true);
           m.classList.add("md");
           if (m.localName === "img") {
             m.style.visibility = "hidden";
@@ -2397,6 +2398,27 @@
       return best;
     }
 
+    // Portfolio: the ID card is ready later than the text, so its pieces join mid-build.
+    addPieces(pieces) {
+      const tasks = new Map();
+      for (const { deps = [], ...piece } of pieces) {
+        const it = {
+          kind: "image", id: this.items.length, v: 1, rv: 0, vis: false, dx: 0, dy: 0, scale: 1, mode: "own",
+          blend: "", frame: "", radius: "0px", shadow: "", bg: "", draw: null, styled: false,
+          layer: "world", op: 1, clip: null, parentBox: null, sig: "card:" + piece.name, ...piece,
+        };
+        const task = {
+          id: this.tasks.length, y: it.y, gate: it.y, spec: { type: "image", it },
+          deps: deps.map((name) => tasks.get(name)), state: "wait", doneAt: 0, layer: "world",
+        };
+        tasks.set(piece.name, task);
+        this.items.push(it);
+        this.tasks.push(task);
+        this.waitCount++;
+        this.view.world.appendChild(this.view.makeNode(it));
+      }
+    }
+
     // work that's unlocked but unfinished (things past the frontier need scrolling, not waiting)
     backlog() {
       let n = 0;
@@ -2432,7 +2454,7 @@
         }
       }
 
-      if (!this.flocking && this.started && this.waitCount === 0) {
+      if (!this.flocking && this.started && this.waitCount === 0 && !this.hold) {
         for (const c of this.cursors)
           if (!c.task && !c.follow) {
             c.follow = true;
@@ -3568,6 +3590,93 @@
     }
   }
 
+  // ------------------------------------------------------------- the ID card
+
+  // Where the pieces sit on the card, as fractions of its width and height.
+  const CARD_PARTS = {
+    photo: [0.14, 0.115, 0.72, 0.56],
+    name: [0.08, 0.715, 0.84, 0.13],
+    details: [0.08, 0.855, 0.84, 0.09],
+  };
+
+  /**
+   * Cut the live ID card into pieces for the swarm. They are its own pixels in its own
+   * place, so the finished build and the real card line up when the overlay fades.
+   * Falls back to the still image if the 3D card isn't up.
+   */
+  function cardPieces(env) {
+    const gl = document.querySelector(".pass .idcard[data-ready] canvas.idcard__gl");
+    const still = document.querySelector(".pass-front");
+    const src = gl || (still && still.complete && still.naturalWidth ? still : null);
+    if (!src) return [];
+    const r = src.getBoundingClientRect();
+    if (r.width < 24 || !intersect(ltrb(r), { l: 0, t: 0, r: innerWidth, b: innerHeight })) return [];
+    if (gl) gl.dispatchEvent(new Event("pass-snapshot"));
+    const canvas = (w, h) => {
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(w));
+      c.height = Math.max(1, Math.round(h));
+      return c;
+    };
+    const k = Math.min(2, (gl ? src.width : src.naturalWidth) / r.width);
+    const full = canvas(r.width * k, r.height * k);
+    full.getContext("2d").drawImage(src, 0, 0, full.width, full.height);
+
+    // Find the card (the wide rows) and its strap (the narrow rows above it).
+    const pw = 160;
+    const ph = Math.max(1, Math.round((pw * r.height) / r.width));
+    const probe = canvas(pw, ph).getContext("2d", { willReadFrequently: true });
+    probe.drawImage(full, 0, 0, pw, ph);
+    const px = probe.getImageData(0, 0, pw, ph).data;
+    const rows = [];
+    for (let y = 0; y < ph; y++) {
+      let l = pw;
+      let e = -1;
+      for (let x = 0; x < pw; x++) if (px[(y * pw + x) * 4 + 3] > 100) { if (x < l) l = x; e = x + 1; }
+      if (e > l) rows.push({ y, l, r: e, w: e - l });
+    }
+    if (!rows.length) return [];
+    const widest = Math.max(...rows.map((row) => row.w));
+    const span = (list) => {
+      const l = Math.max(0, Math.min(...list.map((row) => row.l)) - 1);
+      const t = Math.max(0, list[0].y - 1);
+      const e = Math.min(pw, Math.max(...list.map((row) => row.r)) + 1);
+      const b = Math.min(ph, list[list.length - 1].y + 2);
+      const s = r.width / pw;
+      const v = r.height / ph;
+      return { x: l * s, y: t * v, w: (e - l) * s, h: (b - t) * v };
+    };
+    const card = span(rows.filter((row) => row.w > widest * 0.8));
+    if (card.w < 60 || card.h < 60) return [];
+    const strapRows = rows.filter((row) => row.w <= widest * 0.8 && (row.y * r.height) / ph < card.y + 2);
+
+    const { ox, oy, sx, sy } = env.geom();
+    const cut = (name, b, deps, key) => {
+      const media = canvas(b.w * k, b.h * k);
+      media.getContext("2d").drawImage(full, b.x * k, b.y * k, b.w * k, b.h * k, 0, 0, media.width, media.height);
+      return { name, deps, key, media, x: r.left - ox + sx + b.x, y: r.top - oy + sy + b.y, w: b.w, h: b.h };
+    };
+    const parts = Object.entries(CARD_PARTS).map(([name, [x, y, w, h]]) => [
+      name, { x: card.x + x * card.w, y: card.y + y * card.h, w: w * card.w, h: h * card.h },
+    ]);
+    const body = cut("card", card, [], 1);
+    // The bare card first: smear the photo and text away (scaling down and up works in every browser).
+    const g = body.media.getContext("2d");
+    for (const [, b] of parts) {
+      const tiny = canvas(4, 2);
+      tiny.getContext("2d").drawImage(full, b.x * k, b.y * k, b.w * k, b.h * k, 0, 0, 4, 2);
+      const box = [(b.x - card.x) * k, (b.y - card.y) * k, b.w * k, b.h * k];
+      g.drawImage(tiny, 0, 0, 4, 2, ...box);
+      g.fillStyle = "rgba(8,8,10,.45)";
+      g.fillRect(...box);
+    }
+    return [
+      ...(strapRows.length > 2 ? [cut("strap", span(strapRows), [], 0)] : []),
+      body,
+      ...parts.map(([name, b], i) => cut(name, b, ["card"], i + 2)),
+    ];
+  }
+
   // -------------------------------------------------------------------- app
 
   class App {
@@ -3643,7 +3752,7 @@
       close.title = "Skip intro (Esc)";
       close.setAttribute("aria-label", "Skip intro");
       const mark = (k) => (this.timing[k] = Math.round(performance.now() - this.t0));
-      await sleep(350);
+      await sleep(120);
       await unhidePage();
       mark("blank");
       if (this.dead) return;
@@ -3654,10 +3763,6 @@
         await Promise.race([document.fonts.ready, sleep(300)]);
       } catch (_) {}
       mark("fonts");
-      // Give the first WebGL frame a short window without blocking slow devices.
-      if (!document.querySelector(".idcard[data-ready]")) {
-        await Promise.race([new Promise(resolve => window.addEventListener("pass-ready", resolve, { once: true })), sleep(450)]);
-      }
       if (this.dead) return;
       this.view.measure();
       const shot = await shotP;
@@ -3679,12 +3784,33 @@
       // Keep the completion boundary fixed even if the visitor scrolls.
       this.engine.portfolioFrontier = this.engine.viewBot;
       this.model = model;
+      this.expectCard();
       mark("mount");
       const wait = 350 - (performance.now() - this.t0);
       if (wait > 0) await sleep(wait);
       if (this.dead) return;
       this.engine.start();
       window.dispatchEvent(new Event("portfolio-swarm-ready"));
+    }
+
+    // Start on the text at once; the card joins when its first frame is up, or as the still image.
+    expectCard() {
+      if (!document.querySelector(".pass")) return;
+      this.engine.hold = true;
+      const place = () => {
+        if (this.dead || !this.engine.hold) return;
+        this.engine.hold = false;
+        clearTimeout(this.cardTimer);
+        try {
+          this.engine.addPieces(cardPieces(this.env));
+        } catch (err) {
+          console.error("[swarm-rebuild] card", err);
+        }
+      };
+      if (document.querySelector(".pass .idcard[data-ready]")) return place();
+      window.addEventListener("pass-ready", place, { once: true });
+      (this.unbinds || (this.unbinds = [])).push(() => window.removeEventListener("pass-ready", place));
+      this.cardTimer = setTimeout(place, 2000);
     }
 
     async scan() {
@@ -3828,11 +3954,12 @@
         }
         // The extension waits for the entire document to be unlocked by scrolling.
         // For an intro, finish after the visible viewport has been rebuilt.
-        if (!this.complete && this.engine.ready && this.engine.started && this.engine.backlog() === 0) {
+        if (!this.complete && this.engine.ready && this.engine.started && !this.engine.hold && this.engine.backlog() === 0) {
           this.onComplete();
         }
         if (this.tour) this.tourStep(dt);
         if (this.engine.started) this.view.render(this.engine);
+        else this.view.renderCursors(this.engine); // the swarm gathers while the page loads
         if (!this._hudT || now - this._hudT > 200) {
           this._hudT = now;
           this.updateHud();
@@ -3902,6 +4029,7 @@
 
     destroy(reveal) {
       clearTimeout(this.finishTimer);
+      clearTimeout(this.cardTimer);
       window.dispatchEvent(new Event("portfolio-swarm-finished"));
       unhidePage();
       if (this.sfx) {
