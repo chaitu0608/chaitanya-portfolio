@@ -331,6 +331,9 @@ function ProjectList({ items }: { items: Project[] }) {
             <h4>{project.title}</h4>
             {project.event && <span className="pj-event">{project.event}</span>}
             <p>{project.summary ?? project.subtitle}</p>
+            {project.id === "swarmui" && (
+              <small>Swarm cursor engine by <a className="underline" href="https://github.com/DhvanilPatel/swarm-cursors" target="_blank" rel="noreferrer">Dhvanil Patel</a></small>
+            )}
           </div>
           <div className="pj-links">
             <Links project={project} />

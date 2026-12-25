@@ -46,6 +46,9 @@ export function NightSky() {
     const sky = canvas.current!;
     const trail = pen.current!;
     const ink = createScrollInk(trail);
+    // Only the moving star and comet use these colors. Keep the static paths out of style updates.
+    const tip = trail.querySelector<SVGGElement>(".pen-tip")!;
+    const comet = trail.querySelector<SVGGElement>(".pen-comet")!;
     const cloud = sky.previousElementSibling as HTMLElement | null;
     const imprint = document.querySelector<HTMLElement>(".pass");
     let lastColor = "";
@@ -148,7 +151,8 @@ export function NightSky() {
         lastColor = color;
         cloud?.style.setProperty("--heat", color);
         cloud?.style.setProperty("--heat-deep", `${Math.round(cr * 0.52)} ${Math.round(cg * 0.48)} ${Math.round(cb * 0.5)}`);
-        trail.style.setProperty("--heat", color);
+        tip.style.setProperty("--heat", color);
+        comet.style.setProperty("--heat", color);
       }
       // The hero's contours only need the colour while the hero can be seen.
       if (y < heroReach) setVar(imprint, "--heat", color);
@@ -158,7 +162,7 @@ export function NightSky() {
       lastTime = time;
       speed = motion.matches ? 0 : Math.max(velocity, speed * Math.exp(-dt / 135));
       if (!motion.matches) {
-        setVar(trail, "--spark", speed.toFixed(2));
+        setVar(tip, "--spark", speed.toFixed(2));
       }
       if (!motion.matches) {
         const target = progress * range;

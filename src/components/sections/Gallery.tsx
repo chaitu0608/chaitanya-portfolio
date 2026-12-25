@@ -66,6 +66,8 @@ export function Gallery({ photos, label, limit = 4, insights = false, prints = f
 
   useEffect(() => {
     if (index < 0) return;
+    // Wait for the close button to mount so native dialog focus lands on it.
+    if (!dialog.current?.open) dialog.current?.showModal();
     strip.current?.children[index]?.scrollIntoView({ inline: "center", block: "nearest" });
     // Have the next photo ready before it's asked for.
     const next = items[(index + 1) % items.length];
@@ -90,7 +92,6 @@ export function Gallery({ photos, label, limit = 4, insights = false, prints = f
   const open = (photo: Photo, model = false) => {
     setShowModel(model);
     setSelected(photo);
-    dialog.current?.showModal();
   };
   const show = (next: number) => {
     setShowModel(false);
@@ -194,6 +195,18 @@ export function Gallery({ photos, label, limit = 4, insights = false, prints = f
 function Print({ photo, open, onError }: {
   photo: Photo; open: (photo: Photo, model: boolean) => void; onError: () => void;
 }) {
+  const print = useRef<HTMLDivElement>(null);
+  const [nearby, setNearby] = useState(() => innerWidth >= 960);
+  useEffect(() => {
+    if (nearby) return;
+    // Native lazy loading can fetch the entire horizontal rail. Keep one swipe ready.
+    const node = print.current!;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setNearby(true);
+    }, { root: node.closest(".print-rail"), rootMargin: "0px 45%" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [nearby]);
   const [flipped, setFlipped] = useState(false);
   const [missing, setMissing] = useState(false);
   const miniature = missing ? undefined : photo.miniature;
@@ -201,7 +214,7 @@ function Print({ photo, open, onError }: {
   const back = flipped ? source(photo, false) : miniature;
   const [caption, date] = photo.caption.split(" · ");
   return (
-    <div className="print" data-flipped={flipped} style={{ "--ratio": shape(photo) } as CSSProperties}>
+    <div ref={print} className="print" data-flipped={flipped} style={{ "--ratio": shape(photo) } as CSSProperties}>
       <button type="button" className="print-face" aria-label={`Enlarge ${photo.caption}`} onClick={() => open(photo, flipped)}
         onKeyDown={event => {
           if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -210,14 +223,14 @@ function Print({ photo, open, onError }: {
           faces[faces.indexOf(event.currentTarget) + (event.key === "ArrowRight" ? 1 : -1)]?.focus();
         }}>
         <span>
-          <MediaImage key={front} pixels={flipped ? 640 : printPixels(photo)} src={front} alt="" loading="lazy" decoding="async"
+          {nearby && <MediaImage key={front} pixels={flipped ? 640 : printPixels(photo)} src={front} alt="" loading="lazy" decoding="async"
             className={photo.landscape && !flipped ? "turned" : undefined}
             style={{ objectPosition: photo.position }}
             onError={() => {
               if (!flipped) return onError();
               setFlipped(false);
               setMissing(true);
-            }} />
+            }} />}
         </span>
       </button>
       <div className="print-caption">
@@ -226,7 +239,7 @@ function Print({ photo, open, onError }: {
           aria-label={`${flipped ? "Show photo" : "Show miniature"} — ${photo.caption}`} title={flipped ? "Show photo" : "Show miniature"}>
           {flipped
             ? <MediaImage pixels={printPixels(photo)} src={back} alt="" width="92" height="69" loading="lazy" decoding="async" />
-            : <Turn name={back.replace(/^.*still-|\.webp$/g, "")} onError={() => setMissing(true)} />}
+            : nearby && <Turn name={back.replace(/^.*still-|\.webp$/g, "")} onError={() => setMissing(true)} />}
           <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 8a7 7 0 0 1 13-2l1 2m-4-1 4 1 1-4M17 12a7 7 0 0 1-13 2l-1-2m4 1-4-1-1 4" />
           </svg>

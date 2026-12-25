@@ -178,7 +178,7 @@ const SKILL_ICON_MAP: Record<string, SimpleIcon | IconDef> = {
   ...CUSTOM_ICONS,
 };
 
-export function getSkillIcon(skillName: string): IconDef | undefined {
+function getSkillIcon(skillName: string): IconDef | undefined {
   return SKILL_ICON_MAP[skillName];
 }
 

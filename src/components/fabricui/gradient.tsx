@@ -10,7 +10,7 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect
 export type GradientVariant = "glass" | "silk" | "fluted" | "weave" | "beam" | "thermal" | "mesh";
 
 /** Ready-made colours for `colors`, deep to light. Blue is the default. */
-export const GRADIENT_COLORS = {
+const GRADIENT_COLORS = {
   blue: ["#0b2a5e", "#2f74d6", "#bfe0ff"],
   violet: ["#2a0b5e", "#7b45e6", "#e2ccff"],
   rose: ["#4a0626", "#e0457b", "#ffd0e2"],

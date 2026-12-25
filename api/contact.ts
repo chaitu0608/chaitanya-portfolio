@@ -36,7 +36,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
 
   // A form on another page can post text/plain without a preflight; only accept JSON.
-  if (!req.headers["content-type"]?.startsWith("application/json")) {
+  if (req.headers["content-type"]?.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
     return res.status(415).json({ error: "Unsupported content type" });
   }
 

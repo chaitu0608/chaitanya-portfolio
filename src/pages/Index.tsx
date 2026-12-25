@@ -108,7 +108,7 @@ function Footer() {
   const [visits, setVisits] = useState<number>();
   useEffect(() => {
     // The dev server has no /api. In production the endpoint decides which domains count.
-    if (import.meta.env.DEV) return;
+    if (import.meta.env.DEV || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) return;
     const timer = window.setTimeout(async () => {
       try {
         const response = await fetch("/api/visitors", { method: "POST" });

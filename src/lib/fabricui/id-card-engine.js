@@ -57,6 +57,12 @@ export function createIdCard(stage, opts = {}) {
   const on = (target, type, fn, o = {}) => target.addEventListener(type, fn, { ...o, signal: ac.signal });
 
   const canvas = document.createElement('canvas');
+  // WebGL2RenderingContext can exist even when the browser blocks context creation.
+  const context = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'high-performance' });
+  if (!context) {
+    opts.onUnavailable?.();
+    return { ready: false, setText() {}, setZoom() {}, destroy() {} };
+  }
   canvas.className = 'idcard__gl';
   canvas.setAttribute('aria-hidden', 'true');
   stage.appendChild(canvas);
@@ -67,7 +73,7 @@ export function createIdCard(stage, opts = {}) {
   /*  Renderer / scene                                                   */
   /* ------------------------------------------------------------------ */
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   renderer.setClearColor(0x000000, 0);   // see-through: the card sits on the page, like every other component
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(view.w, view.h, false);
