@@ -55,7 +55,7 @@ export function cursorSpin(stage: HTMLElement, name: string, handOver: () => voi
     }
   }
   function run() { if (!frame) { last ||= performance.now(); frame = requestAnimationFrame(step); } }
-  function grab(e: PointerEvent) { x = e.clientX; held = true; last = performance.now(); load(); show(); }
+  function grab(e: PointerEvent) { x = e.clientX; held = true; last = performance.now(); }
   function free() {
     if (!held) return;
     held = false;
@@ -75,6 +75,7 @@ export function cursorSpin(stage: HTMLElement, name: string, handOver: () => voi
       if (Math.abs(e.clientX - start) < (e.pointerType === "mouse" ? 3 : 7)) return;
       moved = true;
       stage.setPointerCapture(e.pointerId);
+      load();
     }
     turn(e.clientX - x);
     x = e.clientX;
@@ -85,6 +86,7 @@ export function cursorSpin(stage: HTMLElement, name: string, handOver: () => voi
     start = e.clientX;
     grab(e);
   };
+  const lost = (event: PointerEvent) => { if (event.target === stage) free(); };
   const leave = () => { if (!moved) free(); };
   const drag = (e: Event) => e.preventDefault(); // the browser would lift the picture off the page
   // A hand that turned the object didn't mean to press what it sits on.
@@ -95,6 +97,7 @@ export function cursorSpin(stage: HTMLElement, name: string, handOver: () => voi
   stage.addEventListener("pointerdown", down);
   stage.addEventListener("pointerup", free);
   stage.addEventListener("pointercancel", free);
+  stage.addEventListener("lostpointercapture", lost);
   stage.addEventListener("click", click, true);
   return () => {
     cancelAnimationFrame(frame);
@@ -106,6 +109,7 @@ export function cursorSpin(stage: HTMLElement, name: string, handOver: () => voi
     stage.removeEventListener("pointerdown", down);
     stage.removeEventListener("pointerup", free);
     stage.removeEventListener("pointercancel", free);
+    stage.removeEventListener("lostpointercapture", lost);
     stage.removeEventListener("click", click, true);
   };
 }

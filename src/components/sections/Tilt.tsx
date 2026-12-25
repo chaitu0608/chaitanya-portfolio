@@ -10,10 +10,10 @@ export function Tilt({ className = "", children }: { className?: string; childre
   const rest = (event: PointerEvent<HTMLElement>) => { from.current = null; lean(event.currentTarget, 0, 0); };
   return (
     <span className={`tilt ${className}`}
-      onPointerDown={event => { moved.current = false; if (!event.button) from.current = { x: event.clientX, y: event.clientY }; }}
+      onPointerDown={event => { moved.current = false; if (event.isPrimary && !event.button) from.current = { x: event.clientX, y: event.clientY }; }}
       onPointerMove={event => {
         const start = from.current;
-        if (!start) return;
+        if (!start || !event.isPrimary) return;
         const x = event.clientX - start.x, y = event.clientY - start.y;
         if (!moved.current) {
           if (Math.hypot(x, y) < 4) return;
@@ -22,7 +22,7 @@ export function Tilt({ className = "", children }: { className?: string; childre
         }
         lean(event.currentTarget, x, y);
       }}
-      onPointerUp={rest} onPointerCancel={rest} onPointerLeave={event => { if (!moved.current) rest(event); }}
+      onPointerUp={rest} onPointerCancel={rest} onLostPointerCapture={event => { if (event.target === event.currentTarget) rest(event); }} onPointerLeave={event => { if (!moved.current) rest(event); }}
       onDragStart={event => event.preventDefault()}
       onClickCapture={event => { if (moved.current) { event.preventDefault(); event.stopPropagation(); moved.current = false; } }}>
       {children}
