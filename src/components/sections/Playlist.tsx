@@ -48,7 +48,7 @@ export function Playlist() {
         <div className="playlist-embed">
           {!shown && <img src={cover} width="144" height="144" loading="lazy" alt="" />}
           {load && <iframe title="chaitu101 on Apple Music" src={page.replace("music.", "embed.music.") + "?theme=dark"}
-            onLoad={() => setShown(true)} data-shown={shown || undefined}
+            onLoad={() => window.setTimeout(() => setShown(true), 4200)} data-shown={shown || undefined}
             allow="autoplay *; encrypted-media *; clipboard-write"
             sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation" />}
         </div>
