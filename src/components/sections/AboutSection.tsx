@@ -1,3 +1,4 @@
+import { Tilt } from "./Tilt";
 import { MediaImage } from "@/components/MediaImage";
 import { LinkMark } from "@/components/sections/LinkMark";
 import { useEffect, useRef, useState } from "react";
@@ -10,7 +11,7 @@ import xLogo from "simple-icons/icons/x.svg";
 
 const profileIcons = [
   {
-    icon: <span aria-hidden="true" style={{ maskImage: `url(${githubLogo})` }} />,
+    icon: <span aria-hidden="true" style={{ maskImage: `url("${githubLogo}")` }} />,
   },
   {
     icon: (
@@ -23,7 +24,7 @@ const profileIcons = [
     ),
   },
   {
-    icon: <span aria-hidden="true" style={{ maskImage: `url(${xLogo})` }} />,
+    icon: <span aria-hidden="true" style={{ maskImage: `url("${xLogo}")` }} />,
   },
 ] as const;
 
@@ -83,7 +84,16 @@ export function AboutSection() {
       <ChapterHeading title={headings.about} index={0} />
       <div className="xp-group about-profile">
         <div className="about-label">
-          <MediaImage pixels={160} src="/avatar.png" width="76" height="76" alt="" loading="lazy" className="about-avatar rounded-full" />
+          <Tilt className="about-avatar">
+            <span className="avatar-disc" aria-hidden="true">
+              <MediaImage pixels={160} src="/avatar.png" width="76" height="76" alt="" loading="lazy" draggable={false} />
+              <svg viewBox="0 0 100 100" fill="none" stroke="currentColor">
+                <circle cx="50" cy="50" r="46" opacity=".45" />
+                <circle cx="50" cy="50" r="49" pathLength="60" strokeDasharray=".25 .75" opacity=".65" />
+                <path d="M82 9q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Z" fill="currentColor" stroke="none" />
+              </svg>
+            </span>
+          </Tilt>
           <span>Chaitanya Dhamdhere</span>
           <small>Computer Engineering · KJSCE</small>
         </div>

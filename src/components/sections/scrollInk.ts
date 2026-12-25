@@ -51,12 +51,32 @@ function measureStops(range: number) {
 
 export function createScrollInk(svg: SVGSVGElement) {
   const group = svg.querySelector("g")!;
+  const defs = svg.querySelector("defs")!;
+  const comet = Array.from(svg.querySelectorAll<SVGPathElement>(".pen-comet path"));
   const tip = svg.querySelector<SVGGElement>(".pen-tip")!;
   const orbit = svg.querySelector<SVGGElement>(".pen-orbit")!;
   const segments: { path: SVGPathElement; start: number; end: number; length: number; progress: number }[] = [];
-  let previous = -1;
+  let previous = "";
+  let lit: SVGPathElement | undefined;
   let lastLayout = "";
   let lastRange = 0;
+
+  /** Ink that turns from one section's colour into the next along the way. */
+  function blend(from: Stop, to: Stop) {
+    if (from.color === to.color) return to.color;
+    const gradient = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient");
+    gradient.id = `ink-${defs.childElementCount}`;
+    gradient.setAttribute("gradientUnits", "userSpaceOnUse");
+    for (const [name, value] of Object.entries({ x1: 0, y1: from.y, x2: 0, y2: to.y })) gradient.setAttribute(name, String(value));
+    [from.color, to.color].forEach((color, i) => {
+      const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+      stop.setAttribute("offset", String(i));
+      stop.setAttribute("stop-color", color);
+      gradient.append(stop);
+    });
+    defs.append(gradient);
+    return `url(#${gradient.id})`;
+  }
 
   function add(d: string, start: number, end: number, color: string, width: number, opacity: number) {
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -77,21 +97,24 @@ export function createScrollInk(svg: SVGSVGElement) {
     lastRange = range;
     group.replaceChildren();
     segments.length = 0;
-    previous = -1;
+    previous = "";
+    lit = undefined;
+    defs.replaceChildren();
     const margin = Math.max(7, Math.min(...stops.map(stop => stop.x)) * .55);
     let end = 0;
-    stops.forEach(({ x, right, y, width, color, at, role }, i) => {
+    stops.forEach((stop, i) => {
+      const { x, right, y, width, color, at, role } = stop;
       const before = stops[i - 1];
       const after = stops[i + 1];
       const start = before ? at - Math.min(92, (at - before.at) * .34) : 0;
       if (before && role) {
         const mid = (before.y + y) / 2;
         add(`M${before.right} ${before.y} C${before.right} ${mid} ${x} ${mid} ${x} ${y}`,
-          end, start, color, 1.4, .55);
+          end, start, blend(before, stop), 1.4, .55);
       } else if (before?.role) {
         const bend = (y - before.y) * .42;
         add(`M${before.right} ${before.y} C${before.right} ${before.y + bend} ${margin} ${y - bend} ${x} ${y}`,
-          end, start, color, 1.3, .4);
+          end, start, blend(before, stop), 1.3, .45);
       } else if (before) {
         const gap = y - before.y;
         const bend = Math.min(85, gap * .44);
@@ -105,7 +128,7 @@ export function createScrollInk(svg: SVGSVGElement) {
           : `L${rail} ${y - bend}`;
         add(`M${before.right} ${before.y} C${before.right + 22} ${before.y + bend} ${rail} ${before.y + bend * .3} ${rail} ${before.y + bend}
           ${arc} Q${rail} ${y} ${x} ${y}`,
-          end, start, color, 1.15, .31);
+          end, start, blend(before, stop), 1.3, .42);
       }
       end = after ? at + Math.min(92, (after.at - at) * .34) : range;
       if (role) {
@@ -122,13 +145,15 @@ export function createScrollInk(svg: SVGSVGElement) {
     for (const segment of segments) segment.length = segment.path.getTotalLength();
   }
 
-  function draw(position: number) {
-    if (position === previous || !segments.length) return;
-    previous = position;
+  /** Draws the ink up to `position` on a page scrolled to `scrolled`. */
+  function draw(position: number, scrolled = position) {
+    const key = `${position} ${scrolled}`;
+    if (key === previous || !segments.length) return;
+    previous = key;
     const active = segments.find(s => s.start <= position && position <= s.end && s.end > s.start);
     const point = active?.path.getPointAtLength(active.length * (position - active.start) / (active.end - active.start));
     tip.style.visibility = !point || position < 2 ? "hidden" : "visible";
-    group.setAttribute("transform", `translate(0 ${-position})`);
+    group.setAttribute("transform", `translate(0 ${-scrolled})`);
     for (const segment of segments) {
       const { path, start, end } = segment;
       const t = Math.min(1, Math.max(0, (position - start) / Math.max(.001, end - start)));
@@ -138,9 +163,23 @@ export function createScrollInk(svg: SVGSVGElement) {
         path.style.visibility = t ? "visible" : "hidden";
       }
     }
-    if (point) {
+    for (const tail of comet) tail.style.visibility = tip.style.visibility;
+    if (active && point) {
+      // The freshest ink glows, in a tail that fades behind the star.
+      const t = (position - active.start) / (active.end - active.start);
+      comet.forEach((tail, i) => {
+        if (lit !== active.path) {
+          tail.setAttribute("d", active.path.getAttribute("d")!);
+          tail.setAttribute("pathLength", "1");
+        }
+        const reach = Math.min(t, [150, 80, 30][i] / active.length);
+        tail.setAttribute("stroke-dasharray", `${reach} 2`);
+        tail.setAttribute("stroke-dashoffset", String(reach - t));
+        tail.setAttribute("transform", `translate(0 ${-scrolled})`);
+      });
+      lit = active.path;
       orbit.setAttribute("transform", `rotate(${position * .35})`);
-      tip.setAttribute("transform", `translate(${point.x} ${point.y - position})`);
+      tip.setAttribute("transform", `translate(${point.x} ${point.y - scrolled})`);
     }
   }
   return { measure, draw };

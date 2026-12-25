@@ -1,4 +1,5 @@
-import { lightGraphics } from "@/lib/graphics";
+import { swarmAllowed } from "@/lib/graphics";
+import { REPLAY_SWARM } from "@/lib/swarm";
 import { useEffect, useRef, useState } from "react";
 
 const SCRIPT_ID = "portfolio-original-swarm";
@@ -23,12 +24,18 @@ function shouldPlayIntro() {
     (location.hash && location.hash !== "#hero")
   )
     return false;
-  return !lightGraphics;
+  return swarmAllowed;
 }
 
 export function SwarmIntro() {
   const [visible, setVisible] = useState(shouldPlayIntro);
   const hostRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const replay = () => setVisible(true);
+    window.addEventListener(REPLAY_SWARM, replay);
+    return () => window.removeEventListener(REPLAY_SWARM, replay);
+  }, []);
 
   useEffect(() => {
     if (!visible) return;
@@ -125,7 +132,7 @@ export function SwarmIntro() {
     startFrame = window.requestAnimationFrame(() => {
       script = document.createElement("script");
       script.id = SCRIPT_ID;
-      script.src = "/vendor/swarm-rebuild-site.js?v=11";
+      script.src = "/vendor/swarm-rebuild-site.js?v=12";
       script.async = true;
       script.onerror = onScriptError;
       document.body.appendChild(script);

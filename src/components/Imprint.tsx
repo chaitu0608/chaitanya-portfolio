@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import { useInView } from "motion/react";
 import { TopographyBackground } from "@/components/animate-ui/backgrounds/topography";
 
 export function Imprint() {
   const ref = useRef<HTMLDivElement>(null);
+  const visible = useInView(ref);
   const [busy, setBusy] = useState(() => Boolean((window as Window & { __portfolioIntroPreparing?: boolean }).__portfolioIntroPreparing));
   useEffect(() => {
+    if (!visible) return;
     const background = ref.current?.querySelector<HTMLElement>('[data-slot="topography-background"]');
     const host = ref.current?.parentElement;
     if (!background || !host) return;
@@ -53,7 +56,7 @@ export function Imprint() {
       host.removeEventListener("pointerdown", forward);
       host.removeEventListener("pointerleave", forward);
     };
-  }, []);
+  }, [visible]);
   return <div ref={ref} aria-hidden="true" className="imprint imprint-topography" data-swarm-exclude="">
     <TopographyBackground className="topography-field" levels={16} speed={0.6} scale={1} peak={1} transition={{ stiffness: 175, damping: 27 }} paused={busy} interactive />
   </div>;

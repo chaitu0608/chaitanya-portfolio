@@ -1,4 +1,4 @@
-import { MediaImage } from "@/components/MediaImage";
+import { Turn } from "./Turn";
 import { HeatMap } from "../HeatMap";
 import { Fragment, useRef } from "react";
 import { useInView, useReducedMotion } from "motion/react";
@@ -43,13 +43,12 @@ export function ChapterHeading({ title, index }: {
   title: readonly [string, string]; index: number;
 }) {
   const points = paths[index];
-  const model = ["headset", null, "disks", null, "camera", "mail"][index];
+  const model = ["delhi", null, "disks", null, "camera", "mail"][index];
   return (
     <header>
       <h2><Reveal text={title[0]} /> <Sketch>{title[1]}</Sketch></h2>
       {model ? (
-        <MediaImage pixels={208} className="chapter-model" src={`/studio/mini-${model}.webp`}
-          width="320" height="300" loading="lazy" decoding="async" alt="" />
+        <Turn name={model} className="chapter-model" />
       ) : <span className="chapter-route" aria-hidden="true">
         <svg viewBox="0 0 112 32" fill="none">
           <polyline points={points.map((y, i) => `${6 + i * 20},${y}`).join(" ")}

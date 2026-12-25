@@ -9,5 +9,6 @@ export function imageUrl(src: string, width: number) {
   if (src?.startsWith("/projects/") && src.endsWith(".svg")) return url;
   // Keep curated transformations, GitHub previews and video posters intact.
   if (!url?.startsWith(base) || !/^v\d+\//.test(url.slice(base.length))) return url;
-  return base + "f_auto,q_auto:good,c_limit,w_" + width + "/" + url.slice(base.length);
+  // Photos and screenshots go soft at the standard quality. Icons don't.
+  return base + "f_auto,q_auto:" + (width > 400 ? "best" : "good") + ",c_limit,w_" + width + "/" + url.slice(base.length);
 }

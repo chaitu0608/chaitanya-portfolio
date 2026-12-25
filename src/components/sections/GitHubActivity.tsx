@@ -1,5 +1,6 @@
 import { LinkMark } from "@/components/sections/LinkMark";
 import { ActivityModel } from "./SectionMiniatures";
+import { Tilt } from "./Tilt";
 import { headings } from "@/data/editorial";
 import { useEffect, useRef, useState } from "react";
 import { Reveal, Sketch } from "./Sketch";
@@ -64,13 +65,27 @@ export function GitHubActivity() {
   const weeks = Math.ceil((days.length + offset) / 7);
   const activeDays = days.filter(day => day.count > 0).length;
   const hasRepos = days.some(day => repos.has(day.date));
+  // Hold the calendar's exact space while it loads, so nothing below it moves.
+  const loading = !days.length && !unavailable;
   return (
     <div ref={ref} className="activity-log">
       <div className="activity-heading">
-        <h3>{days.length > 0 && <ActivityModel days={days} />}<span><Reveal text={headings.activity[0]} /> <Sketch>{headings.activity[1]}</Sketch></span></h3>
+        <h3>{loading ? <svg className="section-model" viewBox="0 0 120 100" aria-hidden="true" /> : days.length > 0 && <Tilt><ActivityModel days={days} /></Tilt>}<span><Reveal text={headings.activity[0]} /> <Sketch>{headings.activity[1]}</Sketch></span></h3>
         {unavailable && <a className="bracket-link" href="https://github.com/chaitu0608?tab=overview">View activity on GitHub<LinkMark /></a>}
         {!!days.length && <span>{total.toLocaleString()} contributions · {activeDays} active days</span>}
+        {loading && <span aria-hidden="true" style={{ visibility: "hidden" }}>1,000 contributions · 100 active days</span>}
       </div>
+      {loading && (
+        <div aria-hidden="true" style={{ visibility: "hidden" }}>
+          <div className="activity-weeks" style={{ gridTemplateColumns: "repeat(53, minmax(0, 1fr))" }}>
+            {[2, 3, 4, 5, 6, 7, 8].map(row => <button key={row} type="button" disabled style={{ gridColumn: 1, gridRow: row }} />)}
+          </div>
+          <div className="activity-footer">
+            <span>Past year</span>
+            <div className="activity-key">Less <i /><i /><i /><i /><i /> More</div>
+          </div>
+        </div>
+      )}
       {days.length > 0 && (
         <>
           <div className="activity-weeks" role="group" aria-label="Daily contributions"

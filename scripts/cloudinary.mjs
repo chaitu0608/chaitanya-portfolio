@@ -17,9 +17,9 @@ const paths = [
   "/id-photo.jpg", "/avatar.png", "/verifyr-preview.png",
   "/logos/oviguide.jpeg", "/logos/fresh-at-home.svg", "/logos/kjsce.svg",
   ...names("projects", "jpg", "countersign ensure fresh-at-home marg nigrani spend stack vocal vouch"),
-  ...names("projects", "svg", "argus aurafit clinqy forescale friday gemini-tooling go-agent-harness jobpilot journalmate proofgraph reprove signet swarmui tensorwitness"),
+  ...names("sites", "avif", "fresh-at-home whynot"),
   ...names("journal", "jpg", "classmates codecell delhi devfest-mumbai dinner ethglobal lunch market mountain new-delhi stage strawberries workbench"),
-  ...names("studio", "webp", "codecell mini-badge mini-bench mini-cafe mini-camera mini-campus mini-class mini-delhi mini-delivery mini-devfest mini-dinner mini-disks mini-eth mini-headset mini-hirex mini-jio mini-mail mini-mango mini-mountain mini-ovi mini-stage mini-whynot"),
+  ...names("studio", "webp", "still-badge still-bench still-cafe still-codepass still-dinner still-eth still-indiagate still-mic still-mountain still-neon"),
 ];
 const sha = data => createHash("sha256").update(data).digest("hex");
 const files = await Promise.all(paths.map(async path => {

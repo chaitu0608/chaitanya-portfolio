@@ -59,38 +59,46 @@ export const stories: Record<string, Story> = {
   },
 };
 
+const moments: Photo[] = [
+  { src: "/journal/mountain.jpg", ratio: 3 / 4, miniature: "/studio/still-mountain.webp", caption: "mountain love", position: "center 54%" },
+  { src: "/journal/lunch.jpg", miniature: "/studio/still-cafe.webp", caption: "my fav" },
+  { src: "/journal/dinner.jpg", ratio: 3 / 4, miniature: "/studio/still-dinner.webp", caption: "the h gang" },
+];
+
 export const personal = {
   intro: "Mostly powered by weekend football, long swims, and any decent excuse to leave the city for the hills. Everything else comes second to a slow evening with friends and family.",
   fruit: {
     title: "Mangoes and strawberries",
+    site: "Fresh@Home",
     url: "https://chaitanya-fruit-next.vercel.app/",
+    preview: "/sites/fresh-at-home.avif",
     note: "I’ve spent time on the commercial side of the F&V industry, handling B2B wholesale operations alongside perishable imports and exports.",
     photos: [
       { src: "/journal/strawberries.jpg", caption: "Fresh off the plant" },
-      { src: "/journal/market.jpg", caption: "At the market" },
-      { ...albumPhoto(5), caption: "Mango season" },
+      { src: "/journal/market.jpg", ratio: 3 / 4, caption: "At the market" },
+      { ...albumPhoto(5), ratio: 464 / 832, caption: "Mango season" },
     ],
   },
   experiment: {
     title: "WhyNot Technologies",
+    site: "WhyNot Technologies",
     url: "https://whynot-technologies-mu.vercel.app/",
+    preview: "/sites/whynot.avif",
     note: "Two KJSCE engineers building useful digital products — and caring about every detail that makes them work.",
   },
   journal: {
     title: "From my camera roll",
+    // How many prints share each row on wide screens.
+    rows: [3, 2, 3, 2],
     photos: [
-      { src: "/journal/devfest-mumbai.jpg", ratio: 1280 / 823, miniature: "/studio/mini-devfest.webp", caption: "DevFest Mumbai · 2024" },
-      { src: "/journal/delhi.jpg", ratio: 16 / 9, miniature: "/studio/mini-delhi.webp", caption: "ETHGlobal New Delhi · 2025" },
-      { src: "/journal/ethglobal.jpg", miniature: "/studio/mini-eth.webp", caption: "ETHGlobal Mumbai · 2026" },
-      { src: "/journal/stage.jpg", ratio: 600 / 293, miniature: "/studio/mini-stage.webp", caption: "Coffee with CodeCell · ’24 & ’25" },
-      { src: "/journal/classmates.jpg", miniature: "/studio/mini-campus.webp", caption: "CodeCell family · KJSCE" },
-      { src: "/journal/workbench.jpg", landscape: true, miniature: "/studio/mini-bench.webp", caption: "At the workbench · 2025" },
-      { src: "/journal/new-delhi.jpg", ratio: 3 / 4, miniature: "/studio/mini-badge.webp", caption: "ETHGlobal New Delhi · 2025" },
+      ...moments,
+      { src: "/journal/devfest-mumbai.jpg", ratio: 1280 / 823, miniature: "/studio/still-neon.webp", caption: "DevFest Mumbai · 2024" },
+      { src: "/journal/delhi.jpg", ratio: 16 / 9, miniature: "/studio/still-indiagate.webp", caption: "ETHGlobal New Delhi · 2025" },
+      { src: "/journal/ethglobal.jpg", miniature: "/studio/still-eth.webp", caption: "ETHGlobal Mumbai · 2026" },
+      { src: "/journal/new-delhi.jpg", ratio: 3 / 4, miniature: "/studio/still-badge.webp", caption: "ETHGlobal New Delhi · 2025" },
+      { src: "/journal/workbench.jpg", landscape: true, miniature: "/studio/still-bench.webp", caption: "At the workbench · 2025" },
+      { src: "/journal/stage.jpg", ratio: 600 / 293, miniature: "/studio/still-mic.webp", caption: "Coffee with CodeCell · ’24 & ’25" },
+      { src: "/journal/classmates.jpg", miniature: "/studio/still-codepass.webp", caption: "CodeCell family · KJSCE" },
     ],
   },
 };
-export const moments: Photo[] = [
-  { src: "/journal/mountain.jpg", ratio: 3 / 4, miniature: "/studio/mini-mountain.webp", caption: "mountain love", position: "center 54%" },
-  { src: "/journal/lunch.jpg", miniature: "/studio/mini-cafe.webp", caption: "my fav" },
-  { src: "/journal/dinner.jpg", ratio: 3 / 4, miniature: "/studio/mini-dinner.webp", caption: "the h gang" },
-];

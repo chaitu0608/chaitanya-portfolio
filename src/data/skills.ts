@@ -5,6 +5,11 @@ export interface SkillCategory {
   skills: string[];
 }
 
+/** Tools without a logo. The rest keep a space for theirs while the icons load. */
+export const skillsWithoutIcon = new Set([
+  "Gemini", "Ollama", "LightGBM", "MiniLM", "NetworkX", "TreeSHAP", "Go", "S3", "GitHub Actions",
+]);
+
 export const skillCategories: SkillCategory[] = [
   {
     id: "frontend",

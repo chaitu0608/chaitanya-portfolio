@@ -20,6 +20,8 @@ import { memo, useEffect, useState } from "react";
 import { CommandMenu } from "@/components/fabricui/command";
 import { TooltipProvider } from "@/components/fabricui/tooltip";
 import { getResumePath } from "@/lib/resume";
+import { swarmAllowed } from "@/lib/graphics";
+import { replaySwarm } from "@/lib/swarm";
 
 const sections = [
   { id: "about", label: "About" },
@@ -31,6 +33,9 @@ const sections = [
 ];
 const groups = [
   { name: "Navigate", items: [{ id: "hero", label: "Home" }, ...sections] },
+  ...(swarmAllowed
+    ? [{ name: "Play", items: [{ id: "swarm", label: "Replay the swarm intro", words: "cursors rebuild animation swarmui" }] }]
+    : []),
 ];
 
 const ids = groups[0].items.map((item) => item.id);
@@ -54,7 +59,8 @@ function Navbar({ active }: { active: string }) {
           groups={groups}
           triggerLabel="menu"
           onRun={({ id }) => {
-            window.location.hash = id;
+            if (id === "swarm") replaySwarm();
+            else window.location.hash = id;
           }}
         />
         <a className="nav-action" href="#contact">Say hi</a>
@@ -98,46 +104,15 @@ function Hero() {
   );
 }
 
-// The Apple Music playlist is switched off for now; set this to true to bring it back.
-const SHOW_MUSIC = false;
-
-function MusicPill() {
-  const [open, setOpen] = useState(false);
-  return (
-    <aside className="music fixed z-40 flex flex-col items-end gap-2" data-open={open}>
-      {open && (
-        <iframe
-          title="chaitu101 on Apple Music"
-          allow="encrypted-media"
-          src="https://embed.music.apple.com/in/playlist/chaitu101/pl.u-AkAm81pUx87R2zE?theme=dark"
-        />
-      )}
-      <button
-        type="button"
-        className="music-toggle"
-        aria-label={open ? "Close the chaitu101 playlist" : "Open the chaitu101 playlist on Apple Music"}
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        <span className="music-bars" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span>{open ? "close" : "chaitu101"}</span>
-      </button>
-    </aside>
-  );
-}
-
 function Footer() {
-  const [visitors, setVisitors] = useState<number>();
+  const [visits, setVisits] = useState<number>();
   useEffect(() => {
-    if (!["www.cdhamdhere.xyz", "cdhamdhere.xyz"].includes(location.hostname)) return;
+    // The dev server has no /api. In production the endpoint decides which domains count.
+    if (import.meta.env.DEV || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) return;
     const timer = window.setTimeout(async () => {
       try {
         const response = await fetch("/api/visitors", { method: "POST" });
-        if (response.ok) setVisitors((await response.json()).count);
+        if (response.ok) setVisits((await response.json()).count);
       } catch {
         // The footer stays usable offline.
       }
@@ -150,9 +125,9 @@ function Footer() {
       <div className="foot mx-auto max-w-6xl">
         <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span>Made with ❤️ by Chaitanya</span>
-          {visitors !== undefined && (
-            <span className="tabular-nums" title="Approximate total since launch, counted once per browser">
-              {visitors.toLocaleString("en-IN")} {visitors === 1 ? "visitor" : "visitors"}
+          {visits !== undefined && (
+            <span className="tabular-nums" title="Total since launch. Coming back after 30 minutes counts as a new visit.">
+              {visits.toLocaleString("en-IN")} total {visits === 1 ? "visit" : "visits"}
             </span>
           )}
         </span>
@@ -196,7 +171,6 @@ export default function Index() {
         <Chapters />
       </main>
       <Footer />
-      {SHOW_MUSIC && <MusicPill />}
       <Friday />
       <Toaster />
     </TooltipProvider>

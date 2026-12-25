@@ -23,6 +23,8 @@ export type IdCardProps = Omit<React.HTMLAttributes<HTMLDivElement>, "children">
   member?: string;
   /** What it gets you into, bottom right. */
   access?: string;
+  /** "music" prints a playlist pass: cover, title, its own dyes. It rests whenever it hangs still. Default: the ID card. */
+  look?: "music";
   /** Scroll (or pinch) over the card to get close to the weave; zoomed all the way out, scrolling on moves the page. Off, the wheel always scrolls the page. Default on. */
   zoom?: boolean;
   /** It drops in on its strap and the strap catches it. Off, it's already hanging there. Default on. */
@@ -53,6 +55,7 @@ export function IdCard({
   year = CARD_TEXT.year,
   member = CARD_TEXT.member,
   access = CARD_TEXT.access,
+  look,
   zoom = true,
   entrance = true,
   autoplay = false,
@@ -67,8 +70,8 @@ export function IdCard({
   const root = React.useRef<HTMLDivElement>(null);
   const stage = React.useRef<HTMLDivElement>(null);
   const engine = React.useRef<Engine | null>(null);
-  const latest = React.useRef({ text: { name, role, org, year, member, access }, zoom, entrance, autoplay, photo, scale, spin, onReady, onUnavailable });
-  useIsoLayoutEffect(() => { latest.current = { text: { name, role, org, year, member, access }, zoom, entrance, autoplay, photo, scale, spin, onReady, onUnavailable }; });
+  const latest = React.useRef({ text: { name, role, org, year, member, access, look }, zoom, entrance, autoplay, photo, scale, spin, onReady, onUnavailable });
+  useIsoLayoutEffect(() => { latest.current = { text: { name, role, org, year, member, access, look }, zoom, entrance, autoplay, photo, scale, spin, onReady, onUnavailable }; });
 
   useIsoLayoutEffect(() => {
     const { text, zoom, entrance, autoplay, photo, scale, spin } = latest.current;
@@ -93,8 +96,8 @@ export function IdCard({
   const first = React.useRef(true);
   React.useEffect(() => {
     if (first.current) { first.current = false; return; }
-    engine.current?.setText({ name, role, org, year, member, access });
-  }, [name, role, org, year, member, access]);
+    engine.current?.setText({ name, role, org, year, member, access, look });
+  }, [name, role, org, year, member, access, look]);
   React.useEffect(() => { engine.current?.setZoom(zoom); }, [zoom]);
 
   return (

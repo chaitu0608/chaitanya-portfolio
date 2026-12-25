@@ -11,7 +11,7 @@ const REPLIES = [
   "I’m Friday. Chaitu gave me the window seat.",
   "Grab the ID card. I’ll watch it swing.",
   "My pick? Countersign. Follow the money in circles.",
-  "Look for the tiny truck. That’s the family fruit business.",
+  "Look for the tiny pickup. That’s the family fruit business.",
   "You found all five. I owe you a mango.",
 ];
 
@@ -242,6 +242,11 @@ export function Friday() {
 
     /* ---------------- motion ---------------- */
     const tick = (now: number) => {
+      // Floating in place needs only half the frames.
+      if (placed && !hovered && !bounce && window.scrollY === lastScroll && Math.abs(scrollVel) < 5 && now - last < 28) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 

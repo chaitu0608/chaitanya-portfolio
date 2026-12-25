@@ -38,6 +38,8 @@ async function fontsReady(family) {
 export function createIdCard(stage, opts = {}) {
   const root = opts.root || stage;
   let text = { ...opts.text };
+  // the music pass: other dyes, and it switches itself off whenever it hangs still
+  const music = opts.text?.look === 'music';
   // how big the card sits in its box (1: the original frame; larger brings the camera in)
   const cardScale = opts.scale || 1;
   let zoomOn = !!opts.zoom;
@@ -55,6 +57,12 @@ export function createIdCard(stage, opts = {}) {
   const on = (target, type, fn, o = {}) => target.addEventListener(type, fn, { ...o, signal: ac.signal });
 
   const canvas = document.createElement('canvas');
+  // WebGL2RenderingContext can exist even when the browser blocks context creation.
+  const context = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'high-performance' });
+  if (!context) {
+    opts.onUnavailable?.();
+    return { ready: false, setText() {}, setZoom() {}, destroy() {} };
+  }
   canvas.className = 'idcard__gl';
   canvas.setAttribute('aria-hidden', 'true');
   stage.appendChild(canvas);
@@ -65,7 +73,7 @@ export function createIdCard(stage, opts = {}) {
   /*  Renderer / scene                                                   */
   /* ------------------------------------------------------------------ */
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   renderer.setClearColor(0x000000, 0);   // see-through: the card sits on the page, like every other component
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(view.w, view.h, false);
@@ -114,7 +122,7 @@ export function createIdCard(stage, opts = {}) {
   key.position.set(-7, 11, 16);
   key.target.position.set(0, -0.5, 0);
   key.castShadow = true;
-  const compact = view.h < 500 || view.w < 400;
+  const compact = music || view.h < 500 || view.w < 400;
   const shadowSize = compact ? 512 : 2048;
   key.shadow.mapSize.set(shadowSize, shadowSize);
   key.shadow.camera.near = 8;
@@ -125,12 +133,12 @@ export function createIdCard(stage, opts = {}) {
   key.shadow.blurSamples = 16;
   scene.add(key, key.target);
 
-  const rim = new THREE.SpotLight(0xffa83d, 900, 0, 0.5, 1, 2);
+  const rim = new THREE.SpotLight(music ? 0xd9b8ff : 0xffa83d, 900, 0, 0.5, 1, 2);
   rim.position.set(9, 6, -3.5);
   rim.target.position.set(0, 0, 0);
   scene.add(rim, rim.target);
 
-  const rim2 = new THREE.SpotLight(0xff5343, 380, 0, 0.5, 1, 2);
+  const rim2 = new THREE.SpotLight(music ? 0xff8f7a : 0xff5343, 380, 0, 0.5, 1, 2);
   rim2.position.set(-8, -5, -2.5);
   rim2.target.position.set(0, -1, 0);
   scene.add(rim2, rim2.target);
@@ -168,14 +176,20 @@ export function createIdCard(stage, opts = {}) {
   }
   vec3 fab_lin(vec3 c){ return pow(c, vec3(2.2)); }
 
-  // mango gold → terracotta → burnt red
+  // mango gold → terracotta → burnt red (music: cream → lilac → plum, from the playlist's cover)
   vec3 fab_palette(float t){
     t = clamp(t, 0.0, 1.0);
+${music ? `
+    vec3 c0 = vec3(1.0, 0.86, 0.72);
+    vec3 c1 = vec3(0.96, 0.62, 0.60);
+    vec3 c2 = vec3(0.70, 0.50, 0.88);
+    vec3 c3 = vec3(0.40, 0.24, 0.58);
+    vec3 c4 = vec3(0.56, 0.24, 0.46);` : `
     vec3 c0 = vec3(1.0, 0.80, 0.35);
     vec3 c1 = vec3(1.0, 0.55, 0.12);
     vec3 c2 = vec3(0.79, 0.27, 0.09);
     vec3 c3 = vec3(0.58, 0.10, 0.14);
-    vec3 c4 = vec3(0.82, 0.23, 0.12);
+    vec3 c4 = vec3(0.82, 0.23, 0.12);`}
     vec3 c = mix(c0, c1, smoothstep(0.00, 0.20, t));
     c = mix(c, c2, smoothstep(0.18, 0.42, t));
     c = mix(c, c3, smoothstep(0.40, 0.66, t));
@@ -412,7 +426,7 @@ export function createIdCard(stage, opts = {}) {
     const g = c.getContext('2d');
     const iw = photo.naturalWidth, ih = photo.naturalHeight;
     // the photo in its own framed window (4:5) above the name; the rest of the face stays cloth
-    const b = photoBox(W, H);
+    const b = photoBox(W, H, text.look);
     const cover = Math.max(b.w / iw, b.h / ih) * b.zoom;
     const dw = iw * cover, dh = ih * cover;
     const dx = Math.min(b.x, Math.max(b.x + b.w - dw, b.x + b.w / 2 - b.fx * dw));
@@ -451,9 +465,22 @@ export function createIdCard(stage, opts = {}) {
       })
     : Promise.resolve();
 
+  // The sharper bake is a refinement of a card that's already showing, so it only uses spare time:
+  // never while the page scrolls or the card is held.
+  function spareTime() {
+    return new Promise((resolve) => {
+      const wait = () => {
+        if (!destroyed && (dragging || performance.now() < scrollingUntil)) setTimeout(wait, 150);
+        else if (window.requestIdleCallback) requestIdleCallback(() => resolve(), { timeout: 400 });
+        else setTimeout(resolve, 16);
+      };
+      wait();
+    });
+  }
+
   async function bakeFull() {
     const id = ++bakeId;
-    const tex = await buildCardTexturesSliced(...texSize(FULL), { text, family, photo }, () => destroyed || id !== bakeId);
+    const tex = await buildCardTexturesSliced(...texSize(FULL), { text, family, photo }, () => destroyed || id !== bakeId, spareTime);
     if (!tex || destroyed || id !== bakeId) { if (tex) for (const t of Object.values(tex)) t.dispose(); return; }
     swapCardTex(finishTex(tex));
   }
@@ -473,10 +500,10 @@ export function createIdCard(stage, opts = {}) {
       await yieldToPage();
       if (destroyed) return;
     }
-    const quick = await buildCardTexturesSliced(...texSize(QUICK), { text, family, photo }, gone);
+    const quick = await buildCardTexturesSliced(...texSize(QUICK), { text, family, photo }, gone, music ? spareTime : yieldToPage);
     if (!quick || destroyed) return;
     cardTex = finishTex(quick);
-    strapTex = await buildStrapTexturesSliced(gone);
+    strapTex = await buildStrapTexturesSliced(gone, music ? spareTime : yieldToPage);
     if (!strapTex || destroyed) return;
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
     for (const t of [strapTex.color, strapTex.normal]) t.anisotropy = maxAniso;
@@ -541,7 +568,7 @@ export function createIdCard(stage, opts = {}) {
     root.dataset.ready = '';
     loop();
     opts.onReady?.();
-    window.dispatchEvent(new Event("pass-ready"));
+    if (!music) window.dispatchEvent(new Event("pass-ready")); // the intro waits for the ID card only
     if (FULL !== QUICK) bakeFull();
   }
 
@@ -795,6 +822,10 @@ export function createIdCard(stage, opts = {}) {
   const timer = new THREE.Timer();
   timer.connect(document);
   let acc = 0;
+  // Cloth that hangs still is left alone until something touches it. The turn is a rotation of
+  // the whole card, so it carries on; only the simulation and its normals are skipped.
+  let stillSteps = 0;
+  const STILL = music ? 3e-4 : 2e-5, STILL_STEPS = 30;
   const DT = 1 / 120;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // autoplay: how hard the breeze blows (0..1), how far and how often it turns
@@ -857,7 +888,7 @@ export function createIdCard(stage, opts = {}) {
 
   function tick(now) {
     if (window.__portfolioIntroPreparing && ready) { resetSample(); timer.update(now); return; }
-    if (!dragging && !entering && performance.now() < scrollingUntil) { resetSample(); timer.update(now); return; }
+    if (!dragging && (!entering || (music && entryStart < 0)) && performance.now() < scrollingUntil) { resetSample(); timer.update(now); return; }
     timer.update(now);
     update(Math.max(0, Math.min(timer.getDelta(), 1 / 20)), timer.getElapsed());
     renderer.render(scene, camera);
@@ -883,7 +914,12 @@ export function createIdCard(stage, opts = {}) {
     // spin: the card and strap turn slowly and steadily as one (photo, mango, photo…). Take hold
     // of it and it's cloth in your hand — it swings, twists and creases — and dragging sideways
     // turns it too; let go with a flick and it spins on, then settles back into its slow turn.
-    if (spin && !entering && !turning.on) {
+    if (music && !entering && !turning.on) {
+      // it carries on turning from the throw, then swings round to face you
+      const k = Math.min(dt, 0.05), full = Math.PI * 2, at = turntable.rotation.y;
+      spinSpeed += ((Math.round((at + spinSpeed * 0.35) / full) * full - at) * 9 - spinSpeed * 3.2) * k;
+      turntable.rotation.y += spinSpeed * k;
+    } else if (spin && !entering && !turning.on) {
       const k = Math.min(dt, 0.05);
       const cruise = reduceMotion ? 0 : SPIN_SPEED * (spinSpeed < 0 ? -1 : 1);
       spinSpeed += (cruise - spinSpeed) * Math.min(1, k * 1.2);
@@ -904,7 +940,12 @@ export function createIdCard(stage, opts = {}) {
     // when the pointer stops, the twist stops
     if (dragging) sim.spinTarget *= 0.85;
 
-    if (fixedSteps) {
+    const calm = !entering && !sim.grab && windAmt < 0.002 && sim.brush.amt < 0.002 && !sim.breath;
+    if (!calm) stillSteps = 0;
+    const asleep = !fixedSteps && stillSteps >= STILL_STEPS;
+    if (asleep) {
+      acc = 0;
+    } else if (fixedSteps) {
       for (let i = 0; i < fixedSteps; i++) sim.step(DT);
     } else {
       acc += dt;
@@ -913,13 +954,16 @@ export function createIdCard(stage, opts = {}) {
         sim.step(DT);
         acc -= DT;
         steps++;
+        stillSteps = calm && sim.motion() < STILL ? stillSteps + 1 : 0;
       }
       if (steps === 3) acc = 0;
     }
 
-    cardGeo.attributes.position.needsUpdate = true;
-    cardGeo.computeVertexNormals();
-    syncStrap(strapGeo);
+    if (!asleep) {
+      cardGeo.attributes.position.needsUpdate = true;
+      cardGeo.computeVertexNormals();
+      syncStrap(strapGeo);
+    }
 
     // gentle parallax
     // (autoplay: the pointer doesn't move it at all)
@@ -938,13 +982,25 @@ export function createIdCard(stage, opts = {}) {
     camera.position.y += (camTarget.y - camera.position.y) * 0.04 * zf;
     camera.lookAt(camTarget);
     camera.updateMatrixWorld();
+    if (!music) return;
+    const settled = asleep && !dragging && !turning.on && Math.abs(spinSpeed) < 0.004
+      && Math.abs(camBase.x + px * 0.8 - camera.position.x) + Math.abs(camBase.y + py * 0.5 - camera.position.y) < 0.004;
+    quiet = settled ? quiet + 1 : 0;
+    if (quiet > 8) { parked = true; loop(); }
   }
+  let quiet = 0, parked = false;
+  /** Something touched it: draw again. */
+  function wake() {
+    quiet = 0;
+    if (parked) { parked = false; loop(); }
+  }
+  if (music) for (const type of ['pointermove', 'pointerdown']) on(canvas, type, wake);
 
   // only draw while it's on screen and the tab is showing
   let onScreen = false;
   let running = false;
   function loop() {
-    const want = ready && onScreen && !document.hidden && !destroyed;
+    const want = ready && onScreen && !parked && !document.hidden && !destroyed;
     if (want === running) return;
     resetSample();
     running = want;
@@ -954,11 +1010,22 @@ export function createIdCard(stage, opts = {}) {
   const io = new IntersectionObserver((entries) => {
     onScreen = entries[entries.length - 1].isIntersecting;
     loop();
-  });
+  }, { threshold: music ? 0.4 : 0 }); // the music pass drops in once there's room to see it fall
   io.observe(stage);
   on(document, 'visibilitychange', loop);
   // Read the current frame synchronously without preserving every drawing buffer.
-  on(canvas, 'pass-snapshot', () => { if (ready) renderer.render(scene, camera); });
+  on(canvas, 'pass-snapshot', () => {
+    if (!ready) return;
+    // the swarm builds the card facing you, wherever its slow turn had got to
+    // and already at its resting distance, so nothing jumps when the live card takes over
+    if (spin && window.__portfolioIntroPreparing) {
+      turntable.rotation.y = 0;
+      spinSpeed = 0;
+      camera.position.z = camBase.z;
+      camera.lookAt(camTarget);
+    }
+    renderer.render(scene, camera);
+  });
 
   // re-bake the ink when the text changes (a burst of changes bakes once)
   let rebake = 0;
